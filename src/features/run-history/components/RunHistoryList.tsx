@@ -70,7 +70,8 @@ export function RunHistoryList({
       sections={sections}
       keyExtractor={(run) => run.id}
       stickySectionHeadersEnabled={false}
-      contentContainerClassName="px-6 pb-10 pt-4"
+      // SectionList ignores contentContainerClassName: style it directly.
+      contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 40 }}
       ItemSeparatorComponent={() => <View className="h-px bg-hairline" />}
       ListHeaderComponent={
         <View className="gap-6 pb-2">

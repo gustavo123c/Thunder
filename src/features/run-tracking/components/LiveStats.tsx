@@ -121,7 +121,7 @@ export function LiveStats({ metrics, status }: LiveStatsProps) {
         <Big
           size="large"
           label={idle ? 'Pace' : 'Pace atual'}
-          value={idle ? '—' : formatPaceTrack(metrics.currentPaceSPerKm)}
+          value={idle ? "–'––" : formatPaceTrack(metrics.currentPaceSPerKm)}
         />
       </View>
 

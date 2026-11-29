@@ -119,7 +119,7 @@ export function WorkoutPlanView({
 
       <InfoSheet
         visible={sheet?.kind === 'block'}
-        title={sheet?.kind === 'block' ? `${sheet.block.title} · ${sheet.block.minutes} min` : ''}
+        title={sheet?.kind === 'block' ? sheet.block.title : ''}
         onClose={close}
       >
         {sheet?.kind === 'block'

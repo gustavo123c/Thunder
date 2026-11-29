@@ -130,7 +130,7 @@ select pg_temp.expect_error(
 select pg_temp.check(true, 'cannot grant medals to someone else');
 select pg_temp.expect_error(
   $$insert into public.user_achievements (user_id, achievement_id, run_id)
-    values ('aaaaaaaa-0000-0000-0000-000000000001', 'first_5k', '44444444-0000-0000-0000-000000000001')$$,
+    values ('aaaaaaaa-0000-0000-0000-000000000001', 'first_run', '44444444-0000-0000-0000-000000000001')$$,
   '42501');
 select pg_temp.check(true, 'cannot attach a medal to someone else''s run');
 select pg_temp.expect_error(

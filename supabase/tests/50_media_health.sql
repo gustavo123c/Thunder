@@ -1,4 +1,4 @@
--- run_media + storage policies, pain_logs, generated_workouts, list_activity, profiles.sex
+-- run_media + storage policies, pain_logs, generated_workouts, list_activity, profile_private.sex
 
 insert into auth.users (id) values
   ('aaaaaaaa-0000-0000-0000-000000000001'),
@@ -25,12 +25,12 @@ set role authenticated;
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
 
 -- Profile sex
-update public.profiles set sex = 'female' where id = 'aaaaaaaa-0000-0000-0000-000000000001';
+update public.profile_private set sex = 'female' where id = 'aaaaaaaa-0000-0000-0000-000000000001';
 select pg_temp.check(
-  (select sex from public.profiles where id = 'aaaaaaaa-0000-0000-0000-000000000001') = 'female',
+  (select sex from public.profile_private where id = 'aaaaaaaa-0000-0000-0000-000000000001') = 'female',
   'sex can be set by the owner');
 select pg_temp.expect_error(
-  $$update public.profiles set sex = 'other' where id = 'aaaaaaaa-0000-0000-0000-000000000001'$$, '23514');
+  $$update public.profile_private set sex = 'other' where id = 'aaaaaaaa-0000-0000-0000-000000000001'$$, '23514');
 select pg_temp.check(true, 'sex accepts only male/female');
 
 -- Storage: upload into own run folder

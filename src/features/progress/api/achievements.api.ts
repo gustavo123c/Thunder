@@ -18,16 +18,26 @@ export async function fetchUnlockedAchievements(userId: string): Promise<Unlocke
     .map((row) => ({ id: row.achievement_id as AchievementId, unlockedAt: row.unlocked_at }));
 }
 
-/** Stores medals as unlocked; already-stored ones are left untouched. */
+/**
+ * Stores medals as unlocked; already-stored ones are left untouched. One insert per medal:
+ * the database refuses medals the user's runs don't back up, and that must not drop the
+ * valid ones. Throws if any was refused, so callers stop retrying.
+ */
 export async function unlockAchievements(
   userId: string,
   ids: readonly AchievementId[],
   runId: string | null = null,
 ): Promise<void> {
-  if (ids.length === 0) return;
-  const { error } = await supabase.from('user_achievements').upsert(
-    ids.map((id) => ({ user_id: userId, achievement_id: id, run_id: runId })),
-    { onConflict: 'user_id,achievement_id', ignoreDuplicates: true },
+  const results = await Promise.all(
+    ids.map((id) =>
+      supabase
+        .from('user_achievements')
+        .upsert(
+          { user_id: userId, achievement_id: id, run_id: runId },
+          { onConflict: 'user_id,achievement_id', ignoreDuplicates: true },
+        ),
+    ),
   );
-  if (error) throw error;
+  const failed = results.find((result) => result.error);
+  if (failed?.error) throw failed.error;
 }

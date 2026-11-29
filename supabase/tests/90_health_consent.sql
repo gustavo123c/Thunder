@@ -22,15 +22,15 @@ insert into public.generated_workouts (user_id, generator, request, plan, feedba
 set role authenticated;
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
 
-update public.profiles set health_consent_at = now() where id = 'aaaaaaaa-0000-0000-0000-000000000001';
+update public.profile_private set health_consent_at = now() where id = 'aaaaaaaa-0000-0000-0000-000000000001';
 select pg_temp.check(
-  (select health_consent_at from public.profiles where id = 'aaaaaaaa-0000-0000-0000-000000000001') is not null,
+  (select health_consent_at from public.profile_private where id = 'aaaaaaaa-0000-0000-0000-000000000001') is not null,
   'user grants health consent on the profile');
 
 select public.revoke_health_consent();
 reset role;
 select pg_temp.check(
-  (select health_consent_at from public.profiles where id = 'aaaaaaaa-0000-0000-0000-000000000001') is null,
+  (select health_consent_at from public.profile_private where id = 'aaaaaaaa-0000-0000-0000-000000000001') is null,
   'revoking clears the consent');
 select pg_temp.check(
   not exists (select 1 from public.pain_logs where user_id = 'aaaaaaaa-0000-0000-0000-000000000001')

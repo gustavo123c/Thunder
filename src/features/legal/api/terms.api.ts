@@ -39,7 +39,7 @@ export async function acceptTerms(userId: string, input: AcceptTermsInput): Prom
   if (error && error.code !== '23505') throw error;
   if (!input.healthConsent) return;
   const { error: consentError } = await supabase
-    .from('profiles')
+    .from('profile_private')
     .update({ health_consent_at: new Date().toISOString() })
     .eq('id', userId);
   if (consentError) throw consentError;

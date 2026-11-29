@@ -22,14 +22,8 @@ export type Database = {
           full_name: string | null;
           avatar_url: string | null;
           level: Database['public']['Enums']['runner_level'] | null;
-          weight_kg: number | null;
-          height_cm: number | null;
-          birth_date: string | null;
-          main_goal: Database['public']['Enums']['runner_goal'] | null;
           goal_target_pace_s_per_km: number | null;
           onboarded_at: Timestamp | null;
-          sex: 'male' | 'female' | null;
-          health_consent_at: Timestamp | null;
           created_at: Timestamp;
           updated_at: Timestamp;
         };
@@ -39,13 +33,38 @@ export type Database = {
           full_name?: string | null;
           avatar_url?: string | null;
           level?: Database['public']['Enums']['runner_level'] | null;
+          goal_target_pace_s_per_km?: number | null;
+          onboarded_at?: Timestamp | null;
+        };
+        Relationships: [];
+      };
+      /** Owner-only personal data (RLS); also created by the on_auth_user_created trigger. */
+      profile_private: {
+        Row: {
+          id: string;
+          weight_kg: number | null;
+          height_cm: number | null;
+          birth_date: string | null;
+          sex: 'male' | 'female' | null;
+          main_goal: Database['public']['Enums']['runner_goal'] | null;
+          health_consent_at: Timestamp | null;
+          updated_at: Timestamp;
+        };
+        Insert: {
+          id: string;
           weight_kg?: number | null;
           height_cm?: number | null;
           birth_date?: string | null;
-          main_goal?: Database['public']['Enums']['runner_goal'] | null;
-          goal_target_pace_s_per_km?: number | null;
-          onboarded_at?: Timestamp | null;
           sex?: 'male' | 'female' | null;
+          main_goal?: Database['public']['Enums']['runner_goal'] | null;
+          health_consent_at?: Timestamp | null;
+        };
+        Update: {
+          weight_kg?: number | null;
+          height_cm?: number | null;
+          birth_date?: string | null;
+          sex?: 'male' | 'female' | null;
+          main_goal?: Database['public']['Enums']['runner_goal'] | null;
           health_consent_at?: Timestamp | null;
         };
         Relationships: [];

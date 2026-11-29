@@ -6,7 +6,7 @@ import {
   type ProfileFormValues,
   validateProfileForm,
 } from '../profile-form';
-import { profileFromRow, profileUpdateToRow } from '../profile.mapper';
+import { profileFromRow, profileUpdateToRows } from '../profile.mapper';
 
 const ALL_FIELDS = [
   'fullName',
@@ -117,32 +117,76 @@ describe('formValuesFromProfile', () => {
 
 describe('profile mapper', () => {
   it('maps snake_case rows to the domain model, coercing numerics', () => {
-    const profile = profileFromRow({
-      id: 'u1',
-      username: 'ana',
-      full_name: 'Ana',
-      avatar_url: null,
-      level: 'intermediate',
-      weight_kg: '70.50' as unknown as number, // PostgREST may return numeric as string
-      height_cm: 175,
-      birth_date: null,
-      main_goal: 'complete_10k',
-      goal_target_pace_s_per_km: null,
-      onboarded_at: null,
-      health_consent_at: null,
-      sex: null,
-      created_at: '2026-11-25T10:00:00Z',
-      updated_at: '2026-11-25T10:00:00Z',
-    });
+    const profile = profileFromRow(
+      {
+        id: 'u1',
+        username: 'ana',
+        full_name: 'Ana',
+        avatar_url: null,
+        level: 'intermediate',
+        goal_target_pace_s_per_km: null,
+        onboarded_at: null,
+        created_at: '2026-11-25T10:00:00Z',
+        updated_at: '2026-11-25T10:00:00Z',
+      },
+      {
+        id: 'u1',
+        weight_kg: '70.50' as unknown as number, // PostgREST may return numeric as string
+        height_cm: 175,
+        birth_date: null,
+        main_goal: 'complete_10k',
+        sex: null,
+        health_consent_at: null,
+        updated_at: '2026-11-25T10:00:00Z',
+      },
+    );
     expect(profile.weightKg).toBe(70.5);
+    expect(profile.mainGoal).toBe('complete_10k');
     expect(profile.fullName).toBe('Ana');
     expect(profile.onboardedAt).toBeNull();
   });
 
-  it('sends only the fields that changed', () => {
-    expect(profileUpdateToRow({ weightKg: 71, goalTargetPaceSPerKm: null })).toEqual({
-      weight_kg: 71,
+  it('leaves personal fields empty when the private row is missing', () => {
+    const profile = profileFromRow({
+      id: 'u2',
+      username: 'bia',
+      full_name: 'Bia',
+      avatar_url: null,
+      level: null,
       goal_target_pace_s_per_km: null,
+      onboarded_at: null,
+      created_at: '2026-11-25T10:00:00Z',
+      updated_at: '2026-11-25T10:00:00Z',
     });
+    expect(profile.weightKg).toBeNull();
+    expect(profile.healthConsentAt).toBeNull();
+  });
+
+  it('sends only the fields that changed', () => {
+    expect(profileUpdateToRows({ weightKg: 71, goalTargetPaceSPerKm: null })).toEqual({
+      profile: { goal_target_pace_s_per_km: null },
+      private: { weight_kg: 71 },
+    });
+  });
+
+  it('keeps body data, birth date, sex and goal out of the public profile', () => {
+    const rows = profileUpdateToRows({
+      fullName: 'Ana',
+      username: 'ana',
+      level: 'beginner',
+      weightKg: 60,
+      heightCm: 165,
+      birthDate: '1990-01-01',
+      sex: 'female',
+      mainGoal: 'lose_weight',
+    });
+    expect(Object.keys(rows.profile).sort()).toEqual(['full_name', 'level', 'username']);
+    expect(Object.keys(rows.private).sort()).toEqual([
+      'birth_date',
+      'height_cm',
+      'main_goal',
+      'sex',
+      'weight_kg',
+    ]);
   });
 });

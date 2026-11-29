@@ -1,10 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { type ReactNode, useMemo, useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
-import { HealthDisclaimer } from '@/components/ui/HealthDisclaimer';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { TextField } from '@/components/ui/TextField';
 import { Label } from '@/components/ui/Typography';
@@ -190,6 +189,8 @@ type WorkoutBuilderProps = {
   recurring?: readonly Recurrence[];
   /** Goes back to the body check-up step. */
   onEditPains?: () => void;
+  /** Shown above the builder (e.g. the health questionnaire card), never on the workout sheet. */
+  header?: ReactNode;
 };
 
 /** Step 2 of the training tab: workout settings → structured workout sheet. */
@@ -201,6 +202,7 @@ export function WorkoutBuilder({
   goal = null,
   recurring = [],
   onEditPains,
+  header = null,
 }: WorkoutBuilderProps) {
   const [type, setType] = useState<SessionChoice>('intervals');
   const [customGoal, setCustomGoal] = useState('');
@@ -257,25 +259,33 @@ export function WorkoutBuilder({
   }
 
   if (current) {
+    const canStart = current.plan.sessionType !== 'rest';
     return (
-      <View className="gap-5">
-        <WorkoutPlanView plan={current.plan} />
-        {current.plan.sessionType === 'rest' ? null : (
-          <Button label="Iniciar este treino" icon="play" onPress={() => handleStart(current)} />
-        )}
-        <Button
-          label="Montar outro treino"
-          icon="options-outline"
-          variant="secondary"
-          onPress={() => setCurrent(null)}
-        />
-        <Button
-          label="Base científica e fontes"
-          icon="library-outline"
-          variant="ghost"
-          onPress={() => router.push('/sources')}
-        />
-        <HealthDisclaimer variant="footnote" withPain={pains.length > 0} />
+      <View className="flex-1">
+        <ScrollView
+          className="flex-1"
+          contentContainerClassName={`gap-4 pt-4 ${canStart ? 'pb-28' : 'pb-12'}`}
+          showsVerticalScrollIndicator={false}
+        >
+          <View className="flex-row justify-end">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Montar outro treino"
+              hitSlop={8}
+              onPress={() => setCurrent(null)}
+              className="active:opacity-60"
+            >
+              <Text className="text-[15px] font-semibold text-accent">Montar outro treino</Text>
+            </Pressable>
+          </View>
+          <WorkoutPlanView plan={current.plan} withPain={pains.length > 0} />
+        </ScrollView>
+        {canStart ? (
+          // Sticky: the start button stays above the tab bar while the sheet scrolls.
+          <View className="absolute bottom-0 left-0 right-0 bg-ink-900 pb-4 pt-3">
+            <Button label="Iniciar este treino" icon="play" onPress={() => handleStart(current)} />
+          </View>
+        ) : null}
       </View>
     );
   }
@@ -295,7 +305,13 @@ export function WorkoutBuilder({
     .join(' · ');
 
   return (
-    <View className="gap-6">
+    <ScrollView
+      className="flex-1"
+      contentContainerClassName="gap-6 pb-12 pt-6"
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+    >
+      {header}
       <View className="gap-1.5">
         <Text accessibilityRole="header" className="font-display text-[22px] text-ink-50">
           {hasSuggestions ? 'Treinos para você' : 'Monte seu treino de corrida'}
@@ -474,7 +490,7 @@ export function WorkoutBuilder({
           ))}
         </View>
       ) : null}
-    </View>
+    </ScrollView>
   );
 }
 

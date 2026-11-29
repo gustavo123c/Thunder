@@ -1,23 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 
-import { Card } from '@/components/ui/Card';
-import { StatBlock } from '@/components/ui/StatBlock';
+import { HealthDisclaimer } from '@/components/ui/HealthDisclaimer';
 import type { WorkoutBlock, WorkoutItem, WorkoutPlan } from '@/domain/training/workout-generator';
 import { formatRest } from '@/lib/format';
 import { useThemeColors } from '@/theme/theme';
-import { colors, type ThemeColors } from '@/theme/tokens';
 
-const phaseStyle = (
-  theme: ThemeColors,
-): Record<
-  WorkoutBlock['phase'],
-  { icon: 'flame-outline' | 'flash' | 'leaf-outline'; accent: string; iconColor: string }
-> => ({
-  warmup: { icon: 'flame-outline', accent: 'bg-bolt-500/10', iconColor: theme.accent },
-  main: { icon: 'flash', accent: 'bg-bolt-500', iconColor: colors.onBolt },
-  cooldown: { icon: 'leaf-outline', accent: 'bg-info/15', iconColor: colors.info },
-});
+import { InfoSheet } from './InfoSheet';
 
 function itemMeta(item: WorkoutItem): string {
   const parts: string[] = [];
@@ -28,146 +19,226 @@ function itemMeta(item: WorkoutItem): string {
   return parts.join(' · ');
 }
 
-function Item({ item }: { item: WorkoutItem }) {
+/** One-line gist of a block: "Trote leve + Educativos", "6 × 400 m + Rodagem leve". */
+function blockGist(block: WorkoutBlock): string {
+  return block.items
+    .map((item) =>
+      block.phase === 'main' && item.sets && item.reps ? `${item.sets} × ${item.reps}` : item.name,
+    )
+    .join(' + ');
+}
+
+function adaptationLabel(plan: WorkoutPlan): string {
+  const reduction = plan.loadReductionPct ?? 0;
+  if (plan.sessionType === 'rest') return 'Adaptado: corrida suspensa hoje';
+  return reduction > 0 ? `Adaptado · −${reduction}% de volume` : 'Adaptado para você';
+}
+
+type Sheet = { kind: 'adaptation' } | { kind: 'notes' } | { kind: 'block'; block: WorkoutBlock };
+
+/**
+ * Scannable workout sheet: title and duration, one adaptation pill, a vertical timeline of
+ * two-line steps (details in a sheet) and a single footnote line.
+ */
+export function WorkoutPlanView({
+  plan,
+  withPain = false,
+}: {
+  plan: WorkoutPlan;
+  withPain?: boolean;
+}) {
   const theme = useThemeColors();
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const mainMinutes = plan.blocks.find((block) => block.phase === 'main')?.minutes ?? 0;
+  const close = () => setSheet(null);
+
+  return (
+    <View testID="workout-plan" className="gap-8">
+      <View className="gap-3">
+        <Text
+          accessibilityRole="header"
+          className="font-display text-[28px] leading-[34px] tracking-[-0.6px] text-ink-50"
+        >
+          {plan.title}
+        </Text>
+        <View className="flex-row items-baseline gap-5">
+          <Fact value={String(plan.totalMinutes)} unit="min" label="total" />
+          {mainMinutes > 0 && mainMinutes !== plan.totalMinutes ? (
+            <Fact value={String(mainMinutes)} unit="min" label="principal" />
+          ) : null}
+        </View>
+        {plan.adaptations.length > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityHint="Mostra o que foi ajustado neste treino"
+            onPress={() => setSheet({ kind: 'adaptation' })}
+            className="flex-row items-center gap-1.5 self-start rounded-full bg-ink-700 px-3 py-1.5 active:opacity-70"
+          >
+            <Ionicons name="shield-checkmark-outline" size={14} color={theme.ink[200]} />
+            <Text className="text-[13px] font-medium text-ink-100">{adaptationLabel(plan)}</Text>
+            <Ionicons name="chevron-forward" size={13} color={theme.ink[400]} />
+          </Pressable>
+        ) : null}
+      </View>
+
+      {plan.blocks.length > 0 ? (
+        <View>
+          {plan.blocks.map((block, index) => (
+            <TimelineStep
+              key={block.phase}
+              block={block}
+              last={index === plan.blocks.length - 1}
+              onInfo={() => setSheet({ kind: 'block', block })}
+            />
+          ))}
+        </View>
+      ) : (
+        <Text className="text-[15px] text-ink-300">{plan.summary}</Text>
+      )}
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Aviso importante sobre sua saúde"
+        accessibilityHint="Mostra os cuidados e a base científica"
+        onPress={() => setSheet({ kind: 'notes' })}
+        className="flex-row items-center gap-1.5 active:opacity-60"
+      >
+        <Ionicons name="information-circle-outline" size={15} color={theme.ink[400]} />
+        <Text className="flex-1 text-xs text-ink-400">
+          Gerado automaticamente por regras · não substitui avaliação médica
+        </Text>
+      </Pressable>
+
+      <InfoSheet visible={sheet?.kind === 'adaptation'} title="Adaptado para você" onClose={close}>
+        {plan.adaptations.map((text) => (
+          <Text key={text} className="text-[15px] leading-6 text-ink-200">
+            {text}
+          </Text>
+        ))}
+      </InfoSheet>
+
+      <InfoSheet
+        visible={sheet?.kind === 'block'}
+        title={sheet?.kind === 'block' ? `${sheet.block.title} · ${sheet.block.minutes} min` : ''}
+        onClose={close}
+      >
+        {sheet?.kind === 'block'
+          ? sheet.block.items.map((item) => <ItemDetail key={item.name} item={item} />)
+          : null}
+      </InfoSheet>
+
+      <InfoSheet visible={sheet?.kind === 'notes'} title="Antes de treinar" onClose={close}>
+        {plan.safetyNotes.map((note) => (
+          <Text key={note} className="text-sm leading-5 text-ink-300">
+            {note}
+          </Text>
+        ))}
+        <HealthDisclaimer variant="full" withPain={withPain} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Base científica e fontes"
+          onPress={() => {
+            close();
+            router.push('/sources');
+          }}
+          className="flex-row items-center gap-1 self-start active:opacity-60"
+        >
+          <Text className="text-[15px] font-semibold text-accent">Base científica e fontes</Text>
+          <Ionicons name="chevron-forward" size={15} color={theme.accent} />
+        </Pressable>
+      </InfoSheet>
+    </View>
+  );
+}
+
+function Fact({ value, unit, label }: { value: string; unit: string; label: string }) {
+  return (
+    <View className="flex-row items-baseline gap-1">
+      <Text
+        className="font-mono text-[22px] tracking-[-0.4px] text-ink-50"
+        style={{ fontVariant: ['tabular-nums'] }}
+      >
+        {value}
+      </Text>
+      <Text className="text-sm text-ink-400">
+        {unit} {label}
+      </Text>
+    </View>
+  );
+}
+
+function TimelineStep({
+  block,
+  last,
+  onInfo,
+}: {
+  block: WorkoutBlock;
+  last: boolean;
+  onInfo: () => void;
+}) {
+  const theme = useThemeColors();
+  const main = block.phase === 'main';
+  return (
+    <View testID={`step-${block.phase}`} className="flex-row gap-4">
+      {/* Rail: a dot per step joined by a thin line; the main set's dot is filled. */}
+      <View className="w-3 items-center">
+        <View
+          className={`mt-[7px] h-3 w-3 rounded-full ${main ? 'bg-bolt-500' : 'border-2 border-ink-500 bg-ink-900'}`}
+        />
+        {last ? null : <View className="w-px flex-1 bg-ink-600" />}
+      </View>
+      <View className={`flex-1 gap-1.5 ${last ? '' : 'pb-7'}`}>
+        <View className="flex-row items-center gap-2">
+          <Text className="text-[17px] font-semibold text-ink-50">{block.title}</Text>
+          <Text
+            className="font-mono text-[15px] text-ink-400"
+            style={{ fontVariant: ['tabular-nums'] }}
+          >
+            · {block.minutes} min
+          </Text>
+          <View className="flex-1" />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Detalhes: ${block.title}`}
+            hitSlop={10}
+            onPress={onInfo}
+            className="active:opacity-60"
+          >
+            <Ionicons name="information-circle-outline" size={20} color={theme.ink[400]} />
+          </Pressable>
+        </View>
+        <View className="flex-row items-center gap-2">
+          <Text className="flex-1 text-sm text-ink-400" numberOfLines={1}>
+            {blockGist(block)}
+          </Text>
+          {block.effort ? (
+            <Text className="font-mono-medium text-[11px] uppercase tracking-[0.6px] text-ink-300">
+              Esforço {block.effort}
+            </Text>
+          ) : null}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function ItemDetail({ item }: { item: WorkoutItem }) {
   const meta = itemMeta(item);
   return (
-    <View className="gap-1 border-t border-hairline py-3">
+    <View className="gap-1 border-b border-hairline pb-4">
       <View className="flex-row items-baseline justify-between gap-2">
         <Text className="flex-1 text-base font-semibold text-ink-50">{item.name}</Text>
         {meta ? (
-          <Text className="font-mono text-sm text-accent" style={{ fontVariant: ['tabular-nums'] }}>
+          <Text
+            className="font-mono text-sm text-ink-300"
+            style={{ fontVariant: ['tabular-nums'] }}
+          >
             {meta}
           </Text>
         ) : null}
       </View>
       <Text className="text-sm leading-5 text-ink-300">{item.detail}</Text>
-      {item.target ? (
-        <View className="flex-row items-center gap-1.5">
-          <Ionicons name="speedometer-outline" size={14} color={theme.ink[300]} />
-          <Text className="text-sm text-ink-100">{item.target}</Text>
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
-const PHASE_LABEL: Record<WorkoutBlock['phase'], string> = {
-  warmup: 'Etapa 1',
-  main: 'Bloco principal',
-  cooldown: 'Etapa final',
-};
-
-/** Structured workout sheet: summary, warm-up, main set and cool-down cards, safety notes. */
-export function WorkoutPlanView({ plan }: { plan: WorkoutPlan }) {
-  const theme = useThemeColors();
-  const mainMinutes = plan.blocks.find((block) => block.phase === 'main')?.minutes ?? 0;
-  const reduction = plan.loadReductionPct ?? 0;
-
-  return (
-    <View className="gap-4">
-      <Card variant="highlight" className="gap-4">
-        <View className="gap-1">
-          <View className="flex-row items-center gap-1.5">
-            <Ionicons name="document-text" size={13} color={theme.accent} />
-            <Text className="font-mono-medium text-[11px] uppercase tracking-[1.5px] text-accent">
-              Ficha de treino de corrida
-            </Text>
-          </View>
-          <Text accessibilityRole="header" className="font-display text-[22px] text-ink-50">
-            {plan.title}
-          </Text>
-          <Text className="text-sm text-ink-300">{plan.summary}</Text>
-        </View>
-        <View className="flex-row border-t border-hairline pt-3">
-          <View className="flex-1">
-            <StatBlock
-              size="medium"
-              align="left"
-              label="Duração"
-              value={String(plan.totalMinutes)}
-              unit="min"
-            />
-          </View>
-          <View className="flex-1">
-            <StatBlock
-              size="medium"
-              align="left"
-              label="Principal"
-              value={String(mainMinutes)}
-              unit="min"
-            />
-          </View>
-          <View className="flex-1">
-            <StatBlock
-              size="medium"
-              align="left"
-              label="Carga"
-              value={`${100 - reduction}%`}
-              accent={reduction === 0}
-            />
-          </View>
-        </View>
-      </Card>
-
-      {plan.adaptations.length > 0 ? (
-        <Card className="gap-2 border-hairline">
-          <View className="flex-row items-center gap-2">
-            <Ionicons name="shield-checkmark-outline" size={16} color={theme.accent} />
-            <Text className="text-sm font-bold text-ink-50">Adaptado para você</Text>
-          </View>
-          {plan.adaptations.map((text) => (
-            <Text key={text} className="text-sm leading-5 text-ink-200">
-              • {text}
-            </Text>
-          ))}
-        </Card>
-      ) : null}
-
-      {plan.blocks.map((block) => {
-        const style = phaseStyle(theme)[block.phase];
-        return (
-          <Card
-            key={block.phase}
-            className={`pb-1 ${block.phase === 'main' ? 'border-hairline' : ''}`}
-          >
-            <View className="flex-row items-center gap-3 pb-3">
-              <View
-                className={`h-10 w-10 items-center justify-center rounded-full ${style.accent}`}
-              >
-                <Ionicons name={style.icon} size={18} color={style.iconColor} />
-              </View>
-              <View className="flex-1">
-                <Text className="font-mono-medium text-[11px] uppercase tracking-[1.5px] text-ink-400">
-                  {PHASE_LABEL[block.phase]}
-                </Text>
-                <Text className="text-lg font-semibold text-ink-50">{block.title}</Text>
-              </View>
-              <View className="items-end">
-                <Text
-                  className="font-mono text-[22px] text-ink-50"
-                  style={{ fontVariant: ['tabular-nums'] }}
-                >
-                  {block.minutes}
-                </Text>
-                <Text className="text-[11px] font-medium uppercase text-ink-400">min</Text>
-              </View>
-            </View>
-            {block.items.map((item) => (
-              <Item key={`${block.phase}-${item.name}`} item={item} />
-            ))}
-          </Card>
-        );
-      })}
-
-      <View className="gap-2 px-1">
-        {plan.safetyNotes.map((note) => (
-          <View key={note} className="flex-row gap-2">
-            <Ionicons name="alert-circle-outline" size={14} color={theme.ink[400]} />
-            <Text className="flex-1 text-xs leading-4 text-ink-400">{note}</Text>
-          </View>
-        ))}
-      </View>
+      {item.target ? <Text className="text-sm text-ink-100">{item.target}</Text> : null}
     </View>
   );
 }

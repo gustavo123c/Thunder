@@ -67,41 +67,36 @@ export default function TrainingScreen() {
   if (!profile.healthConsentAt) {
     return (
       <Screen>
-        <ScrollView
-          className="flex-1"
-          contentContainerClassName="gap-8 pb-12 pt-6"
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          <View className="flex-row items-center gap-3 rounded-2xl bg-ink-800 py-3 pl-4 pr-3">
-            <Ionicons name="body-outline" size={18} color={theme.ink[300]} />
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-ink-100">
-                Treinos adaptados a dores desligados
-              </Text>
-              <Text className="text-xs text-ink-400">
-                Autorize o uso de dados de saúde para marcar dores e ajustar a carga.
-              </Text>
+        <WorkoutBuilder
+          userId={userId}
+          defaultLevel={profile.level ?? 'beginner'}
+          pains={[]}
+          recentPaceSPerKm={recentPace}
+          goal={profile.mainGoal}
+          header={
+            <View className="flex-row items-center gap-3 rounded-2xl bg-ink-800 py-3 pl-4 pr-3">
+              <Ionicons name="body-outline" size={18} color={theme.ink[300]} />
+              <View className="flex-1">
+                <Text className="text-sm font-semibold text-ink-100">
+                  Treinos adaptados a dores desligados
+                </Text>
+                <Text className="text-xs text-ink-400">
+                  Autorize o uso de dados de saúde para marcar dores e ajustar a carga.
+                </Text>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Autorizar uso de dados de saúde"
+                disabled={consent.pending}
+                onPress={consent.askToGrant}
+                hitSlop={8}
+                className="rounded-full bg-bolt-500 px-3 py-1.5 active:opacity-80"
+              >
+                <Text className="text-xs font-bold text-onbolt">Ativar</Text>
+              </Pressable>
             </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Autorizar uso de dados de saúde"
-              disabled={consent.pending}
-              onPress={consent.askToGrant}
-              hitSlop={8}
-              className="rounded-full bg-bolt-500 px-3 py-1.5 active:opacity-80"
-            >
-              <Text className="text-xs font-bold text-onbolt">Ativar</Text>
-            </Pressable>
-          </View>
-          <WorkoutBuilder
-            userId={userId}
-            defaultLevel={profile.level ?? 'beginner'}
-            pains={[]}
-            recentPaceSPerKm={recentPace}
-            goal={profile.mainGoal}
-          />
-        </ScrollView>
+          }
+        />
       </Screen>
     );
   }
@@ -125,36 +120,7 @@ export default function TrainingScreen() {
             onPress={() => setStep('workout')}
           />
         </ScrollView>
-        <ScrollView
-          className={step === 'workout' ? 'flex-1' : 'hidden'}
-          contentContainerClassName="gap-8 pb-12 pt-6"
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          {anamnese.data === null && !anamneseDismissed ? (
-            <View className="flex-row items-center gap-3 rounded-2xl bg-ink-800 py-3 pl-4 pr-2">
-              <Ionicons name="medical-outline" size={18} color={theme.ink[300]} />
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push('/anamnese')}
-                className="flex-1 active:opacity-70"
-              >
-                <Text className="text-sm font-semibold text-ink-100">Questionário de saúde</Text>
-                <Text className="text-xs text-ink-400">
-                  Deixa os treinos mais seguros para você.
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Agora não"
-                hitSlop={8}
-                onPress={() => setAnamneseDismissed(true)}
-                className="h-8 w-8 items-center justify-center rounded-full active:bg-ink-700"
-              >
-                <Ionicons name="close" size={16} color={theme.ink[400]} />
-              </Pressable>
-            </View>
-          ) : null}
+        <View className={step === 'workout' ? 'flex-1' : 'hidden'}>
           <WorkoutBuilder
             userId={userId}
             defaultLevel={profile.level ?? 'beginner'}
@@ -163,8 +129,36 @@ export default function TrainingScreen() {
             goal={profile.mainGoal}
             recurring={recurring}
             onEditPains={() => setStep('body')}
+            header={
+              anamnese.data === null && !anamneseDismissed ? (
+                <View className="flex-row items-center gap-3 rounded-2xl bg-ink-800 py-3 pl-4 pr-2">
+                  <Ionicons name="medical-outline" size={18} color={theme.ink[300]} />
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => router.push('/anamnese')}
+                    className="flex-1 active:opacity-70"
+                  >
+                    <Text className="text-sm font-semibold text-ink-100">
+                      Questionário de saúde
+                    </Text>
+                    <Text className="text-xs text-ink-400">
+                      Deixa os treinos mais seguros para você.
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Agora não"
+                    hitSlop={8}
+                    onPress={() => setAnamneseDismissed(true)}
+                    className="h-8 w-8 items-center justify-center rounded-full active:bg-ink-700"
+                  >
+                    <Ionicons name="close" size={16} color={theme.ink[400]} />
+                  </Pressable>
+                </View>
+              ) : null
+            }
           />
-        </ScrollView>
+        </View>
       </KeyboardAvoidingView>
     </Screen>
   );

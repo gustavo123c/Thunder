@@ -63,6 +63,8 @@ export type WorkoutBlock = {
   title: string;
   minutes: number;
   items: WorkoutItem[];
+  /** Peak perceived effort of the block, e.g. "4/10" (absent in plans saved before it existed). */
+  effort?: string;
 };
 
 export type WorkoutPlan = {
@@ -118,6 +120,15 @@ const EFFORT: Record<Intensity, string> = {
   hard: 'forte — difícil falar (8–9/10)',
 };
 
+/** Perceived effort score per intensity, as shown on the workout timeline. */
+const EFFORT_SCORE: Record<Intensity, string> = {
+  recovery: '3/10',
+  easy: '4/10',
+  moderate: '6/10',
+  threshold: '7/10',
+  hard: '8–9/10',
+};
+
 /** Typical recent pace when the runner has no data (only for time estimates). */
 const DEFAULT_PACE: Record<TrainingLevel, number> = {
   beginner: 420,
@@ -159,7 +170,26 @@ type Context = {
   level: TrainingLevel;
   recentPace: number | null;
   load: LoadAdjustment;
+  /** Highest intensity targeted since the last reset (one block at a time). */
+  peak?: Intensity;
 };
+
+function notePeak(ctx: Context, intensity: Intensity): void {
+  if (!ctx.peak || INTENSITY_ORDER.indexOf(intensity) > INTENSITY_ORDER.indexOf(ctx.peak)) {
+    ctx.peak = intensity;
+  }
+}
+
+/** Runs `build` and tags the block with the peak effort its targets used. */
+function withEffort<T extends { items: WorkoutItem[] }>(
+  ctx: Context,
+  fallback: Intensity,
+  build: () => T,
+): T & { effort: string } {
+  ctx.peak = undefined;
+  const block = build();
+  return { ...block, effort: EFFORT_SCORE[ctx.peak ?? fallback] };
+}
 
 /** Caps a zone at the session's maximum intensity. */
 function capped(zone: Zone, ctx: Context): Zone {
@@ -177,6 +207,7 @@ function paceFor(zone: Zone, ctx: Context): number {
 function target(zone: Zone, ctx: Context, repDistanceM?: number): string {
   const effective = capped(zone, ctx);
   const intensity = ZONE_INTENSITY[effective];
+  notePeak(ctx, intensity);
   const effort = EFFORT[intensity];
   const hr = ctx.level === 'advanced' ? ` · ${HR_ZONE[intensity]}` : '';
   if (ctx.recentPace === null) return `Esforço ${effort}${hr}`;
@@ -408,6 +439,7 @@ function tempo(ctx: Context, budget: number): MainSet {
 }
 
 function hills(ctx: Context, budget: number): MainSet {
+  notePeak(ctx, ZONE_INTENSITY[capped('rep1k', ctx)]);
   const beginner = ctx.level === 'beginner';
   const upS = beginner ? 30 : ctx.level === 'advanced' ? 90 : 60;
   const downS = beginner ? 90 : ctx.level === 'advanced' ? 150 : 120;
@@ -667,6 +699,7 @@ function restPlan(request: WorkoutRequest, load: LoadAdjustment): WorkoutPlan {
             phase: 'main',
             title: 'Recuperação ativa',
             minutes: walk,
+            effort: EFFORT_SCORE.recovery,
             items: [
               {
                 name: 'Caminhada leve',
@@ -713,10 +746,10 @@ export function generateWorkout(request: WorkoutRequest): WorkoutPlan {
   if (type === 'long' && request.durationMin < 45) type = 'easy';
 
   const ctx: Context = { level: request.level, recentPace: referencePace, load };
-  const warm = warmup(type, ctx, request.durationMin);
-  const cool = cooldown(type, request.durationMin);
+  const warm = withEffort(ctx, 'recovery', () => warmup(type, ctx, request.durationMin));
+  const cool = { ...cooldown(type, request.durationMin), effort: EFFORT_SCORE.recovery };
   const budget = Math.max(8, request.durationMin - warm.minutes - cool.minutes);
-  const main = MAIN_SETS[type](ctx, budget);
+  const main = withEffort(ctx, 'easy', () => MAIN_SETS[type](ctx, budget));
 
   // Quality sets are capped (no 20 × 200 m): fill a long session with easy running after them.
   const leftover = budget - main.minutes;
@@ -779,7 +812,13 @@ export function generateWorkout(request: WorkoutRequest): WorkoutPlan {
     loadReductionPct: reduction,
     blocks: [
       warm,
-      { phase: 'main', title: main.title, minutes: main.minutes, items: main.items },
+      {
+        phase: 'main',
+        title: main.title,
+        minutes: main.minutes,
+        items: main.items,
+        effort: main.effort,
+      },
       cool,
     ],
     adaptations,

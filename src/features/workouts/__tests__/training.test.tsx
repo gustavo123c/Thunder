@@ -70,12 +70,17 @@ describe('WorkoutBuilder', () => {
     await user.press(screen.getByRole('radio', { name: '30 min' }));
     await user.press(screen.getByRole('button', { name: 'Gerar treino' }));
 
-    expect(await screen.findByText('Ficha de treino de corrida')).toBeOnTheScreen();
+    expect(await screen.findByTestId('workout-plan')).toBeOnTheScreen();
     expect(screen.getAllByText('Tiros de 200 m').length).toBeGreaterThan(0);
     expect(screen.getByText('Aquecimento')).toBeOnTheScreen();
     expect(screen.getByText('Desaquecimento')).toBeOnTheScreen();
+    expect(screen.getByText('Esforço 8–9/10')).toBeOnTheScreen();
+    // Instructions and paces live in the step's detail sheet.
     // 6:30 /km - 55 s = 5:35 /km → 200 m in ≈ 1:05
+    expect(screen.queryByText(/por tiro/)).not.toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Detalhes: Tiros de 200 m' }));
     expect(screen.getByText(/5:35 \/km · ≈ 1:05 por tiro/)).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Fechar' }));
     expect(screen.getAllByLabelText('Aviso importante sobre sua saúde').length).toBeGreaterThan(0);
     expect(saveWorkout).toHaveBeenCalledWith(
       'u1',
@@ -113,7 +118,7 @@ describe('WorkoutBuilder', () => {
     expect(screen.getByTestId('suggestion-hills')).toBeOnTheScreen();
 
     await user.press(screen.getByTestId('suggestion-tempo'));
-    expect(await screen.findByText('Ficha de treino de corrida')).toBeOnTheScreen();
+    expect(await screen.findByTestId('workout-plan')).toBeOnTheScreen();
     expect(saveWorkout).toHaveBeenCalledWith(
       'u1',
       expect.objectContaining({ type: 'tempo', durationMin: 45, level: 'intermediate' }),
@@ -176,10 +181,13 @@ describe('WorkoutBuilder', () => {
     expect(screen.getByText(/poupando joelho esquerdo/)).toBeOnTheScreen();
     await userEvent.setup().press(screen.getByRole('button', { name: 'Gerar treino' }));
 
-    expect(await screen.findByText('Adaptado para você')).toBeOnTheScreen();
+    // One compact pill on the sheet; the full list opens on tap.
+    const pill = await screen.findByRole('button', { name: /Adaptado · −40% de volume/ });
+    expect(screen.queryByText(/Treino de tiros trocado por/)).not.toBeOnTheScreen();
+    await userEvent.setup().press(pill);
+    expect(screen.getByText('Adaptado para você')).toBeOnTheScreen();
     expect(screen.getByText(/Treino de tiros trocado por/)).toBeOnTheScreen();
     expect(screen.getByText(/Volume da parte principal reduzido em 40%/)).toBeOnTheScreen();
-    expect(screen.getByText('60%')).toBeOnTheScreen(); // load stat
   });
 
   it('suspends running for severe leg pain', async () => {
@@ -195,9 +203,10 @@ describe('WorkoutBuilder', () => {
 
     expect(await screen.findByText('Recuperação: sem corrida hoje')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Iniciar este treino' })).not.toBeOnTheScreen();
-    // The health notice is a collapsible banner: expand it to read the full text.
+    // The single footnote opens the safety notes and the full health notice.
     await userEvent.setup().press(screen.getAllByLabelText('Aviso importante sobre sua saúde')[0]!);
     expect(screen.getByText(/especialmente agora que você relatou dor/)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Base científica e fontes' })).toBeOnTheScreen();
   });
 });
 
@@ -213,7 +222,8 @@ describe('WorkoutBuilder — new options', () => {
     await user.type(screen.getByLabelText('O que você busca?'), 'Foco em subida');
     await user.press(screen.getByRole('button', { name: 'Gerar treino' }));
 
-    expect(await screen.findByText(/foi lido como: treino de subidas/)).toBeOnTheScreen();
+    await user.press(await screen.findByRole('button', { name: /Adaptado para você/ }));
+    expect(screen.getByText(/foi lido como: treino de subidas/)).toBeOnTheScreen();
     expect(saveWorkout).toHaveBeenCalledWith(
       'u1',
       expect.objectContaining({ type: 'custom', customGoal: 'Foco em subida' }),
@@ -231,6 +241,7 @@ describe('WorkoutBuilder — new options', () => {
     await user.press(screen.getByRole('radio', { name: '60 min' }));
     await user.press(screen.getByRole('button', { name: 'Gerar treino' }));
     expect((await screen.findAllByText('Tiros de 1 km (VO2máx)')).length).toBeGreaterThan(0);
+    await user.press(screen.getByRole('button', { name: 'Detalhes: Tiros de 1 km (VO2máx)' }));
     expect(screen.getByText(/· Z5$/)).toBeOnTheScreen();
   });
 
@@ -268,7 +279,7 @@ describe('WorkoutBuilder — new options', () => {
     ).toBeOnTheScreen();
     expect(screen.getByText(/você disse: ajudou muito/)).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Repetir esse treino' }));
-    expect(screen.getByText('Ficha de treino de corrida')).toBeOnTheScreen();
+    expect(screen.getByTestId('workout-plan')).toBeOnTheScreen();
     expect(saveWorkout).not.toHaveBeenCalled();
   });
 
@@ -301,7 +312,8 @@ describe('WorkoutBuilder — new options', () => {
     );
     expect(await screen.findByText(/desconforto no último treino/)).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Gerar treino' }));
-    expect(await screen.findByText(/desconforto após o último treino/)).toBeOnTheScreen();
+    await user.press(await screen.findByRole('button', { name: /Adaptado/ }));
+    expect(screen.getByText(/desconforto após o último treino/)).toBeOnTheScreen();
   });
 });
 

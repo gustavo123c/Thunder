@@ -79,6 +79,27 @@ describe('generateWorkout', () => {
   });
 });
 
+describe('effort per block', () => {
+  it('tags each block with its peak effort', () => {
+    const intervals = generateWorkout({ ...base, type: 'intervals', durationMin: 45 });
+    expect(intervals.blocks.map((b) => b.effort)).toEqual(['4/10', '8–9/10', '3/10']);
+    const easy = generateWorkout({ ...base, type: 'easy', durationMin: 30 });
+    expect(easy.blocks.map((b) => b.effort)).toEqual(['3/10', '4/10', '3/10']);
+    expect(main(generateWorkout({ ...base, type: 'tempo' })).effort).toBe('7/10');
+    expect(main(generateWorkout({ ...base, type: 'hills' })).effort).toBe('8–9/10');
+  });
+
+  it('lowers the effort when pain caps the intensity', () => {
+    const plan = generateWorkout({
+      ...base,
+      type: 'intervals',
+      durationMin: 45,
+      pains: [{ region: 'knee', side: 'right', intensity: 6 }],
+    });
+    expect(main(plan).effort).not.toBe('8–9/10');
+  });
+});
+
 describe('pain lowers the running load', () => {
   it('mild calf pain swaps hills for a flat session and trims volume', () => {
     const plan = generateWorkout({ ...base, type: 'hills', pains: [pain('calf', 3)] });

@@ -87,7 +87,7 @@ referências gerais listadas no app, mas **não foram validadas por um profissio
 | Camada      | Escolha                                                               |
 | ----------- | --------------------------------------------------------------------- |
 | App         | React Native + Expo SDK 58, Expo Router, TypeScript estrito           |
-| Interface   | NativeWind (Tailwind), tema claro/escuro, JetBrains Mono e Archivo    |
+| Interface   | NativeWind (Tailwind), visual editorial claro (escuro opcional), Inter |
 | Estado      | TanStack Query (servidor) e Zustand (corrida em andamento)            |
 | Backend     | Supabase — Postgres + PostGIS, Auth, Storage e regras de acesso (RLS) |
 | Mapas e GPS | Mapbox, expo-location (segundo plano) e SQLite local                  |

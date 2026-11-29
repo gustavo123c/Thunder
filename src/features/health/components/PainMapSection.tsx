@@ -68,7 +68,10 @@ export function PainMapSection({
     <View className="gap-4">
       <View className="gap-1">
         <View className="flex-row items-center justify-between gap-3">
-          <Text accessibilityRole="header" className="flex-1 font-display text-[22px] text-ink-50">
+          <Text
+            accessibilityRole="header"
+            className="flex-1 font-display text-[26px] leading-[31px] tracking-[-0.5px] text-ink-50"
+          >
             Como está seu corpo hoje?
           </Text>
           <Pressable
@@ -76,10 +79,9 @@ export function PainMapSection({
             accessibilityLabel="Histórico de dores"
             hitSlop={8}
             onPress={() => router.push('/pain-history')}
-            className="flex-row items-center gap-1.5 rounded-full border border-hairline bg-ink-800 px-3 py-1.5 active:bg-ink-700"
+            className="active:opacity-60"
           >
-            <Ionicons name="time-outline" size={14} color={theme.ink[200]} />
-            <Text className="text-xs font-semibold text-ink-200">Histórico</Text>
+            <Text className="text-[15px] font-semibold text-accent">Histórico</Text>
           </Pressable>
         </View>
       </View>
@@ -121,9 +123,7 @@ export function PainMapSection({
                     accessibilityRole="button"
                     accessibilityLabel={name}
                     onPress={() => setTarget({ region, side })}
-                    className={`flex-row items-center gap-1.5 rounded-full border border-hairline px-3 py-1.5 ${
-                      pain ? 'bg-bolt-500/10' : 'bg-ink-800'
-                    }`}
+                    className={`flex-row items-center gap-1.5 rounded-full px-3 py-1.5 ${pain ? 'bg-bolt-500/10' : 'bg-ink-800'} bg-ink-700`}
                   >
                     {pain ? (
                       <View
@@ -159,10 +159,7 @@ export function PainMapSection({
               const name = describeRegion(pain.region, pain.side);
               const level = painLevel(pain.intensity);
               return (
-                <View
-                  key={pain.id}
-                  className="flex-row items-center rounded-full border border-hairline bg-ink-800"
-                >
+                <View key={pain.id} className="flex-row items-center rounded-full bg-ink-700">
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Editar dor: ${name}`}

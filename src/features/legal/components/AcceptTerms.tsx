@@ -58,7 +58,7 @@ export function AcceptTerms({ userId, onSignOut }: { userId: string; onSignOut: 
     >
       <TermsView />
 
-      <View className="gap-4 rounded-[20px] border border-hairline bg-ink-800 p-4">
+      <View className="gap-4 rounded-2xl bg-ink-800 p-4">
         <TextField
           label="Data de nascimento"
           value={birthText}

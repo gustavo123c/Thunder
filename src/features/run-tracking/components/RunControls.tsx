@@ -17,7 +17,7 @@ type RoundButtonProps = {
 
 const toneClass = {
   primary: 'bg-bolt-500 active:opacity-85',
-  dark: 'bg-ink-700 active:bg-ink-600',
+  dark: 'bg-ink-50 active:opacity-85',
   danger: 'bg-danger active:opacity-80',
 } as const;
 
@@ -31,8 +31,8 @@ function RoundButton({
   disabled,
 }: RoundButtonProps) {
   const theme = useThemeColors();
-  const dimension = size === 'large' ? 'h-24 w-24' : 'h-20 w-20';
-  const iconColor = tone === 'primary' ? colors.onBolt : theme.ink[50];
+  const dimension = size === 'large' ? 'h-[84px] w-[84px]' : 'h-[72px] w-[72px]';
+  const iconColor = tone === 'dark' ? theme.ink[800] : colors.onBolt;
   return (
     <View className="items-center gap-2">
       <Pressable
@@ -46,10 +46,10 @@ function RoundButton({
         {loading ? (
           <ActivityIndicator color={iconColor} />
         ) : (
-          <Ionicons name={icon} size={size === 'large' ? 40 : 32} color={iconColor} />
+          <Ionicons name={icon} size={size === 'large' ? 34 : 28} color={iconColor} />
         )}
       </Pressable>
-      <Text className="text-sm font-semibold text-ink-200">{label}</Text>
+      <Text className="text-[13px] font-medium text-ink-400">{label}</Text>
     </View>
   );
 }

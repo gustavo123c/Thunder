@@ -84,7 +84,7 @@ export function CommentsView({ runId, viewerId }: { runId: string; viewerId: str
                   imageUrl={item.author.avatarUrl}
                   size={34}
                 />
-                <View className="flex-1 gap-1 rounded-2xl border border-hairline bg-ink-800 p-3">
+                <View className="flex-1 gap-1 rounded-2xl bg-ink-800 p-3">
                   <View className="flex-row items-baseline justify-between gap-2">
                     <Text className="font-semibold text-ink-50">
                       {own ? 'Você' : displayName(item.author)}

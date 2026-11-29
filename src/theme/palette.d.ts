@@ -7,6 +7,7 @@ declare const palette: {
   brand: string;
   hairlineDark: string;
   hairlineLight: string;
+  brandText: string;
   onBolt: string;
   success: string;
   danger: string;

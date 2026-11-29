@@ -19,7 +19,7 @@ export function SocialBar({ run, viewerId }: SocialBarProps) {
   const isOwn = run.userId === viewerId;
 
   return (
-    <View className="flex-row items-center gap-2 border-t border-ink-700 pt-2">
+    <View className="flex-row items-center gap-2">
       <KudosButton
         liked={run.hasKudo}
         count={run.kudosCount}

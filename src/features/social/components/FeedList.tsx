@@ -47,7 +47,8 @@ export function FeedList({ viewerId, header = null }: FeedListProps) {
     <FlatList
       data={items}
       keyExtractor={(item) => item.id}
-      contentContainerClassName="gap-4 px-4 pb-8 pt-4"
+      contentContainerClassName="px-6 pb-10 pt-4"
+      ItemSeparatorComponent={() => <View className="h-px bg-hairline" />}
       ListHeaderComponent={header ?? undefined}
       ListEmptyComponent={
         <EmptyState

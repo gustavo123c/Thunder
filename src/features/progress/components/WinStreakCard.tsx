@@ -2,7 +2,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
-import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { computeWinStreak } from '@/domain/insights/activity';
 import { useThemeColors } from '@/theme/theme';
@@ -11,7 +10,7 @@ import { colors } from '@/theme/tokens';
 import { useActivity } from '../hooks/useActivity';
 import { describeStreakCounts, describeWeekStreak } from '../progress-copy';
 
-/** Gamified frequency card: runs this week/month + consecutive active weeks. */
+/** Frequency section: consecutive active weeks as the hero number, runs this week/month below. */
 export function WinStreakCard({ userId }: { userId: string }) {
   const theme = useThemeColors();
   const activity = useActivity(userId);
@@ -21,42 +20,38 @@ export function WinStreakCard({ userId }: { userId: string }) {
   );
 
   if (!streak) {
-    return activity.isError ? null : <Skeleton height={112} radius={20} />;
+    return activity.isError ? null : <Skeleton height={96} radius={16} />;
   }
 
   const onFire = streak.weekStreak >= 2;
   const icon = onFire ? 'flame' : streak.runsThisWeek > 0 ? 'flash' : 'flag-outline';
 
   return (
-    <Card variant="highlight">
-      <View
-        accessible
-        accessibilityLabel={`${describeStreakCounts(streak)}. ${describeWeekStreak(streak)}`}
-        className="flex-row items-center gap-4"
-      >
-        <View
-          className={`h-16 w-16 items-center justify-center rounded-full ${
-            onFire ? 'bg-bolt-500' : 'border border-hairline bg-bolt-500/10'
-          }`}
-        >
-          <Ionicons name={icon} size={28} color={onFire ? colors.onBolt : theme.accent} />
+    <View
+      accessible
+      accessibilityLabel={`${describeStreakCounts(streak)}. ${describeWeekStreak(streak)}`}
+      className="flex-row items-center gap-4"
+    >
+      <View className="flex-1 gap-1">
+        <Text className="font-mono-medium text-[11px] uppercase tracking-[0.8px] text-ink-400">
+          Sequência
+        </Text>
+        <View className="flex-row items-baseline gap-2">
+          <Text
+            className="font-mono-heavy text-[40px] leading-[44px] tracking-[-1px] text-ink-50"
+            style={{ fontVariant: ['tabular-nums'] }}
+          >
+            {streak.weekStreak}
+          </Text>
+          <Text className="text-[15px] text-ink-300">
+            {streak.weekStreak === 1 ? 'semana ativa' : 'semanas seguidas'}
+          </Text>
         </View>
-        <View className="flex-1 gap-1">
-          <View className="flex-row items-baseline gap-2">
-            <Text
-              className="font-mono text-[32px] leading-[36px] text-ink-50"
-              style={{ fontVariant: ['tabular-nums'] }}
-            >
-              {streak.weekStreak}
-            </Text>
-            <Text className="font-mono-medium text-xs uppercase tracking-[1.5px] text-accent">
-              {streak.weekStreak === 1 ? 'semana ativa' : 'semanas seguidas'}
-            </Text>
-          </View>
-          <Text className="text-sm font-semibold text-ink-100">{describeStreakCounts(streak)}</Text>
-          <Text className="text-xs text-ink-400">{describeWeekStreak(streak)}</Text>
-        </View>
+        <Text className="text-sm text-ink-400">
+          {describeStreakCounts(streak).replace(' | ', ' · ')}
+        </Text>
       </View>
-    </Card>
+      <Ionicons name={icon} size={26} color={onFire ? colors.brand : theme.ink[500]} />
+    </View>
   );
 }

@@ -111,11 +111,11 @@ export function RecordView({ userId, weightKg }: RecordViewProps) {
 
   return (
     <View className="flex-1 bg-ink-900">
-      <View className="flex-1">
+      <View className="flex-[0.8]">
         <RouteMap route={active ? route : null} followUser />
         {isExpoGo ? (
           <SafeAreaView edges={['top']} className="absolute left-0 right-0 top-0 items-center">
-            <View className="mt-2 flex-row items-center gap-1.5 rounded-full border border-hairline bg-ink-900/80 px-3 py-1.5">
+            <View className="mt-2 flex-row items-center gap-1.5 rounded-full bg-ink-800/90 px-3 py-1.5">
               <Ionicons name="flask-outline" size={12} color={theme.ink[400]} />
               <Text className="text-[11px] text-ink-300">
                 Modo de teste · mantenha o app aberto durante a corrida
@@ -125,7 +125,7 @@ export function RecordView({ userId, weightKg }: RecordViewProps) {
         ) : null}
       </View>
 
-      <View className="-mt-6 gap-5 rounded-t-[28px] border-t border-hairline bg-ink-800 px-4 pb-6 pt-6">
+      <View className="gap-8 bg-ink-900 px-6 pb-8 pt-8">
         <LiveStats
           metrics={metrics}
           status={active ? (status === 'paused' ? 'paused' : 'running') : 'idle'}

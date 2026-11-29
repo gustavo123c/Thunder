@@ -8,7 +8,6 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { formatDistanceKm } from '@/lib/format';
 import { useThemeColors } from '@/theme/theme';
-import { Lanes } from '@/components/ui/Lanes';
 import { ScreenTitle } from '@/components/ui/Typography';
 import { computePersonalRecords } from '@/domain/insights/records';
 
@@ -71,13 +70,12 @@ export function RunHistoryList({
       sections={sections}
       keyExtractor={(run) => run.id}
       stickySectionHeadersEnabled={false}
-      contentContainerClassName="px-4 pb-8 pt-4"
-      ItemSeparatorComponent={() => <View className="h-3" />}
+      contentContainerClassName="px-6 pb-10 pt-4"
+      ItemSeparatorComponent={() => <View className="h-px bg-hairline" />}
       ListHeaderComponent={
-        <View className="gap-4 pb-2">
+        <View className="gap-6 pb-2">
           {isOwn ? (
-            // The action sits under the title: the top-right corner stays free.
-            <View className="items-start gap-3">
+            <View className="flex-row items-center justify-between gap-3">
               <ScreenTitle>Histórico</ScreenTitle>
               {titleAction}
             </View>
@@ -86,20 +84,17 @@ export function RunHistoryList({
         </View>
       }
       renderSectionHeader={({ section }) => (
-        <View accessibilityRole="header" className="gap-2.5 pb-3 pt-5">
-          <View className="flex-row items-baseline justify-between">
-            <Text className="font-mono-medium text-[13px] uppercase tracking-[1.5px] text-ink-200">
-              {section.title}
-            </Text>
-            <Text
-              className="font-mono-medium text-xs text-ink-400"
-              style={{ fontVariant: ['tabular-nums'] }}
-            >
-              {section.data.length} {section.data.length === 1 ? 'corrida' : 'corridas'} ·{' '}
-              {formatDistanceKm(section.totalDistanceM)}
-            </Text>
-          </View>
-          <Lanes />
+        <View
+          accessibilityRole="header"
+          className="flex-row items-baseline justify-between border-b border-hairline pb-2 pt-8"
+        >
+          <Text className="font-mono-medium text-[11px] uppercase tracking-[0.8px] text-ink-400">
+            {section.title}
+          </Text>
+          <Text className="text-xs text-ink-400" style={{ fontVariant: ['tabular-nums'] }}>
+            {section.data.length} {section.data.length === 1 ? 'corrida' : 'corridas'} ·{' '}
+            {formatDistanceKm(section.totalDistanceM)}
+          </Text>
         </View>
       )}
       ListEmptyComponent={

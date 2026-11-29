@@ -27,18 +27,18 @@ beforeEach(async () => {
   jest.spyOn(colorScheme, 'set').mockImplementation(() => undefined);
 });
 
-it('defaults to following the system', async () => {
+it('defaults to the light editorial look', async () => {
   await render(
     <AppThemeProvider>
       <Picker />
     </AppThemeProvider>,
   );
-  expect(await screen.findByText('Preferência: system')).toBeOnTheScreen();
-  expect(colorScheme.set).toHaveBeenCalledWith('system');
+  expect(await screen.findByText('Preferência: light')).toBeOnTheScreen();
+  expect(colorScheme.set).toHaveBeenCalledWith('light');
 });
 
 it('restores and persists the chosen appearance', async () => {
-  await AsyncStorage.setItem('thunder.theme-preference', 'dark');
+  await AsyncStorage.setItem('thunder.theme-preference.v2', 'dark');
   await render(
     <AppThemeProvider>
       <Picker />
@@ -50,6 +50,6 @@ it('restores and persists the chosen appearance', async () => {
   expect(screen.getByText('Preferência: light')).toBeOnTheScreen();
   expect(colorScheme.set).toHaveBeenLastCalledWith('light');
   await waitFor(async () =>
-    expect(await AsyncStorage.getItem('thunder.theme-preference')).toBe('light'),
+    expect(await AsyncStorage.getItem('thunder.theme-preference.v2')).toBe('light'),
   );
 });

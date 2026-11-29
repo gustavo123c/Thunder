@@ -249,72 +249,27 @@ sem privilégios padrão, para pegar qualquer permissão faltando.
 | 2026-11 | Rotas em `src/app/`                              | Convenção do Expo Router; mantém código não-rota fora da pasta de rotas.                                    |
 | 2026-11 | UI em pt-BR, código em inglês                    | Público brasileiro; código legível para qualquer contribuidor.                                              |
 
-## Design system — "Pista na Tempestade" + light mode
+## Design system — editorial, claro por padrão
 
-Track ("Pista") structure with storm ("Tempestade") colors and effects:
+Referências: Strava, Nike Run Club, Runna e Apple Fitness. Redesenho de 2026-11.
 
-- **Type:** numbers in **JetBrains Mono** (`font-mono`, `font-mono-heavy` for hero values;
-  pace as `5'16"` via `formatPaceTrack`); uppercase labels in `font-mono-medium`; screen titles
-  in **Archivo Expanded** (`font-display`, a static wdth-125 instance bundled in
-  `assets/fonts`, SIL OFL). Body text stays in the system font. With a custom family, don't add
-  `font-bold`-style weight classes. Fonts load in `src/theme/fonts.ts` before the splash hides.
-- **Shapes:** runs are race bibs (`Card variant="bib"`, `BibNotch`, `BibTag` stamps like
-  "DOM 22 NOV · 06:45"); dividers and progress are track lanes (`Lanes`, `LaneProgress`);
-  live laps are "voltas".
-- **Storm:** blue-tinted dark neutrals (`#070A10` background, `#0F141D` cards); the amber only
-  "discharges" on actions, records and medals; `Zigzag` dividers and `LightningFlash`
-  (~300 ms, run start and the celebration's bolt strike) only in highlight moments — skipped
-  with the OS "reduce motion" setting. Modals wrap content in `ThemeScope`.
-- **Copy:** technical and calm ("Pace 8% abaixo da sua média da semana."), no hype.
-
-Appearance is a per-device choice in Settings → Aparência (Automático / Claro / Escuro),
-stored in AsyncStorage by `src/theme/AppThemeProvider.tsx`, which also calls NativeWind's
-`colorScheme.set()` and defines the themed CSS variables at the root.
-
-- **Themed tokens:** `ink-*`, `accent` and `hairline` resolve through CSS variables
-  (`rgb(var(--ink-800) / <alpha-value>)`). Class names keep their _role_ in both modes — write
-  `bg-ink-900` (background), `bg-ink-800` (card), `bg-ink-700` (raised), `text-ink-50` (primary
-  text), `text-ink-300/400` (secondary/muted). Never add `dark:` variants.
-- **One brand amber, `#FACC15` (`colors.brand` / `bg-bolt-500`).** Only for primary buttons,
-  active/selected states, key numbers and the bolt. No other amber shades; pressed states use
-  opacity. Decorative borders use `border-hairline`. In light mode amber is only a fill (with
-  dark text on it): `text-accent` / `theme.accent` falls back to primary text there.
-- **Type scale (`components/ui/Typography`, `StatBlock`):** numbers 56 / 32 / 22 px ExtraBold
-  (800, tabular) — the only use of 800; screen titles 28 px bold; card/section titles 16 px
-  semibold; body 400; labels 11 px medium uppercase.
-- **Top-right corner stays free** on tab screens (Expo Go draws its tools button there);
-  screen actions go under the title.
-- **Runs without recorded distance** (< 50 m, `domain/metrics/recorded-distance.ts`) keep their
-  time in the owner's history but stay out of feeds, groups, medals and celebrations.
-- **Fixed colors:** `bolt-*` (amber backgrounds), `onbolt` (text/icons on amber), success,
-  danger, info. Amber _text/icons_ on surfaces use `text-accent` / `theme.accent`, which is a
-  darker amber in light mode for contrast.
-- **JS colors** (icons, SVG, navigation, Mapbox style): `useThemeColors()` from `@/theme/theme`.
-- `src/theme/__tests__/theme.test.tsx` runs the real NativeWind runtime to check both themes.
-
-- **Surfaces:** background `ink-900` (#090C10); cards `ink-800` (#121721) with
-  `border-hairline` (rgba(255,255,255,0.08)) and 20px radius. Use `components/ui/Card`;
-  `variant="highlight"` adds the subtle gradient (Win Streak, main goal).
-- **Accent:** `bolt-500` (#FACC15) only for CTAs, active states and positive highlights.
-- **Icons:** Ionicons (`@expo/vector-icons`), never emojis in UI copy.
-- **Metrics:** `components/ui/StatBlock` — 28–56px, weight 800, `tabular-nums`; labels 11px uppercase.
-- **Empty states:** `components/ui/EmptyState` (icon in a dashed, glowing ring).
-- **Map fallback:** `components/map/GridBackdrop` draws the dark grid used by `RouteSketch` in Expo Go.
-- Third-party credits (e.g. react-native-body-highlighter, MIT) live in Settings → Sobre.
-
-### Tab structure (v3)
-
-- **Histórico:** only the run list, grouped by month (`features/run-history/group-by-month.ts`).
-  The "Retrospectiva" pill opens `app/retrospective.tsx` (win streak + period dashboard).
-- **Treino:** two steps (`TrainingStepper`): 1) body check-up (map, bottom sheet, removable pain
-  chips); 2) workout settings (goal cards, `SegmentedControl` for level/time) → structured workout
-  sheet with "Iniciar este treino" (opens the record tab).
-- **Perfil:** `ProfileHeader` (cover, ringed avatar, edit/settings) + tabs Resumo | Recordes |
-  Conquistas. Records, achievements and goal progress are pure functions in
-  `domain/insights/records.ts` over the `list_activity` window (since Jan 1 of last year);
-  achievement totals use the all-time `get_profile_stats`. "Melhor 5K" is projected from the
-  average pace of runs ≥ 5 km.
-
+- **Layout aberto:** o conteúdo fica direto sobre a página, sem caixas com borda. Linhas são
+  separadas por hairlines de 1 px; seções, por 28–36 px de espaço; margens laterais de 24 px
+  (`Screen`). `Card` é uma superfície branca sem borda, com sombra difusa mínima
+  (`useSoftShadow`), só para o que precisa se destacar.
+- **Cores:** fundo off-white `#F7F8FA`, superfície `#FFFFFF`, texto `#121212`, rótulos
+  `#6B7280` (paleta em `src/theme/palette.js`). Um único acento, laranja esportivo `#FC4C02`,
+  usado com moderação (botão principal, indicador ativo, recordes); em texto pequeno no claro
+  usa-se `#C93A00` para manter contraste 4,5:1. O modo escuro (grafite neutro) continua
+  disponível em Configurações; o claro é o padrão.
+- **Tipografia:** Inter (`src/theme/fonts.ts`) em títulos (`font-display`), números
+  (`font-mono`, `font-mono-heavy`, com `tabular-nums`) e rótulos pequenos em caixa alta
+  (`font-mono-medium`); o texto corrido usa a fonte do sistema (SF Pro / Roboto).
+- **Componentes:** abas sublinhadas (`SegmentedControl variant="underline"`), controle
+  segmentado estilo iOS, botões em pílula, barra de progresso fina (`LaneProgress`), corridas
+  como linhas editoriais (`RunCard`: data, título, três números e miniatura do trajeto), ações
+  secundárias como links de texto. Barra de abas branca com linha fina, ícones finos e botão
+  central sem brilho.
 ## v4 — Ajuda, histórico de dores, treino avançado, medalhas e grupos
 
 Migração `20261127000000_groups_medals_feedback.sql` (idempotente; colar no SQL Editor).

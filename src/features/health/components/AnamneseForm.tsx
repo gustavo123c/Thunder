@@ -81,7 +81,7 @@ function YesNoRow({
   onChange: (val: boolean) => void;
 }) {
   return (
-    <View className="gap-2 rounded-2xl border border-hairline bg-ink-800 p-4">
+    <View className="gap-2 rounded-2xl bg-ink-800 p-4">
       <Text className="text-sm leading-5 text-ink-100">{question}</Text>
       <View className="flex-row gap-3">
         {[true, false].map((opt) => {
@@ -235,7 +235,7 @@ export function AnamneseForm({ initial, onSave, onDelete, onSkip }: AnamneseForm
           placeholderTextColor={theme.ink[500]}
           value={draft.surgeries}
           onChangeText={(val) => set('surgeries', val)}
-          className="rounded-2xl border border-hairline bg-ink-800 p-4 text-base text-ink-50"
+          className="rounded-2xl bg-ink-800 p-4 text-base text-ink-50"
         />
       </View>
 
@@ -257,7 +257,7 @@ export function AnamneseForm({ initial, onSave, onDelete, onSkip }: AnamneseForm
           placeholderTextColor={theme.ink[500]}
           value={draft.medications}
           onChangeText={(val) => set('medications', val)}
-          className="rounded-2xl border border-hairline bg-ink-800 p-4 text-base text-ink-50"
+          className="rounded-2xl bg-ink-800 p-4 text-base text-ink-50"
         />
       </View>
 
@@ -287,7 +287,7 @@ export function AnamneseForm({ initial, onSave, onDelete, onSkip }: AnamneseForm
         accessibilityRole="checkbox"
         accessibilityState={{ checked: draft.consented }}
         onPress={() => set('consented', !draft.consented)}
-        className="flex-row items-start gap-3 rounded-2xl border border-hairline bg-ink-800 p-4"
+        className="flex-row items-start gap-3 rounded-2xl bg-ink-800 p-4"
       >
         <View
           className={`mt-0.5 h-5 w-5 items-center justify-center rounded border-2 ${draft.consented ? 'border-bolt-500 bg-bolt-500' : 'border-ink-500'}`}

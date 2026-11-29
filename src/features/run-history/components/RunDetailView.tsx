@@ -166,7 +166,7 @@ export function RunDetailView({ runId, viewerId, renderSocial, renderMedia }: Ru
           <Text className="font-display text-[28px] text-ink-50">{detail.title}</Text>
         </View>
 
-        <View className="flex-row justify-around rounded-[20px] border border-hairline bg-ink-800 py-5">
+        <View className="flex-row justify-around rounded-2xl bg-ink-800 py-5">
           <StatBlock label="Distância" value={formatDistanceKm(detail.distanceM)} />
           <StatBlock label="Pace" value={formatPaceTrack(detail.avgPaceSPerKm)} unit="/km" />
         </View>

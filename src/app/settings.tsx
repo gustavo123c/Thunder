@@ -60,9 +60,9 @@ function Row({
 }
 
 const APPEARANCE_OPTIONS = [
-  { value: 'system', label: 'Automático' },
   { value: 'light', label: 'Claro' },
   { value: 'dark', label: 'Escuro' },
+  { value: 'system', label: 'Automático' },
 ] as const satisfies readonly { value: ThemePreference; label: string }[];
 
 function AppearancePicker() {

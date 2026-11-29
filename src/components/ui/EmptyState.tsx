@@ -31,7 +31,7 @@ export function EmptyState({
   return (
     <View className={`items-center ${compact ? 'gap-3 py-6' : 'gap-5 py-12'}`}>
       {illustration === 'route' ? (
-        <View className="overflow-hidden rounded-3xl border border-hairline bg-ink-800">
+        <View className="overflow-hidden rounded-2xl bg-ink-800">
           <RouteIllustration width={220} />
         </View>
       ) : (
@@ -40,7 +40,7 @@ export function EmptyState({
           style={{ width: ring + 24, height: ring + 24 }}
         >
           <View
-            className="items-center justify-center rounded-full border border-dashed border-hairline bg-ink-800"
+            className="items-center justify-center rounded-full border-dashed bg-ink-700"
             style={{ width: ring, height: ring }}
           >
             <Ionicons name={icon} size={compact ? 26 : 40} color={theme.accent} />

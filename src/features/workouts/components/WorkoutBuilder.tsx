@@ -23,7 +23,6 @@ import {
 import type { RunnerGoal } from '@/domain/types/profile';
 import { formatPace, formatRunDate } from '@/lib/format';
 import { useThemeColors } from '@/theme/theme';
-import { colors } from '@/theme/tokens';
 
 import { useActiveWorkoutStore } from '../active-workout.store';
 import type { SavedWorkout } from '../api/workouts.api';
@@ -83,25 +82,20 @@ function SessionCard({
       accessibilityLabel={copy.label}
       accessibilityHint={copy.hint}
       onPress={onPress}
-      className={`w-[48.5%] flex-row items-center gap-3 rounded-[18px] border p-3 active:opacity-80 ${
-        selected ? 'border-bolt-500 bg-bolt-500/10' : 'border-hairline bg-ink-800'
-      }`}
+      className="flex-row items-center gap-3 border-b border-hairline py-3.5 active:opacity-60"
     >
-      <View
-        className={`h-9 w-9 items-center justify-center rounded-full ${
-          selected ? 'bg-bolt-500' : 'bg-ink-700'
-        }`}
-      >
-        <Ionicons name={copy.icon} size={18} color={selected ? colors.onBolt : theme.ink[200]} />
-      </View>
-      <View className="flex-1">
-        <Text className="text-[15px] font-semibold text-ink-50" numberOfLines={1}>
+      <View className="flex-1 gap-0.5">
+        <Text
+          className={`text-base ${selected ? 'font-semibold text-ink-50' : 'text-ink-100'}`}
+          numberOfLines={1}
+        >
           {copy.label}
         </Text>
-        <Text className="text-xs leading-4 text-ink-400" numberOfLines={2}>
+        <Text className="text-[13px] text-ink-400" numberOfLines={1}>
           {copy.hint}
         </Text>
       </View>
+      {selected ? <Ionicons name="checkmark" size={20} color={theme.accent} /> : null}
     </Pressable>
   );
 }
@@ -120,11 +114,13 @@ function DisclosureRow({
   icon,
   open,
   onPress,
+  className = '',
 }: {
   label: string;
   icon: IconName;
   open: boolean;
   onPress: () => void;
+  className?: string;
 }) {
   const theme = useThemeColors();
   return (
@@ -132,10 +128,10 @@ function DisclosureRow({
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
       onPress={onPress}
-      className="flex-row items-center gap-3 rounded-[20px] px-1 py-2 active:opacity-70"
+      className={`flex-row items-center gap-3 py-2 active:opacity-60 ${className}`}
     >
-      <Ionicons name={icon} size={18} color={theme.ink[300]} />
-      <Text className="flex-1 text-sm font-semibold text-ink-200">{label}</Text>
+      <Ionicons name={icon} size={18} color={theme.ink[400]} />
+      <Text className="flex-1 text-[15px] font-medium text-ink-200">{label}</Text>
       <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={theme.ink[400]} />
     </Pressable>
   );
@@ -154,7 +150,7 @@ function ReturningPainCard({
   const theme = useThemeColors();
   const where = describeRegion(recurrence.region, recurrence.side).toLowerCase();
   return (
-    <View className="gap-3 rounded-[20px] border border-hairline bg-ink-800 p-4">
+    <View className="gap-3 rounded-2xl bg-ink-800 p-4">
       <View className="flex-row items-center gap-2">
         <Ionicons name="repeat" size={16} color={theme.accent} />
         <Text className="font-mono-medium text-[11px] uppercase tracking-[1.5px] text-accent">
@@ -327,7 +323,8 @@ export function WorkoutBuilder({
       ) : null}
 
       {hasSuggestions ? (
-        <View className="gap-2.5">
+        <View>
+          <View className="border-t border-hairline" />
           {suggestions.map((suggestion) => (
             <SuggestionCard
               key={suggestion.type}
@@ -341,6 +338,7 @@ export function WorkoutBuilder({
             icon="options-outline"
             open={customOpen}
             onPress={() => setCustomOpen((v) => !v)}
+            className="mt-2"
           />
         </View>
       ) : null}
@@ -348,10 +346,7 @@ export function WorkoutBuilder({
       {showCustom ? (
         <View className="gap-6">
           <Section title="Tipo de treino">
-            <View
-              accessibilityRole="radiogroup"
-              className="flex-row flex-wrap justify-between gap-y-2.5"
-            >
+            <View accessibilityRole="radiogroup" className="border-t border-hairline">
               {SESSION_CHOICES.map((t) => (
                 <SessionCard
                   key={t}
@@ -434,11 +429,11 @@ export function WorkoutBuilder({
         />
       ) : null}
       {saved.length > 0 && savedOpen ? (
-        <View className="-mt-3 gap-2.5">
+        <View className="-mt-3 border-t border-hairline">
           {saved.map((workout) => (
             <View
               key={workout.id}
-              className="flex-row items-center gap-1 rounded-[20px] border border-hairline bg-ink-800 py-2 pl-4 pr-2"
+              className="flex-row items-center gap-1 border-b border-hairline py-1.5"
             >
               <Pressable
                 accessibilityRole="button"
@@ -446,7 +441,6 @@ export function WorkoutBuilder({
                 onPress={() => setCurrent({ id: workout.id, plan: workout.plan })}
                 className="flex-1 flex-row items-center gap-3 py-2 active:opacity-70"
               >
-                <RecentIcon />
                 <View className="flex-1 gap-0.5">
                   <Text className="font-bold text-ink-50">{workout.plan.title}</Text>
                   <Text className="text-xs text-ink-400">
@@ -493,7 +487,6 @@ function SuggestionCard({
   disabled: boolean;
   onPress: () => void;
 }) {
-  const theme = useThemeColors();
   const session = SESSIONS[suggestion.type];
   return (
     <Pressable
@@ -503,29 +496,22 @@ function SuggestionCard({
       disabled={disabled}
       onPress={onPress}
       testID={`suggestion-${suggestion.type}`}
-      className="flex-row items-center gap-3 rounded-[20px] border border-hairline bg-ink-800 p-4 active:opacity-80"
+      className="flex-row items-center gap-4 border-b border-hairline py-5 active:opacity-60"
     >
-      <View className="h-10 w-10 items-center justify-center rounded-full bg-ink-700">
-        <Ionicons name={session.icon} size={18} color={theme.accent} />
-      </View>
-      <View className="flex-1 gap-0.5">
-        <Text className="font-bold text-ink-50">
-          {session.label}
-          <Text className="font-mono text-xs text-ink-300"> · {suggestion.durationMin} min</Text>
-        </Text>
-        <Text className="text-xs leading-4 text-ink-400">{suggestion.reason}</Text>
+      <View className="flex-1 gap-1">
+        <View className="flex-row items-baseline gap-2">
+          <Text className="text-lg font-semibold text-ink-50">{session.label}</Text>
+          <Text
+            className="font-mono text-sm text-ink-400"
+            style={{ fontVariant: ['tabular-nums'] }}
+          >
+            {suggestion.durationMin} min
+          </Text>
+        </View>
+        <Text className="text-sm leading-5 text-ink-400">{suggestion.reason}</Text>
       </View>
       <ChevronIcon />
     </Pressable>
-  );
-}
-
-function RecentIcon() {
-  const theme = useThemeColors();
-  return (
-    <View className="h-10 w-10 items-center justify-center rounded-full bg-ink-700">
-      <Ionicons name="document-text-outline" size={18} color={theme.ink[200]} />
-    </View>
   );
 }
 

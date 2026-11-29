@@ -5,13 +5,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 type ScreenProps = {
   children: ReactNode;
   className?: string;
+  /** false for full-bleed lists that apply the 24 px margin to their own content. */
+  padded?: boolean;
 };
 
-/** Base container for every screen: safe areas + themed background. */
-export function Screen({ children, className = '' }: ScreenProps) {
+/** Base container for every screen: safe areas, page background and 24 px side margins. */
+export function Screen({ children, className = '', padded = true }: ScreenProps) {
   return (
     <SafeAreaView className="flex-1 bg-ink-900" edges={['top']}>
-      <View className={`flex-1 px-4 ${className}`}>{children}</View>
+      <View className={`flex-1 ${padded ? 'px-6' : ''} ${className}`}>{children}</View>
     </SafeAreaView>
   );
 }

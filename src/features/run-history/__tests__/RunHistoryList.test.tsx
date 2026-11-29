@@ -72,8 +72,7 @@ it('shows a run without recorded distance with its time and a hint', async () =>
     </QueryClientProvider>,
   );
 
-  expect(await screen.findByText('Sem distância registrada')).toBeOnTheScreen();
-  expect(screen.getByText(/O GPS não registrou o trajeto/)).toBeOnTheScreen();
+  expect(await screen.findByText(/O GPS não registrou o trajeto/)).toBeOnTheScreen();
   expect(screen.queryByText('Distância')).not.toBeOnTheScreen();
 });
 

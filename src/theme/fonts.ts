@@ -1,21 +1,20 @@
 import {
-  JetBrainsMono_500Medium,
-  JetBrainsMono_700Bold,
-  JetBrainsMono_800ExtraBold,
-} from '@expo-google-fonts/jetbrains-mono';
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
+  Inter_900Black,
+} from '@expo-google-fonts/inter';
 import { useFonts } from 'expo-font';
 
 /**
- * Brand fonts, keyed by the names used in tailwind.config.js `fontFamily`.
- * Archivo Expanded is a static instance (wdth 125, wght 700) of the Archivo variable
- * font (SIL OFL 1.1 — assets/fonts/OFL-Archivo.txt).
+ * Brand fonts (Inter, SIL OFL 1.1) for titles, numbers and labels, keyed by the names used
+ * in tailwind.config.js. Body text keeps the system font (SF Pro / Roboto).
  */
 export const BRAND_FONTS = {
-  JetBrainsMono_500Medium,
-  JetBrainsMono_700Bold,
-  JetBrainsMono_800ExtraBold,
-
-  ArchivoExpanded_700Bold: require('../../assets/fonts/ArchivoExpanded-Bold.ttf'),
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
+  Inter_900Black,
 };
 
 /** True once the fonts are ready — or failed to load (the system font is used then). */

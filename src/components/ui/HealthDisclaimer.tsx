@@ -66,7 +66,7 @@ export function HealthDisclaimer({ withPain = false, variant = 'banner' }: Healt
       accessibilityState={{ expanded }}
       accessibilityHint={expanded ? 'Toque para recolher' : 'Toque para ler o aviso completo'}
       onPress={() => setExpanded((v) => !v)}
-      className="gap-2 rounded-2xl border border-hairline bg-ink-800 px-4 py-3"
+      className="gap-2 rounded-2xl bg-ink-800 px-4 py-3"
     >
       <View className="flex-row items-center gap-2.5">
         <Ionicons

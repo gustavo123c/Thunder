@@ -17,10 +17,10 @@ function RetrospectiveButton() {
       accessibilityHint="Abre sua sequência de treinos e o desempenho por período"
       hitSlop={8}
       onPress={() => router.push('/retrospective')}
-      className="flex-row items-center gap-1.5 rounded-full border border-hairline bg-bolt-500/10 px-3.5 py-2 active:opacity-70"
+      className="flex-row items-center gap-1 active:opacity-60"
     >
-      <Ionicons name="stats-chart" size={14} color={theme.accent} />
-      <Text className="text-sm font-bold text-accent">Retrospectiva</Text>
+      <Text className="text-[15px] font-semibold text-accent">Retrospectiva</Text>
+      <Ionicons name="chevron-forward" size={15} color={theme.accent} />
     </Pressable>
   );
 }
@@ -29,7 +29,7 @@ export default function HistoryScreen() {
   const userId = useUserId();
 
   return (
-    <Screen className="px-0">
+    <Screen padded={false}>
       <RunHistoryList
         userId={userId}
         titleAction={<RetrospectiveButton />}

@@ -99,7 +99,7 @@ export function AchievementsGrid({ userId, totals }: AchievementsGridProps) {
                   />
                 </View>
                 {a.unlocked ? null : (
-                  <View className="absolute -bottom-1 -right-1 h-5 w-5 items-center justify-center rounded-full border border-hairline bg-ink-800">
+                  <View className="absolute -bottom-1 -right-1 h-5 w-5 items-center justify-center rounded-full bg-ink-700">
                     <Ionicons name="lock-closed" size={10} color={theme.ink[400]} />
                   </View>
                 )}

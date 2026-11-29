@@ -4,39 +4,40 @@
  *
  * Neutrals (`ink`) are themed: class names such as `bg-ink-800` / `text-ink-50` keep their
  * role in both modes (surface / primary text) and resolve through CSS variables set at the
- * app root (see `src/theme/theme.ts`). The dark scale is the canonical design.
+ * app root (see `src/theme/theme.ts`). The light scale is the default design.
  */
-/** The one brand amber (#FACC15): primary buttons, active states, key numbers, the bolt. */
-const BRAND = '#FACC15';
+/** The one brand accent (sports orange): primary action, active state, records. Used sparingly. */
+const BRAND = '#FC4C02';
 const bolt = { 500: BRAND };
 
-/** Role per step: 900 app background · 800 card · 700 raised · 600 strong border ·
- *  500 faint · 400 muted text · 300 secondary text · 100–50 primary text. */
-const inkDark = {
-  // "Storm" neutrals: blue-tinted night sky.
-  50: '#EEF2F7',
-  100: '#DCE3EC',
-  200: '#C2CCD9',
-  300: '#AEB8C6',
-  400: '#7A8699',
-  500: '#4E5A6B',
-  600: '#2A3444',
-  700: '#161D29', // raised ("cloud") elements
-  800: '#0F141D', // card surface
-  900: '#070A10', // app background
+/** Role per step: 900 app background · 800 surface · 700 subtle fill · 600 strong border ·
+ *  500 faint · 400 muted text (labels) · 300 secondary text · 100–50 primary text. */
+const inkLight = {
+  // Editorial off-white: the default look.
+  50: '#121212',
+  100: '#1F2328',
+  200: '#374151',
+  300: '#4B5563',
+  400: '#6B7280',
+  500: '#A3A9B3',
+  600: '#D9DDE3',
+  700: '#EEF0F3',
+  800: '#FFFFFF',
+  900: '#F7F8FA',
 };
 
-const inkLight = {
-  50: '#0B1220',
-  100: '#1B2433',
-  200: '#2E3A4D',
-  300: '#4B5668',
-  400: '#667183',
-  500: '#8C96A5',
-  600: '#C3CAD4',
-  700: '#E9EDF2',
-  800: '#FFFFFF',
-  900: '#F2F4F7',
+const inkDark = {
+  // Neutral charcoal (no blue tint) for the optional dark mode.
+  50: '#F5F5F6',
+  100: '#E7E8EB',
+  200: '#D2D4D8',
+  300: '#B4B7BE',
+  400: '#8B8F98',
+  500: '#4A4D55',
+  600: '#2E3035',
+  700: '#202226',
+  800: '#17181B',
+  900: '#0E0F11',
 };
 
 module.exports = {
@@ -44,10 +45,12 @@ module.exports = {
   inkDark,
   inkLight,
   brand: BRAND,
-  hairlineDark: 'rgba(160, 180, 210, 0.10)',
-  hairlineLight: 'rgba(11, 18, 32, 0.09)',
-  /** Text/icons on amber backgrounds — the same in both modes. */
-  onBolt: '#090C10',
+  hairlineDark: 'rgba(255, 255, 255, 0.08)',
+  hairlineLight: 'rgba(18, 18, 18, 0.08)',
+  /** Orange text on white needs a darker shade to reach 4.5:1 contrast. */
+  brandText: '#C93A00',
+  /** Text/icons on the orange fill — the same in both modes. */
+  onBolt: '#FFFFFF',
   success: '#22C55E',
   danger: '#EF4444',
   info: '#38BDF8',

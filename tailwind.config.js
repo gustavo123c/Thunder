@@ -10,13 +10,15 @@ module.exports = {
   darkMode: 'class',
   theme: {
     extend: {
-      // "Pista" type: stopwatch numbers, wide titles. Names match the fonts loaded in
-      // src/theme/fonts.ts. With a custom family, don't add font-bold/extrabold classes.
+      // Editorial type: Inter (src/theme/fonts.ts) for titles, numbers and labels; body text
+      // uses the system font. The historical names keep their role: `display` titles,
+      // `mono*` numbers and labels (add `tabular-nums` for clocks). With a custom family,
+      // don't add font-bold/extrabold classes.
       fontFamily: {
-        mono: ['JetBrainsMono_700Bold'],
-        'mono-medium': ['JetBrainsMono_500Medium'],
-        'mono-heavy': ['JetBrainsMono_800ExtraBold'],
-        display: ['ArchivoExpanded_700Bold'],
+        mono: ['Inter_700Bold'],
+        'mono-medium': ['Inter_600SemiBold'],
+        'mono-heavy': ['Inter_900Black'],
+        display: ['Inter_800ExtraBold'],
       },
       colors: {
         bolt: palette.bolt,

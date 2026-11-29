@@ -18,7 +18,7 @@ export function GroupsPanel({ header = null }: { header?: ReactElement | null })
     <FlatList
       data={groups.data ?? []}
       keyExtractor={(group) => group.id}
-      contentContainerClassName="gap-3 px-4 pb-8 pt-4"
+      contentContainerClassName="gap-3 px-6 pb-10 pt-4"
       ListHeaderComponent={
         <View className="gap-4 pb-1">
           {header}
@@ -61,7 +61,7 @@ export function GroupsPanel({ header = null }: { header?: ReactElement | null })
           accessibilityRole="button"
           accessibilityLabel={`Grupo ${item.name}, ${item.memberCount} membros`}
           onPress={() => router.push(`/group/${item.id}`)}
-          className="flex-row items-center gap-3 rounded-[20px] border border-hairline bg-ink-800 p-4 active:opacity-80"
+          className="flex-row items-center gap-3 rounded-2xl bg-ink-800 p-4 active:opacity-80"
         >
           <View className="h-12 w-12 items-center justify-center rounded-2xl bg-bolt-500/15">
             <Ionicons name="people" size={22} color={theme.accent} />

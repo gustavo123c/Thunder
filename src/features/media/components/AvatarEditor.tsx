@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/Avatar';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { colors } from '@/theme/tokens';
+import { useThemeColors } from '@/theme/theme';
 
 import { useUploadAvatar } from '../hooks/useMedia';
 import { describeMediaError } from '../media-errors';
@@ -29,6 +29,7 @@ export function AvatarEditor({
   showLabel = true,
   ringed = false,
 }: AvatarEditorProps) {
+  const theme = useThemeColors();
   const upload = useUploadAvatar(userId);
 
   async function pick() {
@@ -59,8 +60,8 @@ export function AvatarEditor({
             <Avatar name={name} imageUrl={avatarUrl} size={size} />
           )}
         </View>
-        <View className="absolute bottom-0 right-0 h-8 w-8 items-center justify-center rounded-full border-2 border-ink-900 bg-bolt-500">
-          <Ionicons name="camera" size={15} color={colors.onBolt} />
+        <View className="absolute bottom-0 right-0 h-7 w-7 items-center justify-center rounded-full border-2 border-ink-900 bg-ink-50">
+          <Ionicons name="camera" size={13} color={theme.ink[800]} />
         </View>
       </Pressable>
       {showLabel || upload.isPending ? (

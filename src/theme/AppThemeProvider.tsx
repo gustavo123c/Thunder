@@ -5,7 +5,8 @@ import { View } from 'react-native';
 
 import { resolveScheme, type ThemePreference, THEME_PREFERENCES, themeVariables } from './theme';
 
-const STORAGE_KEY = 'thunder.theme-preference';
+// v2: the editorial redesign starts everyone on the light look once.
+const STORAGE_KEY = 'thunder.theme-preference.v2';
 
 type ThemePreferenceContextValue = {
   preference: ThemePreference;
@@ -33,7 +34,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
       .catch(() => null)
       .then((stored) => {
         if (cancelled) return;
-        const initial = isPreference(stored) ? stored : 'system';
+        const initial = isPreference(stored) ? stored : 'light';
         nativeWindScheme.set(initial);
         setPreferenceState(initial);
       });

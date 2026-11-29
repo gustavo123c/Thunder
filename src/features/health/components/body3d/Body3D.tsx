@@ -226,7 +226,7 @@ export function Body3D({
 
   const palette = useMemo<Palette>(
     () =>
-      theme.isDark ? { body: '#4F5867', zone: '#838D9D' } : { body: '#C6CCD5', zone: '#9AA4B2' },
+      theme.isDark ? { body: '#4A4D55', zone: '#6E727B' } : { body: '#D3D7DD', zone: '#B4BAC3' },
     [theme.isDark],
   );
 
@@ -324,7 +324,7 @@ export function Body3D({
   }
 
   return (
-    <View className="items-center overflow-hidden rounded-[20px] border border-hairline bg-ink-800 pb-3">
+    <View className="items-center pb-2">
       <View
         testID="body-3d"
         accessible
@@ -362,7 +362,7 @@ export function Body3D({
         )}
       </View>
       {/* Siblings of the touch area, so their taps don't reach the body's responder. */}
-      <View className="absolute right-3 top-3 gap-2">
+      <View className="absolute right-0 top-2 gap-2">
         <ViewButton
           icon="add"
           label="Aproximar"
@@ -379,7 +379,7 @@ export function Body3D({
           <ViewButton icon="scan-outline" label="Ver o corpo inteiro" onPress={resetView} />
         ) : null}
       </View>
-      <View className="absolute left-3 top-3">
+      <View className="absolute left-0 top-2">
         <ViewButton
           icon="sync-outline"
           label={facing === 'front' ? 'Ver costas' : 'Ver frente'}
@@ -415,9 +415,9 @@ function ViewButton({
       hitSlop={6}
       onPress={onPress}
       testID={testID}
-      className="h-10 w-10 items-center justify-center rounded-full border border-hairline bg-ink-900/80 active:bg-ink-700"
+      className="h-9 w-9 items-center justify-center rounded-full bg-ink-700 active:opacity-70"
     >
-      <Ionicons name={icon} size={18} color={theme.ink[100]} />
+      <Ionicons name={icon} size={17} color={theme.ink[200]} />
     </Pressable>
   );
 }

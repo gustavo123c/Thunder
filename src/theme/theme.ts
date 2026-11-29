@@ -26,8 +26,9 @@ export const themeVariables = {
   light: vars(cssVariables(themes.light)),
 } as const;
 
+/** Light is the default look; dark only when chosen (or the system asks for it). */
 export function resolveScheme(scheme: string | undefined | null): ColorSchemeName {
-  return scheme === 'light' ? 'light' : 'dark';
+  return scheme === 'dark' ? 'dark' : 'light';
 }
 
 /** Colors for props that cannot use className (icons, SVG, navigation, maps). */

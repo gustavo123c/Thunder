@@ -34,7 +34,7 @@ function RecordCard({
       accessibilityLabel={`${label}: ${value}${unit ? ` ${unit}` : ''}. ${detail}`}
       disabled={!runId}
       onPress={() => runId && router.push(`/run/${runId}`)}
-      className="flex-row items-center gap-4 rounded-[20px] border border-hairline bg-ink-800 p-4 active:opacity-80"
+      className="flex-row items-center gap-4 rounded-2xl bg-ink-800 p-4 active:opacity-80"
     >
       <View
         className={`h-12 w-12 items-center justify-center rounded-2xl ${

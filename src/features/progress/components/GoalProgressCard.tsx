@@ -1,14 +1,11 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
-import { Card } from '@/components/ui/Card';
 import { LaneProgress } from '@/components/ui/Lanes';
 import { recentAveragePace } from '@/domain/insights/activity';
 import { type GoalProgress, goalProgress } from '@/domain/insights/records';
 import type { RunnerGoal } from '@/domain/types/profile';
 import { formatDistanceKm, formatDuration, formatPace } from '@/lib/format';
-import { useThemeColors } from '@/theme/theme';
 
 import { useActivity } from '../hooks/useActivity';
 import { useRecords } from '../hooks/useRecords';
@@ -36,7 +33,7 @@ type GoalProgressCardProps = {
   targetPaceSPerKm: number | null;
 };
 
-/** Main goal with a visual progress bar measured from recent activity. */
+/** Main goal: title, percentage and a thin progress bar measured from recent activity. */
 export function GoalProgressCard({
   userId,
   goal,
@@ -44,7 +41,6 @@ export function GoalProgressCard({
   goalDescription,
   targetPaceSPerKm,
 }: GoalProgressCardProps) {
-  const theme = useThemeColors();
   const activity = useActivity(userId);
   const { data } = useRecords(userId);
 
@@ -61,30 +57,31 @@ export function GoalProgressCard({
   const percent = progress ? Math.round(progress.progress * 100) : null;
 
   return (
-    <Card variant="highlight" className="gap-3">
-      <View className="flex-row items-center gap-2">
-        <Ionicons name="flag" size={14} color={theme.accent} />
-        <Text className="flex-1 font-mono-medium text-[11px] uppercase tracking-[1.5px] text-accent">
-          Meta principal
-        </Text>
+    <View className="gap-3">
+      <View className="flex-row items-end justify-between gap-3">
+        <View className="flex-1 gap-1">
+          <Text className="font-mono-medium text-[11px] uppercase tracking-[0.8px] text-ink-400">
+            Meta
+          </Text>
+          <Text className="text-lg font-semibold text-ink-50">{goalTitle}</Text>
+        </View>
         {percent !== null ? (
           <Text
-            className="font-mono text-[32px] leading-[36px] text-ink-50"
+            className="font-mono text-[22px] tracking-[-0.4px] text-ink-50"
             style={{ fontVariant: ['tabular-nums'] }}
           >
             {percent}%
           </Text>
         ) : null}
       </View>
-      <Text className="font-display text-lg text-ink-50">{goalTitle}</Text>
       {progress ? (
         <>
           <LaneProgress value={progress.progress} label={`Progresso da meta: ${percent}%`} />
-          <Text className="text-sm text-ink-300">{describe(progress)}</Text>
+          <Text className="text-sm text-ink-400">{describe(progress)}</Text>
         </>
       ) : (
-        <Text className="text-sm text-ink-300">{goalDescription}</Text>
+        <Text className="text-sm text-ink-400">{goalDescription}</Text>
       )}
-    </Card>
+    </View>
   );
 }

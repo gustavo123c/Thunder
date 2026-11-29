@@ -4,7 +4,7 @@ export type ColorSchemeName = 'light' | 'dark';
 
 /** Theme-independent colors. Themed neutrals come from `useThemeColors()`. */
 export const colors = {
-  /** The single brand amber, #FACC15. */
+  /** The single brand accent, sports orange #FC4C02. */
   brand: palette.brand,
   bolt: palette.bolt,
   onBolt: palette.onBolt,
@@ -18,8 +18,8 @@ export type ThemeColors = {
   isDark: boolean;
   ink: typeof palette.inkDark;
   /**
-   * Emphasis for text/icons on surfaces: the brand amber in dark mode. In light mode amber
-   * is only used as a fill (buttons, pills, tints), so emphasis falls back to primary text.
+   * Accent for text/icons on surfaces (links, active tab): the brand orange, a darker
+   * shade in light mode so small text keeps 4.5:1 contrast on white.
    */
   accent: string;
   hairline: string;
@@ -30,30 +30,30 @@ export type ThemeColors = {
 };
 
 export const themes: Record<ColorSchemeName, ThemeColors> = {
+  light: {
+    scheme: 'light',
+    isDark: false,
+    ink: palette.inkLight,
+    accent: palette.brandText,
+    hairline: palette.hairlineLight,
+    highlightGradient: ['#FFFFFF', '#FFFFFF', '#FFFFFF'],
+    bannerGradient: ['#F7F8FA', '#F7F8FA', '#F7F8FA'],
+  },
   dark: {
     scheme: 'dark',
     isDark: true,
     ink: palette.inkDark,
     accent: palette.brand,
     hairline: palette.hairlineDark,
-    highlightGradient: ['#182131', '#0F141D', '#0B0F16'],
-    bannerGradient: ['#3A3112', '#141B27', '#070A10'],
-  },
-  light: {
-    scheme: 'light',
-    isDark: false,
-    ink: palette.inkLight,
-    accent: palette.inkLight[50],
-    hairline: palette.hairlineLight,
-    highlightGradient: ['#FFFBEA', '#FFFFFF', '#F8F9FB'],
-    bannerGradient: ['#FDE68A', '#FEF3C7', '#F2F4F7'],
+    highlightGradient: ['#17181B', '#17181B', '#17181B'],
+    bannerGradient: ['#0E0F11', '#0E0F11', '#0E0F11'],
   },
 };
 
 /** Route line colors used on maps (live tracking and post-run summary). */
 export const mapColors = {
   route: palette.brand,
-  routeOutline: palette.onBolt,
+  routeOutline: '#FFFFFF',
   start: palette.success,
   finish: palette.danger,
 } as const;

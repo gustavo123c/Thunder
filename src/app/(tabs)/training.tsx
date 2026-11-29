@@ -35,7 +35,7 @@ export default function TrainingScreen() {
   const [anamneseDismissed, setAnamneseDismissed] = useState(false);
   const { height: windowHeight } = useWindowDimensions();
   // Leaves room for the stepper, title, tab bar and the "continue" button on one screen.
-  const bodyHeight = Math.round(Math.min(420, Math.max(280, windowHeight * 0.46)));
+  const bodyHeight = Math.round(Math.min(400, Math.max(260, windowHeight * 0.4)));
 
   // Android back button / gesture: from the workout step, go back to the check-up first.
   useFocusEffect(
@@ -69,11 +69,11 @@ export default function TrainingScreen() {
       <Screen>
         <ScrollView
           className="flex-1"
-          contentContainerClassName="gap-6 pb-10 pt-4"
+          contentContainerClassName="gap-8 pb-12 pt-6"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View className="flex-row items-center gap-3 rounded-2xl border border-hairline bg-ink-800 py-3 pl-4 pr-3">
+          <View className="flex-row items-center gap-3 rounded-2xl bg-ink-800 py-3 pl-4 pr-3">
             <Ionicons name="body-outline" size={18} color={theme.ink[300]} />
             <View className="flex-1">
               <Text className="text-sm font-semibold text-ink-100">
@@ -115,7 +115,7 @@ export default function TrainingScreen() {
         {/* Both steps stay mounted (hidden) so switching keeps the generated workout. */}
         <ScrollView
           className={step === 'body' ? 'flex-1' : 'hidden'}
-          contentContainerClassName="gap-6 pb-10 pt-4"
+          contentContainerClassName="gap-8 pb-12 pt-6"
           showsVerticalScrollIndicator={false}
         >
           <PainMapSection userId={userId} sex={profile.sex} bodyHeight={bodyHeight} />
@@ -127,12 +127,12 @@ export default function TrainingScreen() {
         </ScrollView>
         <ScrollView
           className={step === 'workout' ? 'flex-1' : 'hidden'}
-          contentContainerClassName="gap-6 pb-10 pt-4"
+          contentContainerClassName="gap-8 pb-12 pt-6"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
           {anamnese.data === null && !anamneseDismissed ? (
-            <View className="flex-row items-center gap-3 rounded-2xl border border-hairline bg-ink-800 py-3 pl-4 pr-2">
+            <View className="flex-row items-center gap-3 rounded-2xl bg-ink-800 py-3 pl-4 pr-2">
               <Ionicons name="medical-outline" size={18} color={theme.ink[300]} />
               <Pressable
                 accessibilityRole="button"

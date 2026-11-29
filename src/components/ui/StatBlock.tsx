@@ -17,10 +17,7 @@ const valueSize = {
   medium: 'text-[22px] leading-[26px]',
 } as const;
 
-/**
- * A labelled metric in "stopwatch" type: JetBrains Mono for both the small uppercase
- * label and the value. Scale: hero 56 · large 32 · medium 22 px.
- */
+/** A labelled metric: big Inter value with tabular figures, small label. Scale: hero 56 · large 32 · medium 22 px. */
 export function StatBlock({
   label,
   value,
@@ -35,19 +32,19 @@ export function StatBlock({
       accessibilityLabel={`${label}: ${value}${unit ? ` ${unit}` : ''}`}
       className={`gap-1 ${align === 'center' ? 'items-center' : 'items-start'}`}
     >
-      <Text className="font-mono-medium text-[10.5px] uppercase tracking-[1.6px] text-ink-400">
+      <Text className="font-mono-medium text-[11px] uppercase tracking-[0.8px] text-ink-400">
         {label}
       </Text>
       <View className="flex-row items-baseline gap-1">
         <Text
-          className={`${valueSize[size]} ${size === 'hero' ? 'font-mono-heavy' : 'font-mono'} ${accent ? 'text-accent' : 'text-ink-50'}`}
+          className={`${valueSize[size]} tracking-[-0.5px] ${size === 'hero' ? 'font-mono-heavy' : 'font-mono'} ${accent ? 'text-accent' : 'text-ink-50'}`}
           style={{ fontVariant: ['tabular-nums'], flexShrink: 1 }}
           numberOfLines={1}
           adjustsFontSizeToFit
         >
           {value}
         </Text>
-        {unit ? <Text className="font-mono-medium text-xs text-ink-400">{unit}</Text> : null}
+        {unit ? <Text className="text-xs text-ink-400">{unit}</Text> : null}
       </View>
     </View>
   );

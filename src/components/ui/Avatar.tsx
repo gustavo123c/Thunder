@@ -24,8 +24,8 @@ export function Avatar({ name, imageUrl, size = 40 }: AvatarProps) {
   }
 
   return (
-    <View className="items-center justify-center bg-bolt-500" style={dimension}>
-      <Text className="font-bold text-onbolt" style={{ fontSize: size * 0.38 }}>
+    <View className="items-center justify-center bg-ink-700" style={dimension}>
+      <Text className="font-semibold text-ink-300" style={{ fontSize: size * 0.36 }}>
         {initialsOf(name)}
       </Text>
     </View>

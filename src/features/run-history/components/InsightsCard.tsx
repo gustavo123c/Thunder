@@ -10,7 +10,7 @@ const toneStyle = (
   theme: ThemeColors,
 ): Record<Insight['tone'], { circle: string; icon: string }> => ({
   record: { circle: 'bg-bolt-500', icon: colors.onBolt },
-  positive: { circle: 'border border-hairline bg-bolt-500/10', icon: theme.accent },
+  positive: { circle: 'bg-ink-700', icon: theme.accent },
   neutral: { circle: 'bg-ink-700', icon: theme.ink[300] },
 });
 
@@ -22,10 +22,7 @@ export function InsightsCard({ insights }: { insights: readonly Insight[] }) {
     <View className="gap-3">
       <Text className="text-lg font-semibold text-ink-50">Sua evolução</Text>
       {insights.map((insight) => (
-        <View
-          key={insight.text}
-          className="flex-row items-center gap-3 rounded-[20px] border border-hairline bg-ink-800 p-4"
-        >
+        <View key={insight.text} className="flex-row items-center gap-3 rounded-2xl bg-ink-800 p-4">
           <View
             className={`h-10 w-10 items-center justify-center rounded-full ${tones[insight.tone].circle}`}
           >

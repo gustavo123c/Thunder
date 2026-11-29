@@ -18,7 +18,7 @@ import type { PainLog } from '../api/pain.api';
 import { DRAWINGS, musclePaths, tappableRegions } from '../muscle-map';
 
 export const PAIN_COLORS: Record<PainLevel, string> = {
-  mild: colors.brand,
+  mild: '#F5B400',
   moderate: '#F97316',
   severe: colors.danger,
 };
@@ -100,7 +100,7 @@ export function BodyMap({ sex, pains, onSelect, height = 420 }: BodyMapProps) {
 
   return (
     <View className="gap-3">
-      <View className="items-center rounded-[20px] border border-hairline bg-ink-800 pb-4 pt-3">
+      <View className="items-center rounded-2xl bg-ink-800 pb-4 pt-3">
         <View className="w-full flex-row flex-wrap items-center justify-between gap-2 px-3 pb-2">
           <Toggle
             options={[

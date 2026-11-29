@@ -22,37 +22,34 @@ export default function FeedScreen() {
   const theme = useThemeColors();
   const [tab, setTab] = useState<FeedTab>('feed');
 
-  // Brand on top; the Feed | Grupos switch is the screen title (no duplicated "Feed").
+  // Wordmark title, then the Feed | Grupos switch as underline tabs.
   const header = (
-    <View className="gap-4 pb-1">
-      <BrandHeader />
-      <View className="flex-row items-center gap-3">
-        <View className="flex-1">
-          <SegmentedControl
-            role="tab"
-            accessibilityLabel="Feed ou grupos"
-            options={TABS}
-            value={tab}
-            onChange={setTab}
-          />
-        </View>
-        {tab === 'feed' ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Encontrar corredores"
-            hitSlop={8}
-            onPress={() => router.push('/people')}
-            className="h-12 w-12 items-center justify-center rounded-2xl border border-hairline bg-ink-800 active:bg-ink-700"
-          >
-            <Ionicons name="person-add-outline" size={20} color={theme.ink[100]} />
-          </Pressable>
-        ) : null}
+    <View className="gap-5 pb-1">
+      <View className="flex-row items-center justify-between">
+        <BrandHeader />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Encontrar corredores"
+          hitSlop={8}
+          onPress={() => router.push('/people')}
+          className="h-10 w-10 items-center justify-center rounded-full active:bg-ink-700"
+        >
+          <Ionicons name="person-add-outline" size={22} color={theme.ink[50]} />
+        </Pressable>
       </View>
+      <SegmentedControl
+        role="tab"
+        variant="underline"
+        accessibilityLabel="Feed ou grupos"
+        options={TABS}
+        value={tab}
+        onChange={setTab}
+      />
     </View>
   );
 
   return (
-    <Screen className="px-0">
+    <Screen padded={false}>
       {tab === 'feed' ? (
         <FeedList viewerId={viewerId} header={header} />
       ) : (

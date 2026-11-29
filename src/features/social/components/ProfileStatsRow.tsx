@@ -12,37 +12,34 @@ type ProfileStatsRowProps = {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <View className="flex-1 items-center gap-0.5">
+    <View className="gap-0.5">
       <Text
-        className="font-mono text-[22px] text-ink-50"
+        className="font-mono text-[24px] tracking-[-0.5px] text-ink-50"
         style={{ fontVariant: ['tabular-nums'] }}
         numberOfLines={1}
         adjustsFontSizeToFit
       >
         {value}
       </Text>
-      <Text className="font-mono-medium text-[11px] uppercase tracking-wider text-ink-400">
-        {label}
-      </Text>
+      <Text className="text-[13px] text-ink-400">{label}</Text>
     </View>
   );
 }
 
-/** Followers / following / runs / km, plus a follow button when viewing someone else. */
+/** Followers / following / total km in one open row, plus a follow button for others. */
 export function ProfileStatsRow({ userId, viewerId }: ProfileStatsRowProps) {
   const { data: stats } = useProfileStats(userId);
   const isViewer = userId === viewerId;
 
   return (
     <View className="gap-4">
-      <View className="flex-row rounded-[20px] border border-hairline bg-ink-800 py-4">
+      <View className="flex-row gap-10">
         <Stat label="Seguidores" value={stats ? String(stats.followersCount) : '–'} />
         <Stat label="Seguindo" value={stats ? String(stats.followingCount) : '–'} />
-        <Stat label="Corridas" value={stats ? String(stats.runsCount) : '–'} />
         <Stat label="Km totais" value={stats ? formatDecimal(stats.totalDistanceM / 1000) : '–'} />
       </View>
       {!isViewer && stats ? (
-        <View className="items-center">
+        <View className="items-start">
           <FollowButton viewerId={viewerId} targetId={userId} isFollowing={stats.isFollowing} />
         </View>
       ) : null}

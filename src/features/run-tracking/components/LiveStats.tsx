@@ -1,7 +1,6 @@
 import { Text, View } from 'react-native';
 
 import { Lanes } from '@/components/ui/Lanes';
-import { StatBlock } from '@/components/ui/StatBlock';
 import {
   formatDistanceKm,
   formatDuration,
@@ -38,10 +37,8 @@ function Laps({ paces }: { paces: readonly number[] }) {
           accessibilityLabel={`Volta ${lap}: ${formatPaceTrack(pace)} por quilômetro`}
           className="flex-row items-center justify-between"
         >
-          <Text
-            className={`font-mono-medium text-[13px] ${i === 0 ? 'text-ink-200' : 'text-ink-400'}`}
-          >
-            VOLTA {String(lap).padStart(2, '0')}
+          <Text className={`text-[13px] ${i === 0 ? 'text-ink-200' : 'text-ink-400'}`}>
+            Volta {lap}
           </Text>
           <Text
             className={`font-mono-medium text-[13px] ${i === 0 ? 'text-ink-50' : 'text-ink-400'}`}
@@ -61,61 +58,84 @@ function Laps({ paces }: { paces: readonly number[] }) {
   );
 }
 
-/** Run panel in stopwatch type: huge distance, three metrics and the latest laps. */
+function Big({
+  label,
+  value,
+  unit,
+  size,
+  accent = false,
+}: {
+  label: string;
+  value: string;
+  unit?: string;
+  size: 'hero' | 'large';
+  accent?: boolean;
+}) {
+  const hero = size === 'hero';
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${label}: ${value}${unit ? ` ${unit}` : ''}`}
+      className="items-center gap-1"
+    >
+      <View className="flex-row items-baseline gap-1">
+        <Text
+          className={`${hero ? 'font-mono-heavy text-[76px] leading-[80px] tracking-[-2px]' : 'font-mono text-[40px] leading-[44px] tracking-[-1px]'} ${accent ? 'text-accent' : 'text-ink-50'}`}
+          style={{ fontVariant: ['tabular-nums'] }}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+        >
+          {value}
+        </Text>
+        {unit ? <Text className="text-base text-ink-400">{unit}</Text> : null}
+      </View>
+      <Text className="font-mono-medium text-[11px] uppercase tracking-[0.8px] text-ink-400">
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+/** Focused run panel: huge time, large distance and pace, then the quieter details. */
 export function LiveStats({ metrics, status }: LiveStatsProps) {
   const distance = formatDistanceKm(metrics.distanceM).replace(' km', '');
-
-  if (status === 'idle') {
-    return (
-      <View className="flex-row justify-between px-2">
-        <StatBlock size="medium" label="Tempo" value="00:00" />
-        <StatBlock size="medium" label="Distância" value={distance} unit="km" />
-        <StatBlock size="medium" label="Pace" value={formatPaceTrack(null)} />
-      </View>
-    );
-  }
+  const idle = status === 'idle';
 
   return (
-    <View className="gap-4">
-      {status === 'paused' ? (
-        <View className="self-start rounded-md bg-ink-700 px-2.5 py-1">
-          <Text className="font-mono-medium text-[11px] uppercase tracking-[1.6px] text-ink-200">
+    <View className="gap-7">
+      <View className="items-center gap-2">
+        {status === 'paused' ? (
+          <Text className="font-mono-medium text-[11px] uppercase tracking-[0.8px] text-accent">
             Pausado
           </Text>
-        </View>
-      ) : null}
-
-      <StatBlock size="hero" align="left" label="Distância" value={distance} unit="km" />
-
-      <View className="flex-row justify-between">
-        <StatBlock
-          size="medium"
-          align="left"
+        ) : null}
+        <Big
+          size="hero"
           label="Tempo"
-          value={formatDuration(metrics.activeTimeS)}
-        />
-        <StatBlock
-          size="medium"
-          align="left"
-          label="Pace atual"
-          value={formatPaceTrack(metrics.currentPaceSPerKm)}
-          accent
-        />
-        <StatBlock
-          size="medium"
-          align="left"
-          label="Pace médio"
-          value={formatPaceTrack(metrics.avgPaceSPerKm)}
+          value={idle ? '00:00' : formatDuration(metrics.activeTimeS)}
         />
       </View>
 
-      <Laps paces={metrics.lapPacesSPerKm} />
+      <View className="flex-row justify-around">
+        <Big size="large" label="Distância" value={distance} unit="km" />
+        <Big
+          size="large"
+          label={idle ? 'Pace' : 'Pace atual'}
+          value={idle ? '—' : formatPaceTrack(metrics.currentPaceSPerKm)}
+        />
+      </View>
 
-      <Text className="font-mono-medium text-[11px] text-ink-400">
-        {metrics.caloriesKcal === null
-          ? 'Calorias: informe seu peso no perfil'
-          : `${Math.round(metrics.caloriesKcal)} kcal estimadas`}
-      </Text>
+      {idle ? null : (
+        <View className="gap-4">
+          <Text className="text-center text-sm text-ink-400">
+            Pace médio {formatPaceTrack(metrics.avgPaceSPerKm)} ·{' '}
+            {metrics.caloriesKcal === null
+              ? 'informe seu peso para estimar calorias'
+              : `${Math.round(metrics.caloriesKcal)} kcal`}
+          </Text>
+          <Laps paces={metrics.lapPacesSPerKm} />
+        </View>
+      )}
     </View>
   );
 }

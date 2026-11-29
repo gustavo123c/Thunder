@@ -34,7 +34,7 @@ export default function ProfileScreen() {
 
   return (
     <Screen>
-      <ScrollView contentContainerClassName="gap-5 pb-10 pt-3" showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerClassName="gap-8 pb-12 pt-2" showsVerticalScrollIndicator={false}>
         <ProfileHeader
           profile={profile}
           avatarSlot={
@@ -42,9 +42,8 @@ export default function ProfileScreen() {
               userId={userId}
               name={profile.fullName ?? profile.username}
               avatarUrl={profile.avatarUrl}
-              size={88}
+              size={80}
               showLabel={false}
-              ringed
             />
           }
         />
@@ -52,6 +51,7 @@ export default function ProfileScreen() {
 
         <SegmentedControl
           role="tab"
+          variant="underline"
           accessibilityLabel="Seções do perfil"
           options={TABS}
           value={tab}
@@ -59,8 +59,9 @@ export default function ProfileScreen() {
         />
 
         {tab === 'summary' ? (
-          <View className="gap-4">
+          <View className="gap-7">
             <WinStreakCard userId={userId} />
+            {goal ? <View className="h-px bg-hairline" /> : null}
             {goal ? (
               <GoalProgressCard
                 userId={userId}
@@ -70,6 +71,7 @@ export default function ProfileScreen() {
                 targetPaceSPerKm={profile.goalTargetPaceSPerKm}
               />
             ) : null}
+            <View className="h-px bg-hairline" />
             <BodyStatsGrid profile={profile} />
           </View>
         ) : null}

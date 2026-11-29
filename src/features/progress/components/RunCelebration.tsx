@@ -262,10 +262,7 @@ export function RunCelebration({
             {medals.length > 1 ? (
               <View className="gap-2">
                 {medals.slice(1).map((id) => (
-                  <View
-                    key={id}
-                    className="flex-row items-center gap-3 rounded-2xl border border-hairline bg-ink-800 p-3"
-                  >
+                  <View key={id} className="flex-row items-center gap-3 rounded-2xl bg-ink-800 p-3">
                     <View className="h-10 w-10 items-center justify-center rounded-full bg-bolt-500">
                       <Ionicons name={ACHIEVEMENT_COPY[id].icon} size={20} color={colors.onBolt} />
                     </View>

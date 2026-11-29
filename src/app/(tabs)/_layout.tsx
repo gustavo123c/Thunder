@@ -7,7 +7,7 @@ import {
   type ColorValue,
   type GestureResponderEvent,
   Pressable,
-  Text,
+  StyleSheet,
   View,
 } from 'react-native';
 
@@ -18,12 +18,13 @@ import { colors } from '@/theme/tokens';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
-function tabIcon(active: IconName, inactive: IconName) {
-  function Icon({ color, focused }: { color: ColorValue; focused: boolean }) {
+/** Thin outline icons; the active tab only changes color. */
+function tabIcon(name: IconName) {
+  function Icon({ color }: { color: ColorValue }) {
     return (
       <Ionicons
-        name={focused ? active : inactive}
-        size={23}
+        name={name}
+        size={22}
         // Tab tint colors are always hex strings (see screenOptions below).
         color={typeof color === 'string' ? color : undefined}
       />
@@ -38,38 +39,28 @@ type TabButtonProps = {
   accessibilityState?: AccessibilityState;
 };
 
-/**
- * Elevated circular amber button for the central "Correr" tab. It only rises a little:
- * on iOS the part drawn above the tab bar does not receive touches.
- */
+/** Central "Correr" tab: a flat charcoal circle, level with the other tabs, no glow. */
 function RecordTabButton({ onPress, onLongPress, accessibilityState }: TabButtonProps) {
   const theme = useThemeColors();
   const selected = accessibilityState?.selected ?? false;
   return (
-    <View className="flex-1 items-center">
+    <View className="flex-1 items-center justify-center">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Correr"
         accessibilityState={{ selected }}
         onPress={onPress ?? undefined}
         onLongPress={onLongPress ?? undefined}
-        className="-mt-4 items-center gap-1"
+        hitSlop={6}
+        className="h-11 w-11 items-center justify-center rounded-full active:opacity-80"
+        style={{ backgroundColor: selected ? colors.brand : theme.ink[50] }}
       >
-        <View
-          className="h-16 w-16 items-center justify-center rounded-full border-4 border-ink-900 bg-bolt-500"
-          style={{
-            shadowColor: theme.accent,
-            shadowOpacity: 0.35,
-            shadowRadius: 12,
-            shadowOffset: { width: 0, height: 4 },
-            elevation: 8,
-          }}
-        >
-          <Ionicons name="play" size={26} color={colors.onBolt} style={{ marginLeft: 3 }} />
-        </View>
-        <Text className={`text-[11px] font-bold ${selected ? 'text-accent' : 'text-ink-300'}`}>
-          Correr
-        </Text>
+        <Ionicons
+          name="play"
+          size={20}
+          color={selected ? colors.onBolt : theme.ink[800]}
+          style={{ marginLeft: 2 }}
+        />
       </Pressable>
     </View>
   );
@@ -89,23 +80,22 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: theme.accent,
         tabBarInactiveTintColor: theme.ink[400],
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 10.5, fontWeight: '500' },
         tabBarStyle: {
-          backgroundColor: theme.ink[900],
+          backgroundColor: theme.ink[800],
           borderTopColor: theme.hairline,
-          borderTopWidth: 1,
-          height: 58 + Math.max(bottom, 8),
-          paddingTop: 8,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          elevation: 0,
+          shadowOpacity: 0,
+          height: 56 + Math.max(bottom, 8),
+          paddingTop: 6,
         },
       }}
     >
-      <Tabs.Screen
-        name="feed"
-        options={{ title: 'Feed', tabBarIcon: tabIcon('flash', 'flash-outline') }}
-      />
+      <Tabs.Screen name="feed" options={{ title: 'Feed', tabBarIcon: tabIcon('flash-outline') }} />
       <Tabs.Screen
         name="training"
-        options={{ title: 'Treino', tabBarIcon: tabIcon('stopwatch', 'stopwatch-outline') }}
+        options={{ title: 'Treino', tabBarIcon: tabIcon('stopwatch-outline') }}
       />
       <Tabs.Screen
         name="record"
@@ -122,11 +112,11 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="history"
-        options={{ title: 'Histórico', tabBarIcon: tabIcon('stats-chart', 'stats-chart-outline') }}
+        options={{ title: 'Histórico', tabBarIcon: tabIcon('stats-chart-outline') }}
       />
       <Tabs.Screen
         name="profile"
-        options={{ title: 'Perfil', tabBarIcon: tabIcon('person', 'person-outline') }}
+        options={{ title: 'Perfil', tabBarIcon: tabIcon('person-outline') }}
       />
     </Tabs>
   );

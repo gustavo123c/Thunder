@@ -57,7 +57,7 @@ export function ProgressDashboard({ userId }: { userId: string }) {
   );
 
   return (
-    <View className="gap-4 rounded-[20px] border border-hairline bg-ink-800 p-4">
+    <View className="gap-4 rounded-2xl bg-ink-800 p-4">
       <Text className="text-lg font-semibold text-ink-50">Desempenho</Text>
 
       <View accessibilityRole="tablist" className="flex-row rounded-2xl bg-ink-900 p-1">

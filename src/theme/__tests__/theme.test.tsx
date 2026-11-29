@@ -42,19 +42,19 @@ describe.each([
   [
     'dark',
     {
-      card: 'rgba(15, 20, 29, 1)',
-      text: 'rgba(238, 242, 247, 1)',
-      accent: 'rgba(250, 204, 21, 1)',
-      hairline: 'rgba(160, 180, 210, 0.10)',
+      card: 'rgba(23, 24, 27, 1)',
+      text: 'rgba(245, 245, 246, 1)',
+      accent: 'rgba(252, 76, 2, 1)',
+      hairline: 'rgba(255, 255, 255, 0.08)',
     },
   ],
   [
     'light',
     {
       card: 'rgba(255, 255, 255, 1)',
-      text: 'rgba(11, 18, 32, 1)',
-      accent: 'rgba(11, 18, 32, 1)',
-      hairline: 'rgba(11, 18, 32, 0.09)',
+      text: 'rgba(18, 18, 18, 1)',
+      accent: 'rgba(201, 58, 0, 1)',
+      hairline: 'rgba(18, 18, 18, 0.08)',
     },
   ],
 ] as const)('%s theme', (scheme, expected) => {

@@ -54,7 +54,7 @@ function GroupHeader({ group }: { group: RunGroup }) {
           </Text>
         </View>
       </View>
-      <View className="flex-row items-center gap-3 rounded-2xl border border-hairline bg-ink-900 p-3">
+      <View className="flex-row items-center gap-3 rounded-2xl bg-ink-800 p-3">
         <Ionicons name="key-outline" size={18} color={theme.ink[300]} />
         <View className="flex-1">
           <Text className="font-mono-medium text-[11px] uppercase tracking-[1.5px] text-ink-400">
@@ -217,7 +217,7 @@ export function GroupDetailView({ groupId, viewerId }: { groupId: string; viewer
       <FlatList
         className="flex-1 bg-ink-900"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerClassName="gap-3 px-4 pb-10 pt-4"
+        contentContainerClassName="gap-3 px-6 pb-10 pt-4"
         data={ranking.data ?? []}
         keyExtractor={(row) => row.author.id}
         ListHeaderComponent={header}
@@ -236,7 +236,8 @@ export function GroupDetailView({ groupId, viewerId }: { groupId: string; viewer
     <FlatList
       className="flex-1 bg-ink-900"
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerClassName="gap-4 px-4 pb-10 pt-4"
+      contentContainerClassName="px-6 pb-10 pt-4"
+      ItemSeparatorComponent={() => <View className="h-px bg-hairline" />}
       data={(feed.data?.pages.flat() ?? []).filter((item) => hasRecordedDistance(item.distanceM))}
       keyExtractor={(item) => item.id}
       ListHeaderComponent={header}

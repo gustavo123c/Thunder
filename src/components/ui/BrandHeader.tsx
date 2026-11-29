@@ -1,24 +1,13 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 
-import { colors } from '@/theme/tokens';
-
-/**
- * Small "⚡ Thunder" wordmark for the top-left of tab screens. Nothing goes on the
- * right of this row: that corner stays free (Expo Go draws its tools button there).
- */
+/** "Thunder" wordmark as the editorial title of the tab screens that have no other title. */
 export function BrandHeader() {
   return (
-    <View
-      accessible
+    <Text
       accessibilityRole="header"
-      accessibilityLabel="Thunder"
-      className="flex-row items-center gap-2"
+      className="font-display text-[30px] leading-[36px] tracking-[-0.8px] text-ink-50"
     >
-      <View className="h-7 w-7 items-center justify-center rounded-lg bg-bolt-500">
-        <Ionicons name="flash" size={16} color={colors.onBolt} />
-      </View>
-      <Text className="font-display text-lg tracking-tight text-ink-50">Thunder</Text>
-    </View>
+      Thunder
+    </Text>
   );
 }

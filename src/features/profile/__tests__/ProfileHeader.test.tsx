@@ -27,7 +27,7 @@ it('opens edit profile, settings and help from the header', async () => {
   const user = userEvent.setup();
   await render(<ProfileHeader profile={profile} />);
 
-  expect(screen.getByText('@gustavo')).toBeOnTheScreen();
+  expect(screen.getByText('@gustavo · Iniciante')).toBeOnTheScreen();
   await user.press(screen.getByRole('button', { name: 'Configurações' }));
   expect(router.push).toHaveBeenCalledWith('/settings');
   await user.press(screen.getByRole('button', { name: 'Editar perfil' }));

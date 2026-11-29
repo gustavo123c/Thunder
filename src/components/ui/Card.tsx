@@ -1,47 +1,38 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Line, Polygon } from 'react-native-svg';
+import { Text, View, type ViewStyle } from 'react-native';
 
 import { useThemeColors } from '@/theme/theme';
 
 type CardProps = {
   children: ReactNode;
-  /**
-   * `highlight` adds a subtle storm gradient (streak, main goal);
-   * `bib` cuts the top-right corner like a race bib.
-   */
+  /** Kept for compatibility: every variant is the same quiet surface now. */
   variant?: 'surface' | 'highlight' | 'bib';
-  /** Small mono tag on top of a bib card, e.g. "#12 · Tiros 400 m". */
+  /** Small label on top of the card, e.g. "#12 · Tiros 400 m". */
   tag?: string;
   /** Right side of the tag row (e.g. a "Recorde" badge). */
   tagRight?: ReactNode;
   className?: string;
 };
 
-const NOTCH = 22;
-
-/** Race-bib corner: covers the card's top-right corner with the page color + a hairline. */
-export function BibNotch() {
+/** Diffuse, barely-there shadow for the few surfaces that need to lift off the page. */
+export function useSoftShadow(): ViewStyle {
   const theme = useThemeColors();
-  return (
-    <Svg
-      width={NOTCH + 2}
-      height={NOTCH + 2}
-      style={{ position: 'absolute', top: -1, right: -1 }}
-      pointerEvents="none"
-    >
-      <Polygon points={`0,0 ${NOTCH + 2},0 ${NOTCH + 2},${NOTCH + 2}`} fill={theme.ink[900]} />
-      <Line x1={1} y1={1} x2={NOTCH + 1} y2={NOTCH + 1} stroke={theme.hairline} strokeWidth={1} />
-    </Svg>
-  );
+  return theme.isDark
+    ? {}
+    : {
+        shadowColor: '#121212',
+        shadowOpacity: 0.05,
+        shadowRadius: 14,
+        shadowOffset: { width: 0, height: 4 },
+        elevation: 1,
+      };
 }
 
-/** Tag line of a bib card: mono, uppercase, muted. */
+/** Small label above a card's content: uppercase, muted. */
 export function BibTag({ children }: { children: string }) {
   return (
     <Text
-      className="font-mono-medium text-[10.5px] uppercase tracking-[1.6px] text-ink-400"
+      className="font-mono-medium text-[11px] uppercase tracking-[0.8px] text-ink-400"
       numberOfLines={1}
     >
       {children}
@@ -49,29 +40,21 @@ export function BibTag({ children }: { children: string }) {
   );
 }
 
-/** Storm card: #0F141D surface, hairline border, 20 px radius (bib: cut corner). */
-export function Card({ children, variant = 'surface', tag, tagRight, className = '' }: CardProps) {
-  const theme = useThemeColors();
+/**
+ * Raised surface for content that must stand apart (a workout sheet, a highlight).
+ * Most sections should sit directly on the page instead — use hairlines to separate rows.
+ */
+export function Card({ children, tag, tagRight, className = '' }: CardProps) {
+  const shadow = useSoftShadow();
   return (
-    <View
-      className={`overflow-hidden rounded-[20px] border border-hairline bg-ink-800 p-4 ${className}`}
-    >
-      {variant === 'highlight' ? (
-        <LinearGradient
-          colors={theme.highlightGradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
-      ) : null}
+    <View className={`rounded-2xl bg-ink-800 p-5 ${className}`} style={shadow}>
       {tag ? (
-        <View className="mb-3 flex-row items-center justify-between pr-6">
+        <View className="mb-3 flex-row items-center justify-between">
           <BibTag>{tag}</BibTag>
           {tagRight}
         </View>
       ) : null}
       {children}
-      {variant === 'bib' ? <BibNotch /> : null}
     </View>
   );
 }

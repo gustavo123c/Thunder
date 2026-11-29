@@ -93,7 +93,7 @@ export function PainHistoryView({ userId }: { userId: string }) {
                 ].label.toLowerCase()}, ${formatRunDate(episode.createdAt)}, ${
                   episode.resolvedAt ? 'resolvida' : 'em aberto'
                 }`}
-                className="flex-row items-center gap-3 rounded-[20px] border border-hairline bg-ink-800 p-4"
+                className="flex-row items-center gap-3 rounded-2xl bg-ink-800 p-4"
               >
                 <View
                   className="h-3 w-3 rounded-full"
@@ -109,7 +109,7 @@ export function PainHistoryView({ userId }: { userId: string }) {
                 </View>
                 <View
                   className={`rounded-full px-2.5 py-1 ${
-                    episode.resolvedAt ? 'bg-ink-700' : 'border border-hairline bg-bolt-500/10'
+                    episode.resolvedAt ? 'bg-ink-700' : 'bg-ink-700'
                   }`}
                 >
                   <Text

@@ -20,14 +20,14 @@ type ButtonProps = {
 
 const containerByVariant: Record<ButtonVariant, string> = {
   primary: 'bg-bolt-500 active:opacity-85',
-  secondary: 'border border-hairline bg-ink-800 active:bg-ink-700',
-  ghost: 'active:bg-ink-800',
+  secondary: 'bg-ink-700 active:opacity-80',
+  ghost: 'active:opacity-60',
 };
 
 const labelByVariant: Record<ButtonVariant, string> = {
   primary: 'text-onbolt',
   secondary: 'text-ink-50',
-  ghost: 'text-ink-300',
+  ghost: 'text-ink-400',
 };
 
 function iconColorFor(variant: ButtonVariant, theme: ThemeColors): string {
@@ -54,14 +54,14 @@ export function Button({
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
       onPress={onPress}
-      className={`h-14 flex-row items-center justify-center gap-2 rounded-2xl px-6 ${containerByVariant[variant]} ${isDisabled ? 'opacity-50' : ''} ${className}`}
+      className={`h-14 flex-row items-center justify-center gap-2 rounded-full px-6 ${containerByVariant[variant]} ${isDisabled ? 'opacity-40' : ''} ${className}`}
     >
       {loading ? (
         <ActivityIndicator color={variant === 'primary' ? colors.onBolt : theme.accent} />
       ) : (
         <>
           {icon ? <Ionicons name={icon} size={18} color={iconColorFor(variant, theme)} /> : null}
-          <Text className={`text-base font-bold ${labelByVariant[variant]}`}>{label}</Text>
+          <Text className={`text-base font-semibold ${labelByVariant[variant]}`}>{label}</Text>
         </>
       )}
     </Pressable>

@@ -62,7 +62,7 @@ export function HelpCenter() {
       keyboardShouldPersistTaps="handled"
       contentContainerClassName="gap-5 px-4 pb-12 pt-4"
     >
-      <View className="h-12 flex-row items-center gap-2 rounded-2xl border border-hairline bg-ink-800 px-4">
+      <View className="h-12 flex-row items-center gap-2 rounded-2xl bg-ink-800 px-4">
         <Ionicons name="search" size={18} color={theme.ink[400]} />
         <TextInput
           accessibilityLabel="Buscar na ajuda"
@@ -95,10 +95,7 @@ export function HelpCenter() {
         />
       ) : (
         categories.map((category) => (
-          <View
-            key={category.id}
-            className="rounded-[20px] border border-hairline bg-ink-800 px-4 pt-4"
-          >
+          <View key={category.id} className="rounded-2xl bg-ink-800 px-4 pt-4">
             <View className="flex-row items-center gap-3 pb-3">
               <View className="h-10 w-10 items-center justify-center rounded-2xl bg-bolt-500/15">
                 <Ionicons name={category.icon} size={20} color={theme.accent} />
@@ -128,7 +125,7 @@ export function HelpCenter() {
       <Pressable
         accessibilityRole="button"
         onPress={() => router.push('/sources')}
-        className="flex-row items-center gap-3 rounded-[20px] border border-hairline bg-ink-800 p-4 active:opacity-80"
+        className="flex-row items-center gap-3 rounded-2xl bg-ink-800 p-4 active:opacity-80"
       >
         <Ionicons name="library-outline" size={20} color={theme.accent} />
         <View className="flex-1">

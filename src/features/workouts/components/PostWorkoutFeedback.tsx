@@ -129,7 +129,7 @@ function PainPicker({ painRegions, onAdd, onRemove }: PainPickerProps) {
                     setPickRegion(null);
                   }
                 }}
-                className="rounded-2xl border border-hairline bg-ink-900 p-3.5 active:opacity-80"
+                className="rounded-2xl bg-ink-800 p-3.5 active:opacity-80"
               >
                 <Text className="text-base text-ink-50">{PAIN_PRESETS[level].label}</Text>
               </Pressable>
@@ -284,7 +284,7 @@ export function PostWorkoutFeedback({
 
             {/* Pain region picker */}
             {issues.includes('pain') ? (
-              <View className="gap-2 rounded-2xl border border-hairline bg-ink-800 p-4">
+              <View className="gap-2 rounded-2xl bg-ink-800 p-4">
                 <PainPicker
                   painRegions={painRegions}
                   onAdd={addPainRegion}
@@ -301,7 +301,7 @@ export function PostWorkoutFeedback({
                 value={otherText}
                 onChangeText={setOtherText}
                 multiline
-                className="rounded-2xl border border-hairline bg-ink-800 p-4 text-base text-ink-50"
+                className="rounded-2xl bg-ink-800 p-4 text-base text-ink-50"
                 style={{ minHeight: 72 }}
               />
             ) : null}

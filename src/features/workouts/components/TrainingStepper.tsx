@@ -17,7 +17,7 @@ export function TrainingStepper({
 }) {
   const activeIndex = STEPS.findIndex((s) => s.value === step);
   return (
-    <View accessibilityRole="tablist" className="flex-row gap-2">
+    <View accessibilityRole="tablist" className="flex-row gap-3">
       {STEPS.map((item, index) => {
         const active = index === activeIndex;
         const done = index < activeIndex;
@@ -30,18 +30,12 @@ export function TrainingStepper({
             onPress={() => onChange(item.value)}
             className="flex-1 gap-2"
           >
-            <View className={`h-1 rounded-full ${active || done ? 'bg-bolt-500' : 'bg-ink-700'}`} />
-            <View className="flex-row items-center gap-1.5">
-              <Text
-                className={`font-mono text-xs ${active ? 'text-accent' : 'text-ink-400'}`}
-                style={{ fontVariant: ['tabular-nums'] }}
-              >
-                {index + 1}
-              </Text>
-              <Text className={`text-sm font-bold ${active ? 'text-ink-50' : 'text-ink-400'}`}>
-                {item.label}
-              </Text>
-            </View>
+            <View className={`h-0.5 rounded-full ${active || done ? 'bg-ink-50' : 'bg-ink-600'}`} />
+            <Text
+              className={`text-[13px] ${active ? 'font-semibold text-ink-50' : 'text-ink-400'}`}
+            >
+              {index + 1}. {item.label}
+            </Text>
           </Pressable>
         );
       })}

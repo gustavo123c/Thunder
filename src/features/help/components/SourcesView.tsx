@@ -14,7 +14,7 @@ export function SourcesView() {
       contentInsetAdjustmentBehavior="automatic"
       contentContainerClassName="gap-6 px-4 pb-12 pt-4"
     >
-      <View className="flex-row gap-3 rounded-[20px] border border-hairline bg-ink-800 p-4">
+      <View className="flex-row gap-3 rounded-2xl bg-ink-800 p-4">
         <Ionicons name="information-circle" size={20} color={theme.accent} />
         <Text className="flex-1 text-sm leading-5 text-ink-100">{SOURCES_DISCLAIMER}</Text>
       </View>
@@ -33,7 +33,7 @@ export function SourcesView() {
               accessibilityRole="link"
               accessibilityLabel={`${source.title}. ${source.publisher}. Abre no navegador.`}
               onPress={() => void Linking.openURL(source.url)}
-              className="gap-2 rounded-[20px] border border-hairline bg-ink-800 p-4 active:opacity-80"
+              className="gap-2 rounded-2xl bg-ink-800 p-4 active:opacity-80"
             >
               <View className="flex-row items-start gap-3">
                 <Text className="flex-1 text-[15px] font-bold leading-5 text-ink-50">

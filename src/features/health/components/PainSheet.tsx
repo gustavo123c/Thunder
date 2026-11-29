@@ -71,7 +71,7 @@ export function PainSheet({
               {returningCount > 0 ? (
                 <View
                   accessibilityLiveRegion="polite"
-                  className="flex-row gap-3 rounded-2xl border border-hairline bg-ink-800 p-3"
+                  className="flex-row gap-3 rounded-2xl bg-ink-800 p-3"
                 >
                   <Ionicons name="repeat" size={18} color={theme.accent} />
                   <Text className="flex-1 text-sm leading-5 text-ink-100">

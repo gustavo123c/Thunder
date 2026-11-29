@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
 import { View } from 'react-native';
-import Svg, { Circle, Line, Polyline } from 'react-native-svg';
+import Svg, { Circle, Polyline } from 'react-native-svg';
 
 import { type Position, projectToBox } from '@/domain/geo/geojson';
 import { useThemeColors } from '@/theme/theme';
@@ -14,8 +14,6 @@ type RouteThumbnailProps = {
   /** Corner radius (default 16). */
   radius?: number;
 };
-
-const CELL = 12;
 
 /**
  * Route drawn as SVG — no map tiles, no network. Cheap enough for long lists (feed,
@@ -36,44 +34,22 @@ export function RouteThumbnail({ positions, width, height, radius = 16 }: RouteT
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      className="items-center justify-center overflow-hidden border border-hairline bg-ink-900"
+      className="items-center justify-center overflow-hidden bg-ink-700"
       style={{ width, height, borderRadius: radius }}
     >
       <Svg width={width} height={height} style={{ position: 'absolute' }}>
-        {Array.from({ length: Math.ceil(width / CELL) + 1 }, (_, i) => (
-          <Line
-            key={`v${i}`}
-            x1={i * CELL}
-            y1={0}
-            x2={i * CELL}
-            y2={height}
-            stroke={theme.ink[50]}
-            strokeOpacity={0.05}
-          />
-        ))}
-        {Array.from({ length: Math.ceil(height / CELL) + 1 }, (_, i) => (
-          <Line
-            key={`h${i}`}
-            x1={0}
-            y1={i * CELL}
-            x2={width}
-            y2={i * CELL}
-            stroke={theme.ink[50]}
-            strokeOpacity={0.05}
-          />
-        ))}
         {points.length >= 2 && first && last ? (
           <>
             <Polyline
               points={points.map(([x, y]) => `${x},${y}`).join(' ')}
               fill="none"
               stroke={mapColors.route}
-              strokeWidth={small ? 3 : 4}
+              strokeWidth={small ? 2.5 : 3.5}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            <Circle cx={first[0]} cy={first[1]} r={small ? 3.5 : 5} fill={mapColors.start} />
-            <Circle cx={last[0]} cy={last[1]} r={small ? 3.5 : 5} fill={mapColors.finish} />
+            <Circle cx={first[0]} cy={first[1]} r={small ? 3 : 4.5} fill={mapColors.start} />
+            <Circle cx={last[0]} cy={last[1]} r={small ? 3 : 4.5} fill={mapColors.finish} />
           </>
         ) : null}
       </Svg>

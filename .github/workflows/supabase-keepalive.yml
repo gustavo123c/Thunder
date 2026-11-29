@@ -2,7 +2,8 @@ name: Supabase keep-alive
 
 on:
   schedule:
-    # Every 3 days at 08:00 UTC (free projects pause after 7 days without activity)
+    # Every 3 days at 08:00 UTC (free projects pause after 7 days without activity).
+    # Complements the pg_cron job inside the database, which may not count as activity.
     - cron: '0 8 */3 * *'
   workflow_dispatch: {}
 
@@ -10,19 +11,23 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase
+      - name: Read the keep_alive table through the API
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Missing SUPABASE_URL or SUPABASE_ANON_KEY repository secret." >&2
+            exit 1
+          fi
           # Publishable keys (sb_publishable_...) go only in the apikey header, not as a Bearer token.
-          STATUS=$(curl -s -o /tmp/body.txt -w "%{http_code}" \
-            "${SUPABASE_URL%/}/auth/v1/health" \
+          STATUS=$(curl -s -o body.json -w "%{http_code}" \
+            "${SUPABASE_URL%/}/rest/v1/keep_alive?select=id,last_ping" \
             -H "apikey: ${SUPABASE_ANON_KEY}")
           echo "HTTP status: $STATUS"
-          if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
-            cat /tmp/body.txt
-            echo "Ping failed" >&2
+          cat body.json; echo
+          if [ "$STATUS" != "200" ] || ! grep -q '"id":1' body.json; then
+            echo "Ping failed." >&2
             exit 1
           fi
           echo "Supabase is active."

@@ -38,6 +38,13 @@ export type Database = {
         };
         Relationships: [];
       };
+      /** One row touched by pg_cron every 3 days (keep-alive); read-only for clients. */
+      keep_alive: {
+        Row: { id: number; last_ping: Timestamp };
+        Insert: { [_ in never]: never };
+        Update: { [_ in never]: never };
+        Relationships: [];
+      };
       /** Owner-only personal data (RLS); also created by the on_auth_user_created trigger. */
       profile_private: {
         Row: {

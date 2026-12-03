@@ -28,6 +28,8 @@ EXPO_OFFLINE=1 npx expo export --platform ios --platform android --output-dir /t
 EXPO_OFFLINE=1 npx expo install <pkg>   # api.expo.dev is blocked in some sandboxes
 ```
 
+CI (`.github/workflows/ci.yml`) runs typecheck, lint, Jest and `test:db` (PostGIS service container) on every push to `main`/`claude/**` and on PRs; keep it green.
+
 `npm run test:db` needs a Postgres 16 with PostGIS reachable through the usual `PG*` env vars (e.g. `PGHOST=localhost PGPORT=54322 PGUSER=postgres PGPASSWORD=postgres` for `supabase start`). Each `supabase/tests/[1-9]*.sql` file runs in a fresh database: `00_supabase_stub.sql` (auth schema/roles) → all migrations → `00_helpers.sql` (`pg_temp.as_user`, `pg_temp.check`, `pg_temp.expect_error`) → the test file. Tests run as `authenticated` without default privileges, so missing grants fail.
 
 ## Architecture

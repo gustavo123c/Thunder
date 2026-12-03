@@ -254,7 +254,12 @@ export function WorkoutBuilder({
   }
 
   function handleStart(workout: CurrentWorkout) {
-    startWorkout({ id: workout.id, title: workout.plan.title, forPain: pains.length > 0 });
+    startWorkout({
+      id: workout.id,
+      title: workout.plan.title,
+      forPain: pains.length > 0,
+      steps: workout.plan.blocks.map((block) => ({ title: block.title, minutes: block.minutes })),
+    });
     router.navigate('/record');
   }
 

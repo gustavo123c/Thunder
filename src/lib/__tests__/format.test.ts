@@ -13,6 +13,10 @@ import {
   formatRunDate,
   formatShortDistance,
   formatWeightKg,
+  spokenCue,
+  spokenDuration,
+  spokenPace,
+  spokenText,
 } from '../format';
 
 describe('formatDuration', () => {
@@ -154,5 +158,34 @@ describe('formatRunStamp / formatPaceDiffTrack', () => {
     expect(formatPaceDiffTrack(-8)).toBe('−0\'08"');
     expect(formatPaceDiffTrack(65)).toBe('+1\'05"');
     expect(formatPaceDiffTrack(0)).toBe('±0\'00"');
+  });
+});
+
+describe('spoken text for voice cues', () => {
+  it('spells durations and paces out', () => {
+    expect(spokenDuration(1520)).toBe('25 minutos e 20 segundos');
+    expect(spokenDuration(60)).toBe('1 minuto');
+    expect(spokenDuration(45)).toBe('45 segundos');
+    expect(spokenDuration(3900)).toBe('1 hora e 5 minutos');
+    expect(spokenPace(301)).toBe('5 minutos e 1 segundo por quilômetro');
+  });
+
+  it('expands units in step titles', () => {
+    expect(spokenText('Tiros de 400 m')).toBe('Tiros de 400 metros');
+    expect(spokenText('Tiros de 1 km (VO2máx)')).toBe('Tiros de 1 quilômetro (VO2 máximo)');
+    expect(spokenText('Subidas de 60 s')).toBe('Subidas de 60 segundos');
+  });
+
+  it('builds the cue sentences', () => {
+    expect(spokenCue({ kind: 'lap', km: 3, lapPaceSPerKm: 320, activeTimeS: 960 })).toBe(
+      '3 quilômetros. Tempo 16 minutos. Ritmo 5 minutos e 20 segundos por quilômetro.',
+    );
+    expect(
+      spokenCue({ kind: 'step', index: 0, title: 'Aquecimento', minutes: 5, last: false }),
+    ).toBe('Aquecimento, 5 minutos.');
+    expect(
+      spokenCue({ kind: 'step', index: 1, title: 'Tiros de 400 m', minutes: 20, last: false }),
+    ).toBe('Agora: Tiros de 400 metros, 20 minutos.');
+    expect(spokenCue({ kind: 'workout_done' })).toBe('Treino concluído. Finalize quando quiser.');
   });
 });

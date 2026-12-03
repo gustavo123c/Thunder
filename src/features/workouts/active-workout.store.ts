@@ -8,6 +8,8 @@ export type ActiveWorkout = {
   title: string;
   /** Generated with pains on the body map → ask how it felt afterwards. */
   forPain: boolean;
+  /** Timeline (title + minutes per step) for spoken cues; absent in older stored state. */
+  steps?: { title: string; minutes: number }[];
   startedAt: number; // epoch ms
 };
 

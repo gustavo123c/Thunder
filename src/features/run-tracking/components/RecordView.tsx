@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useEffect, useMemo, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Alert, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { RouteMap } from '@/components/map/RouteMap';
@@ -11,12 +11,15 @@ import { LightningFlash } from '@/components/ui/LightningFlash';
 import { samplesToMultiLineString } from '@/domain/geo/geojson';
 import { isActive } from '@/domain/run-session/run-session';
 import { hasRecordedDistance } from '@/domain/metrics/recorded-distance';
+import type { CueStep } from '@/domain/run-session/voice-cues';
 import { isExpoGo } from '@/lib/runtime';
 import { useThemeColors } from '@/theme/theme';
 
 import { useLiveMetrics } from '../hooks/useLiveMetrics';
 import { useLocationPermission, useRunControls } from '../hooks/useRunTracking';
+import { useVoiceCues } from '../hooks/useVoiceCues';
 import { useRunSessionStore } from '../store/run-session.store';
+import { useVoiceSettings } from '../store/voice-settings.store';
 import { LiveStats } from './LiveStats';
 import { PermissionNotice } from './PermissionNotice';
 import { RunControls } from './RunControls';
@@ -26,9 +29,13 @@ import { RunControls } from './RunControls';
 type RecordViewProps = {
   userId: string;
   weightKg: number | null;
+  /** Steps of the workout started from the Treino tab, for spoken step changes. */
+  workoutSteps?: readonly CueStep[];
 };
 
-export function RecordView({ userId, weightKg }: RecordViewProps) {
+const NO_STEPS: readonly CueStep[] = [];
+
+export function RecordView({ userId, weightKg, workoutSteps = NO_STEPS }: RecordViewProps) {
   const theme = useThemeColors();
   const run = useRunSessionStore((s) => s.run);
   const samples = useRunSessionStore((s) => s.samples);
@@ -40,6 +47,10 @@ export function RecordView({ userId, weightKg }: RecordViewProps) {
   const route = useMemo(() => samplesToMultiLineString(samples), [samples]);
   const active = isActive(run?.session);
   const status = run?.session.status ?? null;
+  const liveStatus = active ? (status === 'paused' ? 'paused' : 'running') : 'idle';
+  useVoiceCues(metrics, liveStatus, workoutSteps);
+  const voiceOn = useVoiceSettings((s) => s.enabled);
+  const toggleVoice = useVoiceSettings((s) => s.toggle);
 
   // Expo Go records only while the app is open: keep the screen on during a run.
   useEffect(() => {
@@ -126,10 +137,21 @@ export function RecordView({ userId, weightKg }: RecordViewProps) {
       </View>
 
       <View className="gap-8 bg-ink-900 px-6 pb-8 pt-8">
-        <LiveStats
-          metrics={metrics}
-          status={active ? (status === 'paused' ? 'paused' : 'running') : 'idle'}
-        />
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityLabel="Avisos de voz"
+          accessibilityState={{ checked: voiceOn }}
+          hitSlop={10}
+          onPress={toggleVoice}
+          className="absolute right-6 top-6 z-10 h-9 w-9 items-center justify-center rounded-full bg-ink-700 active:opacity-70"
+        >
+          <Ionicons
+            name={voiceOn ? 'volume-high-outline' : 'volume-mute-outline'}
+            size={18}
+            color={voiceOn ? theme.ink[100] : theme.ink[400]}
+          />
+        </Pressable>
+        <LiveStats metrics={metrics} status={liveStatus} />
         {!active ? (
           <PermissionNotice permission={permission} onRequest={() => void request()} />
         ) : null}

@@ -5,6 +5,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 );
 
 // expo-crypto needs native code; Node's crypto gives real UUIDs in tests.
+jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn(() => Promise.resolve()) }));
 jest.mock('expo-crypto', () => ({
   ...jest.requireActual('expo-crypto'),
   randomUUID: () => require('node:crypto').randomUUID(),

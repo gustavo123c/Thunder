@@ -172,3 +172,64 @@ export function formatPaceDiffTrack(deltaS: number): string {
   const abs = Math.abs(rounded);
   return `${sign}${Math.floor(abs / 60)}'${pad2(abs % 60)}"`;
 }
+
+// ---------------------------------------------------------------------------
+// Spoken text (voice cues during a run). Written for text-to-speech in pt-BR:
+// no abbreviations, units spelled out.
+// ---------------------------------------------------------------------------
+
+function unit(value: number, singular: string, plural: string): string {
+  return `${value} ${value === 1 ? singular : plural}`;
+}
+
+/** 1520 → "25 minutos e 20 segundos"; 3900 → "1 hora e 5 minutos". */
+export function spokenDuration(totalSeconds: number): string {
+  const s = Math.max(0, Math.round(totalSeconds));
+  const hours = Math.floor(s / 3600);
+  const minutes = Math.floor((s % 3600) / 60);
+  const seconds = s % 60;
+  if (hours > 0) {
+    return minutes > 0
+      ? `${unit(hours, 'hora', 'horas')} e ${unit(minutes, 'minuto', 'minutos')}`
+      : unit(hours, 'hora', 'horas');
+  }
+  if (minutes === 0) return unit(seconds, 'segundo', 'segundos');
+  return seconds > 0
+    ? `${unit(minutes, 'minuto', 'minutos')} e ${unit(seconds, 'segundo', 'segundos')}`
+    : unit(minutes, 'minuto', 'minutos');
+}
+
+/** 320 → "5 minutos e 20 segundos por quilômetro". */
+export function spokenPace(secondsPerKm: number): string {
+  return `${spokenDuration(secondsPerKm)} por quilômetro`;
+}
+
+/** "Tiros de 400 m" → "Tiros de 400 metros", "1 km" → "1 quilômetro". */
+export function spokenText(text: string): string {
+  // (?!\p{L}): a unit must not be followed by a letter (accented ones included).
+  return text
+    .replace(/VO2máx/gu, 'VO2 máximo')
+    .replace(
+      /(\d)\s?km(?!\p{L})/gu,
+      (_, d: string) => `${d} ${d === '1' ? 'quilômetro' : 'quilômetros'}`,
+    )
+    .replace(/(\d)\s?m(?!\p{L})/gu, '$1 metros')
+    .replace(/(\d)\s?s(?!\p{L})/gu, '$1 segundos');
+}
+
+type SpokenCue =
+  | { kind: 'lap'; km: number; lapPaceSPerKm: number; activeTimeS: number }
+  | { kind: 'step'; index: number; title: string; minutes: number; last: boolean }
+  | { kind: 'workout_done' };
+
+/** The sentence spoken for a voice cue. */
+export function spokenCue(cue: SpokenCue): string {
+  switch (cue.kind) {
+    case 'lap':
+      return `${unit(cue.km, 'quilômetro', 'quilômetros')}. Tempo ${spokenDuration(cue.activeTimeS)}. Ritmo ${spokenPace(cue.lapPaceSPerKm)}.`;
+    case 'step':
+      return `${cue.index === 0 ? '' : 'Agora: '}${spokenText(cue.title)}, ${unit(cue.minutes, 'minuto', 'minutos')}.`;
+    case 'workout_done':
+      return 'Treino concluído. Finalize quando quiser.';
+  }
+}

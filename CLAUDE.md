@@ -40,6 +40,8 @@ CI (`.github/workflows/ci.yml`) runs typecheck, lint, Jest and `test:db` (PostGI
 
 **Run recording** (`features/run-tracking`): location task → `RunRecorder.ingest` (serial queue) → GPS filter → SQLite (`local_points`, survives app kills) → Zustand store → `useLiveMetrics`. Finish → `buildFinishRunPayload` → RPC `finish_run` (idempotent by `client_id`); offline runs stay pending and `useRunTrackingBootstrap` re-uploads. The background task is registered at module scope (imported at the top of the root layout). `RunRecorder` takes injected repository/tracker/clock so tests use in-memory fakes.
 
+**Voice cues** (`domain/run-session/voice-cues.ts` decides, `lib/format.ts#spokenCue` words it, `services/speech` speaks via expo-speech): one cue per finished km and, for a workout started from Treino (`ActiveWorkout.steps`), one per step change and at the end. On by default, toggled on the record screen (`useVoiceSettings`, persisted).
+
 **Expo Go mode** (`lib/runtime.ts#isExpoGo`): `@rnmapbox/maps` throws on import without native code, so `components/map/RouteMap` only `require`s it outside Expo Go and falls back to the SVG `RouteSketch`; GPS uses a foreground tracker with keep-awake. Keep any new native-only module behind the same kind of guard.
 
 **Supabase**:

@@ -19,7 +19,9 @@ import {
   type SavedWorkout,
   deleteWorkout,
 } from '../api/workouts.api';
+import { fetchPlan } from '../api/plans.api';
 import { WorkoutBuilder } from '../components/WorkoutBuilder';
+import { generateTrainingPlan, localIsoDate } from '@/domain/training/training-plan';
 import { WorkoutCheckIn } from '../components/WorkoutCheckIn';
 
 jest.mock('@/services/supabase/client', () => ({ supabase: {} }));
@@ -30,6 +32,12 @@ jest.mock('../api/workouts.api', () => ({
   deleteWorkout: jest.fn(),
   saveWorkoutFeedback: jest.fn(),
   newWorkoutId: () => 'w-new',
+}));
+jest.mock('../api/plans.api', () => ({
+  fetchPlan: jest.fn(),
+  createPlan: jest.fn(),
+  deletePlan: jest.fn(),
+  setCompletedSessions: jest.fn(),
 }));
 jest.mock('@/features/health/api/pain.api', () => ({
   fetchOpenPains: jest.fn(),
@@ -157,6 +165,47 @@ describe('WorkoutBuilder', () => {
     await waitFor(() => expect(deleteWorkout).toHaveBeenCalledWith('w-old', expect.anything()));
     await waitFor(() => expect(useActiveWorkoutStore.getState().active).toBeNull());
     alert.mockRestore();
+  });
+
+  it("builds today's workout from the plan and remembers the plan session", async () => {
+    const user = userEvent.setup();
+    const plan = generateTrainingPlan({
+      goal: 'improve_pace',
+      level: 'intermediate',
+      weeks: 6,
+      sessionsPerWeek: 3,
+    });
+    // Starting yesterday makes today day 1: the first session (intervals).
+    const start = new Date();
+    start.setDate(start.getDate() - 1);
+    jest.mocked(fetchPlan).mockResolvedValue({
+      id: 'p1',
+      startDate: localIsoDate(start),
+      plan,
+      completed: [],
+    });
+    await renderWithQuery(
+      <WorkoutBuilder
+        userId="u1"
+        defaultLevel="intermediate"
+        goal="improve_pace"
+        pains={[]}
+        recentPaceSPerKm={330}
+        showPlan
+      />,
+    );
+
+    expect(await screen.findByText(/semana 1 de 6/)).toBeOnTheScreen();
+    await user.press(screen.getByTestId('plan-session'));
+    expect(await screen.findByTestId('workout-plan')).toBeOnTheScreen();
+    expect(saveWorkout).toHaveBeenCalledWith(
+      'u1',
+      expect.objectContaining({ type: 'intervals', durationMin: 45 }),
+      expect.anything(),
+      'w-new',
+    );
+    await user.press(screen.getByRole('button', { name: 'Iniciar este treino' }));
+    expect(useActiveWorkoutStore.getState().active).toMatchObject({ planSessionKey: '1-1' });
   });
 
   it('gives a long run enough time', async () => {

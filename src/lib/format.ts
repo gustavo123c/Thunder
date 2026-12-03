@@ -233,3 +233,8 @@ export function spokenCue(cue: SpokenCue): string {
       return 'Treino concluído. Finalize quando quiser.';
   }
 }
+
+/** "seg, 8 dez." — a day in the training plan. */
+export function formatPlanDay(date: Date): string {
+  return `${WEEKDAYS_SHORT[date.getDay()]!.toLowerCase()}, ${date.getDate()} ${MONTHS_SHORT[date.getMonth()]}`;
+}

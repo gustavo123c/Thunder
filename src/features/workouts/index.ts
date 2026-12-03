@@ -8,3 +8,6 @@ export { PostWorkoutFeedback } from './components/PostWorkoutFeedback';
 export { WorkoutBuilder } from './components/WorkoutBuilder';
 export { WorkoutCheckIn } from './components/WorkoutCheckIn';
 export { useDeleteAllWorkouts, useRecentWorkouts } from './hooks/useWorkouts';
+export { CreatePlanForm } from './components/CreatePlanForm';
+export { PlanView } from './components/PlanView';
+export { useCompletePlanSession } from './hooks/usePlan';

@@ -38,6 +38,31 @@ export type Database = {
         };
         Relationships: [];
       };
+      training_plans: {
+        Row: {
+          id: string;
+          user_id: string;
+          goal: Database['public']['Enums']['runner_goal'];
+          level: 'beginner' | 'intermediate' | 'advanced';
+          weeks: number;
+          sessions_per_week: number;
+          start_date: string;
+          plan: Json;
+          completed: string[];
+          created_at: Timestamp;
+        };
+        Insert: {
+          user_id: string;
+          goal: Database['public']['Enums']['runner_goal'];
+          level: 'beginner' | 'intermediate' | 'advanced';
+          weeks: number;
+          sessions_per_week: number;
+          start_date: string;
+          plan: Json;
+        };
+        Update: { completed?: string[] };
+        Relationships: [];
+      };
       /** One row touched by pg_cron every 3 days (keep-alive); read-only for clients. */
       keep_alive: {
         Row: { id: number; last_ping: Timestamp };

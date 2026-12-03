@@ -11,6 +11,7 @@ import { describeRegion, type PainEntry } from '@/domain/health/body-regions';
 import type { Recurrence } from '@/domain/health/pain-history';
 import { CUSTOM_GOAL_MAX_LENGTH } from '@/domain/training/custom-goal';
 import { type GoalSuggestion, suggestionsForGoal } from '@/domain/training/goal-suggestions';
+import type { PlanSession } from '@/domain/training/training-plan';
 import {
   RUN_WORKOUT_TYPES,
   type RunWorkoutType,
@@ -27,6 +28,7 @@ import { useActiveWorkoutStore } from '../active-workout.store';
 import type { SavedWorkout } from '../api/workouts.api';
 import { findReturningPain, recentDiscomfortRegions } from '../feedback';
 import { useDeleteWorkout, useGenerateWorkout, useRecentWorkouts } from '../hooks/useWorkouts';
+import { PlanCard } from './PlanCard';
 import { WorkoutPlanView } from './WorkoutPlanView';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -176,7 +178,7 @@ function ReturningPainCard({
   );
 }
 
-type CurrentWorkout = { id: string; plan: WorkoutPlan };
+type CurrentWorkout = { id: string; plan: WorkoutPlan; planSessionKey?: string };
 
 type WorkoutBuilderProps = {
   userId: string;
@@ -191,6 +193,8 @@ type WorkoutBuilderProps = {
   onEditPains?: () => void;
   /** Shown above the builder (e.g. the health questionnaire card), never on the workout sheet. */
   header?: ReactNode;
+  /** Shows "Seu plano" (the multi-week plan) above the suggestions. */
+  showPlan?: boolean;
 };
 
 /** Step 2 of the training tab: workout settings → structured workout sheet. */
@@ -203,6 +207,7 @@ export function WorkoutBuilder({
   recurring = [],
   onEditPains,
   header = null,
+  showPlan = false,
 }: WorkoutBuilderProps) {
   const [type, setType] = useState<SessionChoice>('intervals');
   const [customGoal, setCustomGoal] = useState('');
@@ -253,10 +258,25 @@ export function WorkoutBuilder({
     );
   }
 
+  function handlePlanSession(session: PlanSession) {
+    generate.mutate(
+      {
+        type: session.type,
+        level,
+        durationMin: session.durationMin,
+        pains,
+        recentPaceSPerKm,
+        discomfortRegions,
+      },
+      { onSuccess: (workout) => setCurrent({ ...workout, planSessionKey: session.key }) },
+    );
+  }
+
   function handleStart(workout: CurrentWorkout) {
     startWorkout({
       id: workout.id,
       title: workout.plan.title,
+      planSessionKey: workout.planSessionKey,
       forPain: pains.length > 0,
       steps: workout.plan.blocks.map((block) => ({ title: block.title, minutes: block.minutes })),
     });
@@ -343,8 +363,13 @@ export function WorkoutBuilder({
         />
       ) : null}
 
+      {showPlan ? (
+        <PlanCard userId={userId} onStartSession={handlePlanSession} busy={generate.isPending} />
+      ) : null}
+
       {hasSuggestions ? (
         <View>
+          {showPlan ? <Label>Ou escolha um treino</Label> : null}
           <View className="border-t border-hairline" />
           {suggestions.map((suggestion) => (
             <SuggestionCard

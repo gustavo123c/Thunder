@@ -10,6 +10,8 @@ export type ActiveWorkout = {
   forPain: boolean;
   /** Timeline (title + minutes per step) for spoken cues; absent in older stored state. */
   steps?: { title: string; minutes: number }[];
+  /** Plan session this workout fulfils ("week-session"), marked done when the run is saved. */
+  planSessionKey?: string;
   startedAt: number; // epoch ms
 };
 

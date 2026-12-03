@@ -110,6 +110,14 @@ function RootNavigator() {
           options={{ headerShown: true, title: 'Base científica', headerBackTitle: 'Voltar' }}
         />
         <Stack.Screen
+          name="plan/index"
+          options={{ headerShown: true, title: 'Seu plano', headerBackTitle: 'Voltar' }}
+        />
+        <Stack.Screen
+          name="plan/new"
+          options={{ headerShown: true, title: 'Novo plano', presentation: 'modal' }}
+        />
+        <Stack.Screen
           name="terms"
           options={{ headerShown: true, title: 'Termos de Uso', headerBackTitle: 'Voltar' }}
         />

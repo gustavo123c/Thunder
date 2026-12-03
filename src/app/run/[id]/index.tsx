@@ -11,6 +11,7 @@ import { CommentsPreview, SocialBar } from '@/features/social';
 import {
   currentActiveWorkout,
   PostWorkoutFeedback,
+  useCompletePlanSession,
   useActiveWorkoutStore,
   WorkoutCheckIn,
 } from '@/features/workouts';
@@ -20,6 +21,7 @@ export default function RunDetailScreen() {
   const userId = useUserId();
   const activeWorkout = currentActiveWorkout(useActiveWorkoutStore((s) => s.active));
   const clearWorkout = useActiveWorkoutStore((s) => s.clear);
+  const completePlanSession = useCompletePlanSession(userId);
   const [showFeedback, setShowFeedback] = useState(false);
   const { data: profile } = useProfile(userId);
   // Post-run feedback and the pain check-in are health data: only with consent.
@@ -29,6 +31,8 @@ export default function RunDetailScreen() {
   const celebrating = celebrate === '1';
 
   function closeCelebration() {
+    // The run of a planned session counts for the plan.
+    if (activeWorkout?.planSessionKey) completePlanSession.mutate(activeWorkout.planSessionKey);
     clearWorkout(); // the started workout is done
     router.setParams({ celebrate: undefined });
     setShowFeedback(true);

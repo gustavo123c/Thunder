@@ -73,6 +73,7 @@ export default function TrainingScreen() {
           pains={[]}
           recentPaceSPerKm={recentPace}
           goal={profile.mainGoal}
+          showPlan
           header={
             <View className="flex-row items-center gap-3 rounded-2xl bg-ink-800 py-3 pl-4 pr-3">
               <Ionicons name="body-outline" size={18} color={theme.ink[300]} />
@@ -127,6 +128,7 @@ export default function TrainingScreen() {
             pains={pains.data ?? []}
             recentPaceSPerKm={recentPace}
             goal={profile.mainGoal}
+            showPlan
             recurring={recurring}
             onEditPains={() => setStep('body')}
             header={

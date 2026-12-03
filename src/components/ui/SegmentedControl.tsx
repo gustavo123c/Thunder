@@ -1,5 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
+import { useThemeColors } from '@/theme/theme';
+
 import { useSoftShadow } from './Card';
 
 type SegmentedControlProps<T extends string | number> = {
@@ -23,6 +25,8 @@ export function SegmentedControl<T extends string | number>({
   variant = 'segmented',
 }: SegmentedControlProps<T>) {
   const shadow = useSoftShadow();
+  // Dark mode: the selected segment must be lighter than the track, not darker.
+  const selectedBg = useThemeColors().isDark ? 'bg-ink-600' : 'bg-ink-800';
   if (variant === 'underline') {
     return (
       <View
@@ -67,7 +71,7 @@ export function SegmentedControl<T extends string | number>({
             accessibilityState={role === 'radio' ? { checked: selected } : { selected }}
             accessibilityLabel={option.label}
             onPress={() => onChange(option.value)}
-            className={`flex-1 items-center rounded-[9px] py-2 ${selected ? 'bg-ink-800' : 'active:opacity-70'}`}
+            className={`flex-1 items-center rounded-[9px] py-2 ${selected ? selectedBg : 'active:opacity-70'}`}
             style={selected ? shadow : undefined}
           >
             <Text

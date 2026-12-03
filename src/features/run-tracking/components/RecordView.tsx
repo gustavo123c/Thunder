@@ -136,14 +136,14 @@ export function RecordView({ userId, weightKg, workoutSteps = NO_STEPS }: Record
         ) : null}
       </View>
 
-      <View className="gap-8 bg-ink-900 px-6 pb-8 pt-8">
+      <View className="gap-8 bg-ink-900 px-6 pb-8 pt-12">
         <Pressable
           accessibilityRole="switch"
           accessibilityLabel="Avisos de voz"
           accessibilityState={{ checked: voiceOn }}
           hitSlop={10}
           onPress={toggleVoice}
-          className="absolute right-6 top-6 z-10 h-9 w-9 items-center justify-center rounded-full bg-ink-700 active:opacity-70"
+          className="absolute right-4 top-3 z-10 h-9 w-9 items-center justify-center rounded-full bg-ink-700 active:opacity-70"
         >
           <Ionicons
             name={voiceOn ? 'volume-high-outline' : 'volume-mute-outline'}

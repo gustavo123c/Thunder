@@ -81,7 +81,8 @@ function Big({
       <View className="flex-row items-baseline gap-1">
         <Text
           className={`${hero ? 'font-mono-heavy text-[76px] leading-[80px] tracking-[-2px]' : 'font-mono text-[40px] leading-[44px] tracking-[-1px]'} ${accent ? 'text-accent' : 'text-ink-50'}`}
-          style={{ fontVariant: ['tabular-nums'] }}
+          // Inter joins "--" into a dash; keep the empty pace "--'--" as typed.
+          style={{ fontVariant: ['tabular-nums', 'no-common-ligatures'] }}
           numberOfLines={1}
           adjustsFontSizeToFit
         >
@@ -121,7 +122,7 @@ export function LiveStats({ metrics, status }: LiveStatsProps) {
         <Big
           size="large"
           label={idle ? 'Pace' : 'Pace atual'}
-          value={idle ? "–'––" : formatPaceTrack(metrics.currentPaceSPerKm)}
+          value={formatPaceTrack(idle ? null : metrics.currentPaceSPerKm)}
         />
       </View>
 

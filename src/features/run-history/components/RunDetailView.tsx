@@ -32,7 +32,6 @@ type RunDetailViewProps = {
 
 function StatsGrid({ detail }: { detail: RunDetail }) {
   const items = [
-    { label: 'Pace médio', value: formatPaceTrack(detail.avgPaceSPerKm) },
     { label: 'Tempo em movimento', value: formatDuration(detail.movingTimeS) },
     { label: 'Melhor km', value: formatPaceTrack(detail.bestPaceSPerKm) },
     { label: 'Tempo total', value: formatDuration(detail.elapsedTimeS) },
@@ -169,8 +168,13 @@ export function RunDetailView({ runId, viewerId, renderSocial, renderMedia }: Ru
         </View>
 
         <View className="flex-row justify-between border-y border-hairline py-5">
-          <StatBlock label="Distância" value={formatDistanceKm(detail.distanceM)} />
-          <StatBlock label="Pace" value={formatPaceTrack(detail.avgPaceSPerKm)} unit="/km" />
+          <StatBlock align="left" label="Distância" value={formatDistanceKm(detail.distanceM)} />
+          <StatBlock
+            align="left"
+            label="Pace médio"
+            value={formatPaceTrack(detail.avgPaceSPerKm)}
+            unit="/km"
+          />
         </View>
 
         <StatsGrid detail={detail} />

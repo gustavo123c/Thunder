@@ -53,7 +53,7 @@ export function IdentityFields({ values, errors, setField }: FieldsProps) {
 
 export function LevelFields({ values, errors, setField }: FieldsProps) {
   return (
-    <View accessibilityRole="radiogroup" className="gap-3">
+    <View accessibilityRole="radiogroup" className="border-t border-hairline">
       {RUNNER_LEVELS.map((level) => (
         <OptionCard
           key={level}
@@ -122,7 +122,7 @@ export function BodyFields({ values, errors, setField }: FieldsProps) {
 export function GoalFields({ values, errors, setField }: FieldsProps) {
   return (
     <View className="gap-3">
-      <View accessibilityRole="radiogroup" className="gap-3">
+      <View accessibilityRole="radiogroup" className="border-t border-hairline">
         {RUNNER_GOALS.map((goal) => (
           <OptionCard
             key={goal}

@@ -1,4 +1,7 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, Text, View } from 'react-native';
+
+import { useThemeColors } from '@/theme/theme';
 
 type OptionCardProps = {
   title: string;
@@ -7,29 +10,28 @@ type OptionCardProps = {
   onPress: () => void;
 };
 
-/** Large selectable card for single-choice questions (level, goal…). */
+/** Single-choice row (level, goal…): open on the page, hairline below, check when chosen. */
 export function OptionCard({ title, description, selected, onPress }: OptionCardProps) {
+  const theme = useThemeColors();
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
       accessibilityLabel={description ? `${title}. ${description}` : title}
       onPress={onPress}
-      className={`flex-row items-center gap-3 rounded-2xl border-2 p-4 ${
-        selected ? 'border-bolt-500 bg-bolt-500/10' : 'border-hairline bg-ink-800'
-      }`}
+      className="flex-row items-center gap-3 border-b border-hairline py-4 active:opacity-60"
     >
-      <View
-        className={`h-5 w-5 items-center justify-center rounded-full border-2 ${
-          selected ? 'border-bolt-500' : 'border-ink-300'
-        }`}
-      >
-        {selected ? <View className="h-2.5 w-2.5 rounded-full bg-bolt-500" /> : null}
-      </View>
       <View className="flex-1 gap-0.5">
-        <Text className="text-base font-semibold text-ink-50">{title}</Text>
-        {description ? <Text className="text-sm text-ink-300">{description}</Text> : null}
+        <Text className={`text-base ${selected ? 'font-semibold text-ink-50' : 'text-ink-100'}`}>
+          {title}
+        </Text>
+        {description ? <Text className="text-sm text-ink-400">{description}</Text> : null}
       </View>
+      {selected ? (
+        <Ionicons name="checkmark-circle" size={22} color={theme.accent} />
+      ) : (
+        <Ionicons name="ellipse-outline" size={22} color={theme.ink[500]} />
+      )}
     </Pressable>
   );
 }

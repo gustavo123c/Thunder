@@ -158,15 +158,17 @@ export function RunDetailView({ runId, viewerId, renderSocial, renderMedia }: Ru
         </View>
       ) : null}
 
-      <View className="gap-8 px-4 pt-6">
+      <View className="gap-8 px-6 pt-6">
         <View className="gap-1">
           <Text className="text-sm text-ink-400">
             {isOwner ? 'Você' : authorName} · {formatRunDate(detail.startedAt)}
           </Text>
-          <Text className="font-display text-[28px] text-ink-50">{detail.title}</Text>
+          <Text className="font-display text-[28px] leading-[34px] tracking-[-0.6px] text-ink-50">
+            {detail.title}
+          </Text>
         </View>
 
-        <View className="flex-row justify-around rounded-2xl bg-ink-800 py-5">
+        <View className="flex-row justify-between border-y border-hairline py-5">
           <StatBlock label="Distância" value={formatDistanceKm(detail.distanceM)} />
           <StatBlock label="Pace" value={formatPaceTrack(detail.avgPaceSPerKm)} unit="/km" />
         </View>

@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import type { ComponentProps, ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { Card } from '@/components/ui/Card';
 import { HealthDisclaimer } from '@/components/ui/HealthDisclaimer';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useAuth, useDeleteAccount, useSignOut, useUserId } from '@/features/auth';
@@ -16,11 +15,11 @@ import { colors } from '@/theme/tokens';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <View className="gap-2">
-      <Text className="px-1 font-mono-medium text-[11px] uppercase tracking-[1.5px] text-ink-400">
+    <View className="gap-1">
+      <Text className="font-mono-medium text-[11px] uppercase tracking-[0.8px] text-ink-400">
         {title}
       </Text>
-      <Card className="gap-1 p-2">{children}</Card>
+      <View className="border-t border-hairline">{children}</View>
     </View>
   );
 }
@@ -45,7 +44,7 @@ function Row({
       accessibilityLabel={label}
       disabled={!onPress}
       onPress={onPress}
-      className="flex-row items-center gap-3 rounded-xl px-3 py-3 active:bg-ink-700"
+      className="flex-row items-center gap-3 border-b border-hairline py-3.5 active:opacity-60"
     >
       <Ionicons name={icon} size={20} color={destructive ? colors.danger : theme.ink[300]} />
       <Text className={`flex-1 text-base ${destructive ? 'text-danger' : 'text-ink-50'}`}>
@@ -68,7 +67,7 @@ const APPEARANCE_OPTIONS = [
 function AppearancePicker() {
   const { preference, setPreference } = useThemePreference();
   return (
-    <View className="gap-2 px-2 py-2">
+    <View className="gap-2 border-b border-hairline py-3">
       <SegmentedControl
         accessibilityLabel="Aparência"
         options={APPEARANCE_OPTIONS}
@@ -158,7 +157,7 @@ export default function SettingsScreen() {
       testID="settings-scroll"
       className="flex-1 bg-ink-900"
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerClassName="gap-6 px-4 pb-12 pt-4"
+      contentContainerClassName="gap-8 px-6 pb-12 pt-4"
     >
       <Section title="Aparência">
         <AppearancePicker />
@@ -233,7 +232,7 @@ export default function SettingsScreen() {
       </Section>
 
       <Section title="Saúde">
-        <View className="px-3 py-2">
+        <View className="border-b border-hairline py-3">
           <HealthDisclaimer variant="full" />
         </View>
       </Section>
@@ -245,7 +244,7 @@ export default function SettingsScreen() {
           label="Termos de Uso"
           onPress={() => router.push('/terms')}
         />
-        <View className="gap-2 px-3 py-2">
+        <View className="gap-2 border-b border-hairline py-3">
           <Text className="font-mono-medium text-xs uppercase tracking-wider text-ink-400">
             Créditos e licenças
           </Text>

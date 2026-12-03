@@ -1,8 +1,5 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
-
-import { colors } from '@/theme/tokens';
 
 import { Screen } from './Screen';
 
@@ -24,15 +21,16 @@ export function AuthScreenLayout({ title, subtitle, children }: AuthScreenLayout
           contentContainerClassName="flex-grow justify-center gap-8 py-8"
           keyboardShouldPersistTaps="handled"
         >
-          <View className="gap-2">
-            <View className="flex-row items-center gap-2">
-              <View className="h-11 w-11 items-center justify-center rounded-2xl bg-bolt-500">
-                <Ionicons name="flash" size={24} color={colors.onBolt} />
-              </View>
-              <Text className="text-4xl font-bold tracking-tight text-ink-50">Thunder</Text>
+          <View className="gap-6">
+            <Text className="font-display text-[36px] leading-[42px] tracking-[-1px] text-ink-50">
+              Thunder
+            </Text>
+            <View className="gap-1.5">
+              <Text className="text-[22px] font-semibold tracking-[-0.3px] text-ink-50">
+                {title}
+              </Text>
+              <Text className="text-base leading-6 text-ink-400">{subtitle}</Text>
             </View>
-            <Text className="font-display text-[22px] text-ink-50">{title}</Text>
-            <Text className="text-base text-ink-300">{subtitle}</Text>
           </View>
           {children}
         </ScrollView>

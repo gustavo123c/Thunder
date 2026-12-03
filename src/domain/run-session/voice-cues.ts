@@ -30,7 +30,8 @@ export function stepAt(steps: readonly CueStep[], activeTimeS: number): number {
 
 /** Starting state: from scratch for a new run, caught up (silent) for a resumed one. */
 export function initialCueState(input: CueInput, steps: readonly CueStep[]): CueState {
-  if (input.activeTimeS < FRESH_START_S) return { lapsSpoken: 0, stepSpoken: -1, doneSpoken: false };
+  if (input.activeTimeS < FRESH_START_S)
+    return { lapsSpoken: 0, stepSpoken: -1, doneSpoken: false };
   const step = stepAt(steps, input.activeTimeS);
   return {
     lapsSpoken: input.lapPacesSPerKm.length,

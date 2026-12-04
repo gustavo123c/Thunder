@@ -75,6 +75,10 @@ function RootNavigator() {
       <Stack.Protected guard={gate === 'ready'}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
+          name="community"
+          options={{ headerShown: true, title: 'Comunidade', headerBackTitle: 'Início' }}
+        />
+        <Stack.Screen
           name="run/[id]/index"
           options={{ headerShown: true, title: 'Corrida', headerBackTitle: 'Voltar' }}
         />
@@ -96,7 +100,7 @@ function RootNavigator() {
         />
         <Stack.Screen
           name="group/[id]"
-          options={{ headerShown: true, title: 'Grupo', headerBackTitle: 'Grupos' }}
+          options={{ headerShown: true, title: 'Grupo', headerBackTitle: 'Voltar' }}
         />
         <Stack.Screen
           name="group/new"

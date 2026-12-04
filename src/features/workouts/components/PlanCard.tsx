@@ -22,10 +22,17 @@ type PlanCardProps = {
   /** Builds today's workout from the plan session. */
   onStartSession: (session: PlanSession) => void;
   busy: boolean;
+  /** Screen reader hint for today's session (what tapping it does on this screen). */
+  sessionHint?: string;
 };
 
 /** "Seu plano": today's planned session, or an invitation to create a plan. */
-export function PlanCard({ userId, onStartSession, busy }: PlanCardProps) {
+export function PlanCard({
+  userId,
+  onStartSession,
+  busy,
+  sessionHint = 'Monta o treino planejado com as suas dores de hoje',
+}: PlanCardProps) {
   const theme = useThemeColors();
   const { data: saved, isPending } = usePlan(userId);
   const [today] = useState(() => new Date());
@@ -74,7 +81,7 @@ export function PlanCard({ userId, onStartSession, busy }: PlanCardProps) {
       {session ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityHint="Monta o treino planejado com as suas dores de hoje"
+          accessibilityHint={sessionHint}
           disabled={busy}
           onPress={() => onStartSession(session)}
           testID="plan-session"

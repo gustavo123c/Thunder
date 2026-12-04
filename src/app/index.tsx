@@ -14,7 +14,7 @@ export default function Index() {
     case 'onboarding':
       return <Redirect href="/onboarding" />;
     case 'ready':
-      return <Redirect href="/feed" />;
+      return <Redirect href="/home" />;
     default:
       return null;
   }

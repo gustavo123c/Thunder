@@ -7,3 +7,4 @@ export { RunCelebration } from './components/RunCelebration';
 export { WinStreakCard } from './components/WinStreakCard';
 export { useUnlockedAchievements } from './hooks/useAchievements';
 export { activityKey, useActivity } from './hooks/useActivity';
+export { WeekSummary } from './components/WeekSummary';

@@ -11,3 +11,4 @@ export { useDeleteAllWorkouts, useRecentWorkouts } from './hooks/useWorkouts';
 export { CreatePlanForm } from './components/CreatePlanForm';
 export { PlanView } from './components/PlanView';
 export { useCompletePlanSession } from './hooks/usePlan';
+export { PlanCard } from './components/PlanCard';

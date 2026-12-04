@@ -9,3 +9,4 @@ export { useProfileStats } from './hooks/useSocial';
 export { GroupDetailView } from './components/GroupDetailView';
 export { CreateGroupForm, JoinGroupForm } from './components/GroupForms';
 export { GroupsPanel } from './components/GroupsPanel';
+export { CommunityPreview } from './components/CommunityPreview';

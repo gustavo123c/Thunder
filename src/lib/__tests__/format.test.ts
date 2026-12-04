@@ -1,4 +1,7 @@
 import {
+  formatGreeting,
+  formatLongDay,
+  formatWeekdayInitial,
   formatPaceDiffTrack,
   formatRunStamp,
   formatRest,
@@ -187,5 +190,23 @@ describe('spoken text for voice cues', () => {
       spokenCue({ kind: 'step', index: 1, title: 'Tiros de 400 m', minutes: 20, last: false }),
     ).toBe('Agora: Tiros de 400 metros, 20 minutos.');
     expect(spokenCue({ kind: 'workout_done' })).toBe('Treino concluído. Finalize quando quiser.');
+  });
+});
+
+describe('home header', () => {
+  it('formats the long day', () => {
+    expect(formatLongDay(new Date(2026, 11, 3))).toBe('quinta-feira, 3 de dezembro');
+  });
+
+  it('greets by time of day with the first name', () => {
+    expect(formatGreeting(new Date(2026, 11, 3, 7), 'Ana Souza')).toBe('Bom dia, Ana');
+    expect(formatGreeting(new Date(2026, 11, 3, 14), '  Ana ')).toBe('Boa tarde, Ana');
+    expect(formatGreeting(new Date(2026, 11, 3, 21), null)).toBe('Boa noite');
+    expect(formatGreeting(new Date(2026, 11, 3, 2), '')).toBe('Boa noite');
+  });
+
+  it('uses one letter per weekday', () => {
+    expect(formatWeekdayInitial(new Date(2026, 10, 23))).toBe('S');
+    expect(formatWeekdayInitial(new Date(2026, 10, 29))).toBe('D');
   });
 });

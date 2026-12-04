@@ -188,3 +188,21 @@ export function recentAveragePace(entries: readonly ActivityEntry[], count = 5):
     .slice(0, count);
   return totals(recent).avgPaceSPerKm;
 }
+
+export type DayActivity = {
+  date: Date; // local midnight
+  distanceM: number;
+  runs: number;
+};
+
+/** The seven days (Monday to Sunday) of the week containing `now`, with their distance. */
+export function weekDays(entries: readonly ActivityEntry[], now: Date): DayActivity[] {
+  const { start } = periodRange('week', now);
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(start);
+    date.setDate(start.getDate() + index);
+    const day = periodRange('day', date);
+    const list = entries.filter((e) => inRange(e, day));
+    return { date, distanceM: list.reduce((sum, e) => sum + e.distanceM, 0), runs: list.length };
+  });
+}

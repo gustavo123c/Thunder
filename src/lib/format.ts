@@ -238,3 +238,32 @@ export function spokenCue(cue: SpokenCue): string {
 export function formatPlanDay(date: Date): string {
   return `${WEEKDAYS_SHORT[date.getDay()]!.toLowerCase()}, ${date.getDate()} ${MONTHS_SHORT[date.getMonth()]}`;
 }
+
+const WEEKDAYS_LONG = [
+  'domingo',
+  'segunda-feira',
+  'terça-feira',
+  'quarta-feira',
+  'quinta-feira',
+  'sexta-feira',
+  'sábado',
+];
+
+/** Home date line: "quinta-feira, 4 de dezembro". */
+export function formatLongDay(date: Date): string {
+  return `${WEEKDAYS_LONG[date.getDay()]}, ${date.getDate()} de ${MONTHS_LONG[date.getMonth()]!.toLowerCase()}`;
+}
+
+/** "Bom dia, Ana" / "Boa tarde" (first name only; no name → greeting alone). */
+export function formatGreeting(date: Date, fullName: string | null | undefined): string {
+  const hour = date.getHours();
+  const greeting =
+    hour >= 5 && hour < 12 ? 'Bom dia' : hour >= 12 && hour < 18 ? 'Boa tarde' : 'Boa noite';
+  const first = fullName?.trim().split(/\s+/)[0];
+  return first ? `${greeting}, ${first}` : greeting;
+}
+
+/** Single-letter weekday for the week strip (Monday first): "S", "T", "Q", "Q", "S", "S", "D". */
+export function formatWeekdayInitial(date: Date): string {
+  return WEEKDAYS_LONG[date.getDay()]!.charAt(0).toUpperCase();
+}

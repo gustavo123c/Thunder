@@ -5,6 +5,7 @@ import {
   computeWinStreak,
   periodRange,
   recentAveragePace,
+  weekDays,
 } from '../activity';
 
 // Wednesday 25 Nov 2026, 18:00 local time
@@ -145,5 +146,24 @@ describe('recentAveragePace', () => {
     ];
     expect(recentAveragePace(entries, 2)).toBe(320);
     expect(recentAveragePace([], 5)).toBeNull();
+  });
+});
+
+describe('weekDays', () => {
+  it('lists Monday to Sunday of the current week with their distance', () => {
+    const days = weekDays(
+      [
+        run(2026, 10, 23, 7, 5),
+        run(2026, 10, 23, 19, 3),
+        run(2026, 10, 25, 6, 8),
+        run(2026, 10, 22),
+      ],
+      NOW,
+    );
+    expect(days).toHaveLength(7);
+    expect(days[0]!.date).toEqual(new Date(2026, 10, 23));
+    expect(days[6]!.date).toEqual(new Date(2026, 10, 29));
+    expect(days.map((d) => d.distanceM)).toEqual([8000, 0, 8000, 0, 0, 0, 0]);
+    expect(days[0]!.runs).toBe(2);
   });
 });

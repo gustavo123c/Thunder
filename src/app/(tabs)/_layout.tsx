@@ -100,7 +100,7 @@ export default function TabsLayout() {
         },
       }}
     >
-      <Tabs.Screen name="feed" options={{ title: 'Feed', tabBarIcon: tabIcon('flash-outline') }} />
+      <Tabs.Screen name="home" options={{ title: 'Início', tabBarIcon: tabIcon('home-outline') }} />
       <Tabs.Screen
         name="training"
         options={{ title: 'Treino', tabBarIcon: tabIcon('stopwatch-outline') }}

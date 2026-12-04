@@ -210,10 +210,10 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
       {
         id: 'groups',
         title: 'Grupos com amigos',
-        summary: 'No Feed, toque em Grupos para criar um grupo ou entrar com um código.',
+        summary: 'No Início, toque em Grupos (em Comunidade) para criar um grupo ou entrar com um código.',
         steps: [
           'Crie um grupo e toque em Convidar para mandar o código aos amigos.',
-          'Seus amigos entram em Feed → Grupos → Entrar com código.',
+          'Seus amigos entram em Início → Comunidade → Grupos → Usar código.',
           'O ranking soma a distância da semana; o feed do grupo mostra as corridas dos membros.',
           'Corridas "Só eu" nunca aparecem no grupo nem contam no ranking.',
         ],

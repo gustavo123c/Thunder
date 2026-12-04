@@ -18,9 +18,10 @@ export function GroupsPanel({ header = null }: { header?: ReactElement | null })
     <FlatList
       data={groups.data ?? []}
       keyExtractor={(group) => group.id}
-      contentContainerClassName="gap-3 px-6 pb-10 pt-4"
+      contentContainerClassName="px-6 pb-10 pt-4"
+      ItemSeparatorComponent={() => <View className="h-px bg-hairline" />}
       ListHeaderComponent={
-        <View className="gap-4 pb-1">
+        <View className="gap-4 pb-3">
           {header}
           <Text className="text-sm text-ink-400">
             Corra com amigos: ranking semanal e feed só do grupo.
@@ -31,7 +32,7 @@ export function GroupsPanel({ header = null }: { header?: ReactElement | null })
             </View>
             <View className="flex-1">
               <Button
-                label="Entrar com código"
+                label="Usar código"
                 icon="key-outline"
                 variant="secondary"
                 onPress={() => router.push('/group/join')}
@@ -61,16 +62,16 @@ export function GroupsPanel({ header = null }: { header?: ReactElement | null })
           accessibilityRole="button"
           accessibilityLabel={`Grupo ${item.name}, ${item.memberCount} membros`}
           onPress={() => router.push(`/group/${item.id}`)}
-          className="flex-row items-center gap-3 rounded-2xl bg-ink-800 p-4 active:opacity-80"
+          className="flex-row items-center gap-4 py-4 active:opacity-60"
         >
-          <View className="h-12 w-12 items-center justify-center rounded-2xl bg-bolt-500/15">
-            <Ionicons name="people" size={22} color={theme.accent} />
+          <View className="h-11 w-11 items-center justify-center rounded-full bg-ink-700">
+            <Ionicons name="people-outline" size={20} color={theme.ink[200]} />
           </View>
           <View className="flex-1 gap-0.5">
             <Text className="text-base font-semibold text-ink-50" numberOfLines={1}>
               {item.name}
             </Text>
-            <Text className="text-xs text-ink-400">
+            <Text className="text-sm text-ink-400">
               {item.memberCount} {item.memberCount === 1 ? 'membro' : 'membros'}
             </Text>
           </View>

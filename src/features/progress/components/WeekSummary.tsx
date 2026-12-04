@@ -147,7 +147,7 @@ function WeekStrip({ days, today }: { days: DayActivity[]; today: Date }) {
     >
       {days.map((day, index) => {
         const ran = day.distanceM > 0;
-        const height = ran ? Math.max(MIN_BAR, Math.round((day.distanceM / max) * BAR_AREA)) : 4;
+        const height = ran ? Math.max(MIN_BAR, Math.round((day.distanceM / max) * BAR_AREA)) : 0;
         const isToday = sameDay(day.date, today);
         const grow = new Keyframe({
           0: { transform: [{ translateY: height }] },
@@ -157,16 +157,16 @@ function WeekStrip({ days, today }: { days: DayActivity[]; today: Date }) {
           .delay(index * STAGGER_MS);
         return (
           <View key={day.date.toISOString()} className="items-center gap-2">
+            {/* A full-height track per day, so empty days still read as a calendar. */}
             <View
-              className="w-7 items-center justify-end overflow-hidden"
+              className="w-2 justify-end overflow-hidden rounded-full bg-ink-700"
               style={{ height: BAR_AREA }}
             >
-              <Animated.View entering={reduceMotion || !ran ? undefined : grow}>
-                <View
-                  className={`w-2 rounded-full ${ran ? 'bg-ink-50' : 'bg-ink-700'}`}
-                  style={{ height }}
-                />
-              </Animated.View>
+              {ran ? (
+                <Animated.View entering={reduceMotion ? undefined : grow}>
+                  <View className="w-2 rounded-full bg-ink-50" style={{ height }} />
+                </Animated.View>
+              ) : null}
             </View>
             <Text className={`text-xs ${isToday ? 'font-semibold text-accent' : 'text-ink-400'}`}>
               {formatWeekdayInitial(day.date)}

@@ -85,7 +85,7 @@ describe('groups', () => {
 
     expect(await screen.findByText('Corre Galera')).toBeOnTheScreen();
     expect(screen.getByText('3 membros')).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Entrar com código' }));
+    await user.press(screen.getByRole('button', { name: 'Usar código' }));
     expect(router.push).toHaveBeenCalledWith('/group/join');
     await user.press(screen.getByRole('button', { name: 'Grupo Corre Galera, 3 membros' }));
     expect(router.push).toHaveBeenCalledWith('/group/g1');

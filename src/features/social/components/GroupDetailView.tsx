@@ -34,7 +34,7 @@ const TABS = [
 const PODIUM = ['#FACC15', '#C9D1DC', '#D97706'] as const; // gold, silver, bronze
 
 export function inviteMessage(group: Pick<RunGroup, 'name' | 'inviteCode'>): string {
-  return `Corre comigo no Thunder! Entre no grupo "${group.name}" com o código ${group.inviteCode} (Feed → Grupos → Entrar com código).`;
+  return `Corre comigo no Thunder! Entre no grupo "${group.name}" com o código ${group.inviteCode} (Início → Comunidade → Grupos → Usar código).`;
 }
 
 function GroupHeader({ group }: { group: RunGroup }) {

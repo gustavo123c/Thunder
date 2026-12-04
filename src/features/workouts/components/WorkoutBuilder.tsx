@@ -5,6 +5,7 @@ import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { PressableScale } from '@/components/ui/PressableScale';
+import { Reveal } from '@/components/ui/Reveal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { TextField } from '@/components/ui/TextField';
 import { Label } from '@/components/ui/Typography';
@@ -374,13 +375,14 @@ export function WorkoutBuilder({
         <View>
           {showPlan ? <Label>Ou escolha um treino</Label> : null}
           <View className="border-t border-hairline" />
-          {suggestions.map((suggestion) => (
-            <SuggestionCard
-              key={suggestion.type}
-              suggestion={suggestion}
-              disabled={generate.isPending}
-              onPress={() => handleSuggestion(suggestion)}
-            />
+          {suggestions.map((suggestion, index) => (
+            <Reveal key={suggestion.type} index={index}>
+              <SuggestionCard
+                suggestion={suggestion}
+                disabled={generate.isPending}
+                onPress={() => handleSuggestion(suggestion)}
+              />
+            </Reveal>
           ))}
           <DisclosureRow
             label="Montar do meu jeito"

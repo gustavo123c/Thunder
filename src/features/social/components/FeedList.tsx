@@ -2,6 +2,9 @@ import { router } from 'expo-router';
 import type { ReactElement } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
 
+import { Reveal } from '@/components/ui/Reveal';
+import { RunListSkeleton } from '@/components/ui/Skeleton';
+
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -27,8 +30,9 @@ export function FeedList({ viewerId, header = null }: FeedListProps) {
 
   if (feed.isPending) {
     return (
-      <View className="flex-1 items-center justify-center">
-        <ActivityIndicator color={theme.accent} />
+      <View className="flex-1 px-6 pt-4">
+        {header}
+        <RunListSkeleton rows={3} />
       </View>
     );
   }
@@ -73,7 +77,11 @@ export function FeedList({ viewerId, header = null }: FeedListProps) {
           }
         />
       }
-      renderItem={({ item }) => <FeedRunCard item={item} viewerId={viewerId} />}
+      renderItem={({ item, index }) => (
+        <Reveal index={index}>
+          <FeedRunCard item={item} viewerId={viewerId} />
+        </Reveal>
+      )}
       onEndReachedThreshold={0.5}
       onEndReached={() => {
         if (feed.hasNextPage && !feed.isFetchingNextPage) void feed.fetchNextPage();

@@ -1,9 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
+import { Reveal } from '@/components/ui/Reveal';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { LaneProgress } from '@/components/ui/Lanes';
 import { Label } from '@/components/ui/Typography';
 import {
@@ -35,8 +37,13 @@ export function PlanView({ userId, goalTitle }: { userId: string; goalTitle: str
 
   if (plan.isPending) {
     return (
-      <View className="flex-1 items-center justify-center">
-        <ActivityIndicator color={theme.accent} />
+      <View className="flex-1 gap-4 bg-ink-900 px-6 pt-6">
+        <Skeleton width="60%" height={26} radius={8} />
+        <Skeleton width="45%" height={12} radius={6} />
+        <Skeleton height={4} radius={2} />
+        {Array.from({ length: 6 }, (_, i) => (
+          <Skeleton key={i} height={44} radius={10} />
+        ))}
       </View>
     );
   }
@@ -99,43 +106,45 @@ export function PlanView({ userId, goalTitle }: { userId: string; goalTitle: str
         <LaneProgress value={total ? done.size / total : 0} label="Progresso do plano" />
       </View>
 
-      {saved.plan.weeks.map((week) => (
-        <View key={week.week} className="gap-1">
-          <Label className={week.week === currentWeek ? 'text-accent' : undefined}>
-            {`Semana ${week.week}${WEEK_KIND[week.kind]}${week.week === currentWeek ? ' · atual' : ''}`}
-          </Label>
-          <View className="border-t border-hairline">
-            {week.sessions.map((session) => {
-              const isDone = done.has(session.key);
-              const title = SESSION_TITLES[session.type];
-              return (
-                <Pressable
-                  key={session.key}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: isDone }}
-                  accessibilityLabel={`${title}, ${session.durationMin} minutos`}
-                  onPress={() => void toggle(session.key)}
-                  className="flex-row items-center gap-3 border-b border-hairline py-3.5 active:opacity-60"
-                >
-                  <Text className="w-[92px] text-[13px] text-ink-400">
-                    {formatPlanDay(sessionDate(saved.startDate, session.dayOffset))}
-                  </Text>
-                  <Text
-                    className={`flex-1 text-[15px] ${isDone ? 'text-ink-400 line-through' : 'text-ink-50'}`}
+      {saved.plan.weeks.map((week, index) => (
+        <Reveal key={week.week} index={index}>
+          <View className="gap-1">
+            <Label className={week.week === currentWeek ? 'text-accent' : undefined}>
+              {`Semana ${week.week}${WEEK_KIND[week.kind]}${week.week === currentWeek ? ' · atual' : ''}`}
+            </Label>
+            <View className="border-t border-hairline">
+              {week.sessions.map((session) => {
+                const isDone = done.has(session.key);
+                const title = SESSION_TITLES[session.type];
+                return (
+                  <Pressable
+                    key={session.key}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: isDone }}
+                    accessibilityLabel={`${title}, ${session.durationMin} minutos`}
+                    onPress={() => void toggle(session.key)}
+                    className="flex-row items-center gap-3 border-b border-hairline py-3.5 active:opacity-60"
                   >
-                    {title}
-                    <Text className="text-ink-400"> · {session.durationMin} min</Text>
-                  </Text>
-                  <Ionicons
-                    name={isDone ? 'checkmark-circle' : 'ellipse-outline'}
-                    size={20}
-                    color={isDone ? theme.accent : theme.ink[500]}
-                  />
-                </Pressable>
-              );
-            })}
+                    <Text className="w-[92px] text-[13px] text-ink-400">
+                      {formatPlanDay(sessionDate(saved.startDate, session.dayOffset))}
+                    </Text>
+                    <Text
+                      className={`flex-1 text-[15px] ${isDone ? 'text-ink-400 line-through' : 'text-ink-50'}`}
+                    >
+                      {title}
+                      <Text className="text-ink-400"> · {session.durationMin} min</Text>
+                    </Text>
+                    <Ionicons
+                      name={isDone ? 'checkmark-circle' : 'ellipse-outline'}
+                      size={20}
+                      color={isDone ? theme.accent : theme.ink[500]}
+                    />
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
-        </View>
+        </Reveal>
       ))}
 
       <Text className="text-xs leading-5 text-ink-400">

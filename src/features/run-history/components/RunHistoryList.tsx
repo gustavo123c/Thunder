@@ -3,6 +3,8 @@ import { type ReactElement, useMemo } from 'react';
 import { ActivityIndicator, Alert, RefreshControl, SectionList, Text, View } from 'react-native';
 
 import { RunCard } from '@/components/run/RunCard';
+import { Reveal } from '@/components/ui/Reveal';
+import { RunListSkeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -47,8 +49,8 @@ export function RunHistoryList({
 
   if (query.isPending) {
     return (
-      <View className="flex-1 items-center justify-center">
-        <ActivityIndicator color={theme.accent} />
+      <View className="flex-1 px-6 pt-20">
+        <RunListSkeleton />
       </View>
     );
   }
@@ -119,22 +121,24 @@ export function RunHistoryList({
           }
         />
       }
-      renderItem={({ item }) => (
-        <RunCard
-          run={item}
-          record={isOwn && recordIds.has(item.id)}
-          onPress={() => router.push(`/run/${item.id}`)}
-          onDelete={
-            isOwn
-              ? () =>
-                  confirmDeleteRun(() =>
-                    deleteRun.mutate(item.id, {
-                      onError: () => Alert.alert('Não foi possível apagar', 'Tente novamente.'),
-                    }),
-                  )
-              : undefined
-          }
-        />
+      renderItem={({ item, index }) => (
+        <Reveal index={index}>
+          <RunCard
+            run={item}
+            record={isOwn && recordIds.has(item.id)}
+            onPress={() => router.push(`/run/${item.id}`)}
+            onDelete={
+              isOwn
+                ? () =>
+                    confirmDeleteRun(() =>
+                      deleteRun.mutate(item.id, {
+                        onError: () => Alert.alert('Não foi possível apagar', 'Tente novamente.'),
+                      }),
+                    )
+                : undefined
+            }
+          />
+        </Reveal>
       )}
       onEndReachedThreshold={0.5}
       onEndReached={() => {

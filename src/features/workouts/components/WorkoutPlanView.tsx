@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { HealthDisclaimer } from '@/components/ui/HealthDisclaimer';
+import { Reveal } from '@/components/ui/Reveal';
 import type { WorkoutBlock, WorkoutItem, WorkoutPlan } from '@/domain/training/workout-generator';
 import { formatRest } from '@/lib/format';
 import { useThemeColors } from '@/theme/theme';
@@ -84,12 +85,13 @@ export function WorkoutPlanView({
       {plan.blocks.length > 0 ? (
         <View>
           {plan.blocks.map((block, index) => (
-            <TimelineStep
-              key={block.phase}
-              block={block}
-              last={index === plan.blocks.length - 1}
-              onInfo={() => setSheet({ kind: 'block', block })}
-            />
+            <Reveal key={block.phase} index={index + 1}>
+              <TimelineStep
+                block={block}
+                last={index === plan.blocks.length - 1}
+                onInfo={() => setSheet({ kind: 'block', block })}
+              />
+            </Reveal>
           ))}
         </View>
       ) : (

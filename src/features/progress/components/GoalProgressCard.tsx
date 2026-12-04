@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import { LaneProgress } from '@/components/ui/Lanes';
 import { recentAveragePace } from '@/domain/insights/activity';
 import { type GoalProgress, goalProgress } from '@/domain/insights/records';
@@ -66,12 +67,11 @@ export function GoalProgressCard({
           <Text className="text-lg font-semibold text-ink-50">{goalTitle}</Text>
         </View>
         {percent !== null ? (
-          <Text
+          <AnimatedNumber
+            value={percent}
+            format={(n) => `${Math.round(n)}%`}
             className="font-mono text-[22px] tracking-[-0.4px] text-ink-50"
-            style={{ fontVariant: ['tabular-nums'] }}
-          >
-            {percent}%
-          </Text>
+          />
         ) : null}
       </View>
       {progress ? (

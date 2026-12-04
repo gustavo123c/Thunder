@@ -1,6 +1,11 @@
 import { router } from 'expo-router';
 import { type ReactNode, useMemo } from 'react';
-import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
+import { Alert, ScrollView, Text, View } from 'react-native';
+import Animated, { FadeIn, Keyframe } from 'react-native-reanimated';
+
+import { Reveal } from '@/components/ui/Reveal';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { duration, easing, useReduceMotion } from '@/theme/motion';
 
 import { RouteMap } from '@/components/map/RouteMap';
 import { Button } from '@/components/ui/Button';
@@ -11,7 +16,6 @@ import { compareWithHistory } from '@/domain/insights/comparison';
 import type { RunRecord } from '@/domain/types/run';
 import { formatDistanceKm, formatDuration, formatRunDate, formatPaceTrack } from '@/lib/format';
 import type { RunDetail } from '@/services/supabase/run-json';
-import { useThemeColors } from '@/theme/theme';
 
 import { RunNotFoundError } from '../api/runs.api';
 import { describeComparison } from '../comparison-copy';
@@ -29,6 +33,22 @@ type RunDetailViewProps = {
   /** Photos/videos section supplied by the screen. */
   renderMedia?: (detail: RunDetail) => ReactNode;
 };
+
+/** The route map settles in: a short fade with a slight zoom-out (fade only with reduced motion). */
+function MapEntrance({ children }: { children: ReactNode }) {
+  const reduceMotion = useReduceMotion();
+  const entering = reduceMotion
+    ? FadeIn.duration(duration.fast)
+    : new Keyframe({
+        0: { opacity: 0, transform: [{ scale: 1.04 }] },
+        100: { opacity: 1, transform: [{ scale: 1 }], easing: easing.out },
+      }).duration(duration.slow);
+  return (
+    <Animated.View entering={entering} style={{ height: 280, overflow: 'hidden' }}>
+      {children}
+    </Animated.View>
+  );
+}
 
 function StatsGrid({ detail }: { detail: RunDetail }) {
   const items = [
@@ -101,7 +121,6 @@ function OwnerActions({ detail }: { detail: RunDetail }) {
 }
 
 export function RunDetailView({ runId, viewerId, renderSocial, renderMedia }: RunDetailViewProps) {
-  const theme = useThemeColors();
   const query = useRunDetail(runId);
   const detail = query.data;
 
@@ -117,8 +136,14 @@ export function RunDetailView({ runId, viewerId, renderSocial, renderMedia }: Ru
 
   if (query.isPending) {
     return (
-      <View className="flex-1 items-center justify-center bg-ink-900">
-        <ActivityIndicator color={theme.accent} />
+      <View className="flex-1 gap-6 bg-ink-900 px-6 pt-6">
+        <Skeleton width="40%" height={12} radius={6} />
+        <Skeleton width="75%" height={28} radius={8} />
+        <Skeleton height={220} radius={16} />
+        <View className="flex-row gap-6">
+          <Skeleton width={96} height={40} radius={8} />
+          <Skeleton width={96} height={40} radius={8} />
+        </View>
       </View>
     );
   }
@@ -152,32 +177,38 @@ export function RunDetailView({ runId, viewerId, renderSocial, renderMedia }: Ru
       contentContainerClassName="pb-10"
     >
       {route ? (
-        <View style={{ height: 280 }}>
+        <MapEntrance>
           <RouteMap route={route} bounds={boundsOf(detail.route)} interactive={false} />
-        </View>
+        </MapEntrance>
       ) : null}
 
       <View className="gap-8 px-6 pt-6">
-        <View className="gap-1">
-          <Text className="text-sm text-ink-400">
-            {isOwner ? 'Você' : authorName} · {formatRunDate(detail.startedAt)}
-          </Text>
-          <Text className="font-display text-[28px] leading-[34px] tracking-[-0.6px] text-ink-50">
-            {detail.title}
-          </Text>
-        </View>
+        <Reveal index={0}>
+          <View className="gap-1">
+            <Text className="text-sm text-ink-400">
+              {isOwner ? 'Você' : authorName} · {formatRunDate(detail.startedAt)}
+            </Text>
+            <Text className="font-display text-[28px] leading-[34px] tracking-[-0.6px] text-ink-50">
+              {detail.title}
+            </Text>
+          </View>
+        </Reveal>
 
-        <View className="flex-row justify-between border-y border-hairline py-5">
-          <StatBlock align="left" label="Distância" value={formatDistanceKm(detail.distanceM)} />
-          <StatBlock
-            align="left"
-            label="Pace médio"
-            value={formatPaceTrack(detail.avgPaceSPerKm)}
-            unit="/km"
-          />
-        </View>
+        <Reveal index={1}>
+          <View className="flex-row justify-between border-y border-hairline py-5">
+            <StatBlock align="left" label="Distância" value={formatDistanceKm(detail.distanceM)} />
+            <StatBlock
+              align="left"
+              label="Pace médio"
+              value={formatPaceTrack(detail.avgPaceSPerKm)}
+              unit="/km"
+            />
+          </View>
+        </Reveal>
 
-        <StatsGrid detail={detail} />
+        <Reveal index={2}>
+          <StatsGrid detail={detail} />
+        </Reveal>
 
         {renderMedia ? renderMedia(detail) : null}
 

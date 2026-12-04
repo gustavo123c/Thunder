@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { Reveal } from '@/components/ui/Reveal';
 import { Screen } from '@/components/ui/Screen';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useUserId } from '@/features/auth';
@@ -60,7 +61,9 @@ export default function ProfileScreen() {
 
         {tab === 'summary' ? (
           <View className="gap-7">
-            <WinStreakCard userId={userId} />
+            <Reveal index={0}>
+              <WinStreakCard userId={userId} />
+            </Reveal>
             {goal ? <View className="h-px bg-hairline" /> : null}
             {goal ? (
               <GoalProgressCard
@@ -72,7 +75,9 @@ export default function ProfileScreen() {
               />
             ) : null}
             <View className="h-px bg-hairline" />
-            <BodyStatsGrid profile={profile} />
+            <Reveal index={2}>
+              <BodyStatsGrid profile={profile} />
+            </Reveal>
           </View>
         ) : null}
 

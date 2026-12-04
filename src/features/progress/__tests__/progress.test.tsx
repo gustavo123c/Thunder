@@ -103,7 +103,8 @@ describe('progress components', () => {
     jest.mocked(fetchActivity).mockResolvedValue([daysAgo(0), daysAgo(7), daysAgo(14)]);
     await renderWithQuery(<WinStreakCard userId="u1" />);
     expect(await screen.findByText('semanas seguidas')).toBeOnTheScreen();
-    expect(screen.getByText('3')).toBeOnTheScreen();
+    // The number counts up to its value.
+    expect(await screen.findByText('3')).toBeOnTheScreen();
   });
 
   it('switches dashboard periods', async () => {

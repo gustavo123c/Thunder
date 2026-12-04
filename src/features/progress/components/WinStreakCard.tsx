@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { computeWinStreak } from '@/domain/insights/activity';
 import { useThemeColors } from '@/theme/theme';
@@ -37,12 +38,10 @@ export function WinStreakCard({ userId }: { userId: string }) {
           Sequência
         </Text>
         <View className="flex-row items-baseline gap-2">
-          <Text
+          <AnimatedNumber
+            value={streak.weekStreak}
             className="font-mono-heavy text-[40px] leading-[44px] tracking-[-1px] text-ink-50"
-            style={{ fontVariant: ['tabular-nums'] }}
-          >
-            {streak.weekStreak}
-          </Text>
+          />
           <Text className="text-[15px] text-ink-300">
             {streak.weekStreak === 1 ? 'semana ativa' : 'semanas seguidas'}
           </Text>

@@ -10,6 +10,7 @@ import { type ReactNode, useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ErrorState } from '@/components/ui/ErrorState';
+import { ToastHost } from '@/components/ui/Toast';
 import { AuthProvider, useSignOut } from '@/features/auth';
 import { queryClient } from '@/lib/query-client';
 import { modalTransition, stackTransition } from '@/navigation/transitions';
@@ -181,6 +182,7 @@ export default function RootLayout() {
           <QueryClientProvider client={queryClient}>
             <AuthProvider>
               <RootNavigator />
+              <ToastHost />
             </AuthProvider>
           </QueryClientProvider>
         </ThemedNavigation>

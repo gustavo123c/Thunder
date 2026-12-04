@@ -1,16 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  Modal,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { SheetModal } from '@/components/ui/SheetModal';
 import type { BodyRegion, BodySide, PainEntry } from '@/domain/health/body-regions';
 import { PAIN_PRESETS } from '@/domain/health/body-regions';
 import {
@@ -21,7 +14,6 @@ import {
   type RunFeedbackDraft,
 } from '@/domain/training/run-feedback';
 import { generateWorkout, type WorkoutRequest } from '@/domain/training/workout-generator';
-import { ThemeScope } from '@/theme/AppThemeProvider';
 import { useThemeColors } from '@/theme/theme';
 import { colors } from '@/theme/tokens';
 
@@ -98,48 +90,36 @@ function PainPicker({ painRegions, onAdd, onRemove }: PainPickerProps) {
       </View>
 
       {/* Intensity picker modal */}
-      <Modal
-        visible={pickRegion !== null}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setPickRegion(null)}
-      >
-        <ThemeScope>
-          <Pressable
-            className="flex-1 bg-black/40"
-            onPress={() => setPickRegion(null)}
-            accessibilityLabel="Fechar"
-          />
-          <SafeAreaView
-            edges={['bottom']}
-            className="gap-4 rounded-t-[28px] border-t border-hairline bg-ink-800 px-5 pb-4 pt-5"
-          >
-            <Text className="font-display text-lg text-ink-50">Intensidade da dor</Text>
-            {(['mild', 'moderate', 'severe'] as const).map((level) => (
-              <Pressable
-                key={level}
-                accessibilityRole="button"
-                onPress={() => {
-                  if (pickRegion) {
-                    onAdd({
-                      region: pickRegion.region,
-                      side: pickRegion.side,
-                      intensity: PAIN_PRESETS[level].intensity,
-                    });
-                    setPickRegion(null);
-                  }
-                }}
-                className="rounded-2xl bg-ink-800 p-3.5 active:opacity-80"
-              >
-                <Text className="text-base text-ink-50">{PAIN_PRESETS[level].label}</Text>
-              </Pressable>
-            ))}
-            <Pressable onPress={() => setPickRegion(null)} className="items-center py-2">
-              <Text className="text-sm text-ink-400">Cancelar</Text>
+      <SheetModal visible={pickRegion !== null} onClose={() => setPickRegion(null)}>
+        <SafeAreaView
+          edges={['bottom']}
+          className="gap-4 rounded-t-[28px] border-t border-hairline bg-ink-800 px-5 pb-4 pt-5"
+        >
+          <Text className="font-display text-lg text-ink-50">Intensidade da dor</Text>
+          {(['mild', 'moderate', 'severe'] as const).map((level) => (
+            <Pressable
+              key={level}
+              accessibilityRole="button"
+              onPress={() => {
+                if (pickRegion) {
+                  onAdd({
+                    region: pickRegion.region,
+                    side: pickRegion.side,
+                    intensity: PAIN_PRESETS[level].intensity,
+                  });
+                  setPickRegion(null);
+                }
+              }}
+              className="rounded-2xl bg-ink-800 p-3.5 active:opacity-80"
+            >
+              <Text className="text-base text-ink-50">{PAIN_PRESETS[level].label}</Text>
             </Pressable>
-          </SafeAreaView>
-        </ThemeScope>
-      </Modal>
+          ))}
+          <Pressable onPress={() => setPickRegion(null)} className="items-center py-2">
+            <Text className="text-sm text-ink-400">Cancelar</Text>
+          </Pressable>
+        </SafeAreaView>
+      </SheetModal>
     </>
   );
 }
@@ -243,132 +223,129 @@ export function PostWorkoutFeedback({
   }
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <ThemeScope>
-        <Pressable className="flex-1 bg-black/40" onPress={onClose} accessibilityLabel="Fechar" />
-        <SafeAreaView
-          edges={['bottom']}
-          className="max-h-[85%] rounded-t-[28px] border-t border-hairline bg-ink-900"
+    <SheetModal visible={visible} onClose={onClose} maxHeight="85%">
+      <SafeAreaView
+        edges={['bottom']}
+        className="shrink rounded-t-[28px] border-t border-hairline bg-ink-900"
+      >
+        <View className="-mb-1 mt-3 h-1 w-10 self-center rounded-full bg-ink-600" />
+        <ScrollView
+          contentContainerClassName="gap-6 px-5 pb-6 pt-5"
+          showsVerticalScrollIndicator={false}
         >
-          <View className="-mb-1 mt-3 h-1 w-10 self-center rounded-full bg-ink-600" />
-          <ScrollView
-            contentContainerClassName="gap-6 px-5 pb-6 pt-5"
-            showsVerticalScrollIndicator={false}
-          >
-            <Text className="font-display text-xl text-ink-50">Como foi o treino?</Text>
+          <Text className="font-display text-xl text-ink-50">Como foi o treino?</Text>
 
-            {/* Issue chips */}
+          {/* Issue chips */}
+          <View className="gap-3">
+            <Text className="text-sm text-ink-300">
+              O que você acha que faltou para o seu treino ser melhor?
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              {ISSUES.map((issue) => {
+                const sel = issues.includes(issue);
+                return (
+                  <Pressable
+                    key={issue}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: sel }}
+                    onPress={() => toggleIssue(issue)}
+                    className={`rounded-full border px-3.5 py-2 active:opacity-70 ${sel ? 'border-bolt-500 bg-bolt-500/20' : 'border-hairline bg-ink-800'}`}
+                  >
+                    <Text className={`text-sm ${sel ? 'text-bolt-500' : 'text-ink-200'}`}>
+                      {FEEDBACK_LABELS[issue]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Pain region picker */}
+          {issues.includes('pain') ? (
+            <View className="gap-2 rounded-2xl bg-ink-800 p-4">
+              <PainPicker
+                painRegions={painRegions}
+                onAdd={addPainRegion}
+                onRemove={removePainRegion}
+              />
+            </View>
+          ) : null}
+
+          {/* Other text */}
+          {issues.includes('other') ? (
+            <TextInput
+              placeholder="Descreva o que aconteceu..."
+              placeholderTextColor={theme.ink[500]}
+              value={otherText}
+              onChangeText={setOtherText}
+              multiline
+              className="rounded-2xl bg-ink-800 p-4 text-base text-ink-50"
+              style={{ minHeight: 72 }}
+            />
+          ) : null}
+
+          {/* Safety alert */}
+          {safetyRisk ? (
+            <View className="flex-row gap-3 rounded-2xl border border-danger/40 bg-danger/10 p-4">
+              <Ionicons name="warning-outline" size={20} color={colors.danger} />
+              <Text className="flex-1 text-sm leading-5 text-ink-100">
+                Se você sentiu dor no peito, tontura, desmaio ou falta de ar intensa, interrompa os
+                treinos e procure avaliação médica antes de continuar.
+              </Text>
+            </View>
+          ) : null}
+
+          {/* Lighter / same question */}
+          {issues.length > 0 && !safetyRisk && !issues.includes('nothing') ? (
             <View className="gap-3">
               <Text className="text-sm text-ink-300">
-                O que você acha que faltou para o seu treino ser melhor?
+                Quer um treino mais leve para se adaptar ou prefere continuar com o mesmo?
               </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {ISSUES.map((issue) => {
-                  const sel = issues.includes(issue);
-                  return (
-                    <Pressable
-                      key={issue}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: sel }}
-                      onPress={() => toggleIssue(issue)}
-                      className={`rounded-full border px-3.5 py-2 active:opacity-70 ${sel ? 'border-bolt-500 bg-bolt-500/20' : 'border-hairline bg-ink-800'}`}
+              {(['lighter', 'same'] as const).map((pref) => {
+                const sel = nextPreference === pref;
+                const label = pref === 'lighter' ? 'Treino mais leve' : 'Continuar igual';
+                return (
+                  <Pressable
+                    key={pref}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: sel }}
+                    onPress={() => setNextPreference(pref)}
+                    className={`flex-row items-center gap-3 rounded-2xl border p-3.5 active:opacity-80 ${sel ? 'border-bolt-500 bg-bolt-500/10' : 'border-hairline bg-ink-800'}`}
+                  >
+                    <View
+                      className={`h-5 w-5 items-center justify-center rounded-full border-2 ${sel ? 'border-bolt-500' : 'border-ink-500'}`}
                     >
-                      <Text className={`text-sm ${sel ? 'text-bolt-500' : 'text-ink-200'}`}>
-                        {FEEDBACK_LABELS[issue]}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
+                      {sel ? <View className="h-2.5 w-2.5 rounded-full bg-bolt-500" /> : null}
+                    </View>
+                    <Text className="text-base text-ink-50">{label}</Text>
+                  </Pressable>
+                );
+              })}
             </View>
+          ) : null}
 
-            {/* Pain region picker */}
-            {issues.includes('pain') ? (
-              <View className="gap-2 rounded-2xl bg-ink-800 p-4">
-                <PainPicker
-                  painRegions={painRegions}
-                  onAdd={addPainRegion}
-                  onRemove={removePainRegion}
-                />
-              </View>
-            ) : null}
+          {/* Save button */}
+          <Pressable
+            onPress={handleSave}
+            disabled={saving || issues.length === 0}
+            className={`items-center rounded-2xl py-4 active:opacity-80 ${issues.length === 0 ? 'bg-ink-700' : 'bg-bolt-500'}`}
+          >
+            {saving ? (
+              <ActivityIndicator color="#000" />
+            ) : (
+              <Text
+                className={`font-mono-medium text-sm uppercase tracking-wider ${issues.length === 0 ? 'text-ink-400' : 'text-onbolt'}`}
+              >
+                Salvar
+              </Text>
+            )}
+          </Pressable>
 
-            {/* Other text */}
-            {issues.includes('other') ? (
-              <TextInput
-                placeholder="Descreva o que aconteceu..."
-                placeholderTextColor={theme.ink[500]}
-                value={otherText}
-                onChangeText={setOtherText}
-                multiline
-                className="rounded-2xl bg-ink-800 p-4 text-base text-ink-50"
-                style={{ minHeight: 72 }}
-              />
-            ) : null}
-
-            {/* Safety alert */}
-            {safetyRisk ? (
-              <View className="flex-row gap-3 rounded-2xl border border-danger/40 bg-danger/10 p-4">
-                <Ionicons name="warning-outline" size={20} color={colors.danger} />
-                <Text className="flex-1 text-sm leading-5 text-ink-100">
-                  Se você sentiu dor no peito, tontura, desmaio ou falta de ar intensa, interrompa
-                  os treinos e procure avaliação médica antes de continuar.
-                </Text>
-              </View>
-            ) : null}
-
-            {/* Lighter / same question */}
-            {issues.length > 0 && !safetyRisk && !issues.includes('nothing') ? (
-              <View className="gap-3">
-                <Text className="text-sm text-ink-300">
-                  Quer um treino mais leve para se adaptar ou prefere continuar com o mesmo?
-                </Text>
-                {(['lighter', 'same'] as const).map((pref) => {
-                  const sel = nextPreference === pref;
-                  const label = pref === 'lighter' ? 'Treino mais leve' : 'Continuar igual';
-                  return (
-                    <Pressable
-                      key={pref}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: sel }}
-                      onPress={() => setNextPreference(pref)}
-                      className={`flex-row items-center gap-3 rounded-2xl border p-3.5 active:opacity-80 ${sel ? 'border-bolt-500 bg-bolt-500/10' : 'border-hairline bg-ink-800'}`}
-                    >
-                      <View
-                        className={`h-5 w-5 items-center justify-center rounded-full border-2 ${sel ? 'border-bolt-500' : 'border-ink-500'}`}
-                      >
-                        {sel ? <View className="h-2.5 w-2.5 rounded-full bg-bolt-500" /> : null}
-                      </View>
-                      <Text className="text-base text-ink-50">{label}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            ) : null}
-
-            {/* Save button */}
-            <Pressable
-              onPress={handleSave}
-              disabled={saving || issues.length === 0}
-              className={`items-center rounded-2xl py-4 active:opacity-80 ${issues.length === 0 ? 'bg-ink-700' : 'bg-bolt-500'}`}
-            >
-              {saving ? (
-                <ActivityIndicator color="#000" />
-              ) : (
-                <Text
-                  className={`font-mono-medium text-sm uppercase tracking-wider ${issues.length === 0 ? 'text-ink-400' : 'text-onbolt'}`}
-                >
-                  Salvar
-                </Text>
-              )}
-            </Pressable>
-
-            <Pressable onPress={onClose} className="items-center py-2">
-              <Text className="text-sm text-ink-400">Pular</Text>
-            </Pressable>
-          </ScrollView>
-        </SafeAreaView>
-      </ThemeScope>
-    </Modal>
+          <Pressable onPress={onClose} className="items-center py-2">
+            <Text className="text-sm text-ink-400">Pular</Text>
+          </Pressable>
+        </ScrollView>
+      </SafeAreaView>
+    </SheetModal>
   );
 }

@@ -5,6 +5,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { HealthDisclaimer } from '@/components/ui/HealthDisclaimer';
+import { showToast } from '@/components/ui/Toast';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useAuth, useDeleteAccount, useSignOut, useUserId } from '@/features/auth';
 import { useHealthConsent, useProfile } from '@/features/profile';
@@ -144,6 +145,7 @@ export default function SettingsScreen() {
           style: 'destructive',
           onPress: () =>
             deleteAll.mutate(undefined, {
+              onSuccess: () => showToast('Treinos apagados'),
               onError: () =>
                 Alert.alert('Não foi possível apagar', 'Verifique sua conexão e tente de novo.'),
             }),

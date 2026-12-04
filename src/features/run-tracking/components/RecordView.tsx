@@ -6,6 +6,7 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { RouteMap } from '@/components/map/RouteMap';
+import { haptic } from '@/components/ui/PressableScale';
 import { FormMessage } from '@/components/ui/FormMessage';
 import { LightningFlash } from '@/components/ui/LightningFlash';
 import { samplesToMultiLineString } from '@/domain/geo/geojson';
@@ -74,6 +75,7 @@ export function RecordView({ userId, weightKg, workoutSteps = NO_STEPS }: Record
   async function finishAndNavigate() {
     const outcome = await controls.finish();
     if (!outcome) return;
+    haptic('success');
     if (outcome.status === 'uploaded') {
       router.push({ pathname: '/run/[id]', params: { id: outcome.runId, celebrate: '1' } });
     } else {

@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Alert, ScrollView, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
+import { haptic } from '@/components/ui/PressableScale';
+import { showToast } from '@/components/ui/Toast';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Label } from '@/components/ui/Typography';
 import {
@@ -51,7 +53,11 @@ export function CreatePlanForm({ userId, goal, goalTitle, defaultLevel }: Create
           startDate: localIsoDate(new Date()),
         },
         {
-          onSuccess: () => router.replace('/plan'),
+          onSuccess: () => {
+            haptic('success');
+            showToast('Plano criado');
+            router.replace('/plan');
+          },
           onError: () =>
             Alert.alert('Não foi possível criar o plano', 'Verifique sua conexão e tente de novo.'),
         },

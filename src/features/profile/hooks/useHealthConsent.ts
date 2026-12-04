@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Alert } from 'react-native';
 
+import { showToast } from '@/components/ui/Toast';
+
 import { grantHealthConsent, revokeHealthConsent } from '../api/health-consent.api';
 
 export const HEALTH_CONSENT_TEXT =
@@ -21,7 +23,14 @@ export function useHealthConsent(userId: string) {
   function askToGrant() {
     Alert.alert('Usar dados de saúde?', HEALTH_CONSENT_TEXT, [
       { text: 'Cancelar', style: 'cancel' },
-      { text: 'Autorizar', onPress: () => grant.mutate(undefined, { onError: FAILED }) },
+      {
+        text: 'Autorizar',
+        onPress: () =>
+          grant.mutate(undefined, {
+            onSuccess: () => showToast('Dados de saúde autorizados'),
+            onError: FAILED,
+          }),
+      },
     ]);
   }
 
@@ -34,7 +43,11 @@ export function useHealthConsent(userId: string) {
         {
           text: 'Revogar e apagar',
           style: 'destructive',
-          onPress: () => revoke.mutate(undefined, { onError: FAILED }),
+          onPress: () =>
+            revoke.mutate(undefined, {
+              onSuccess: () => showToast('Dados de saúde apagados'),
+              onError: FAILED,
+            }),
         },
       ],
     );

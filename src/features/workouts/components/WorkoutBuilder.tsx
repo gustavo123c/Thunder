@@ -6,6 +6,7 @@ import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Reveal } from '@/components/ui/Reveal';
+import { showToast } from '@/components/ui/Toast';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { TextField } from '@/components/ui/TextField';
 import { Label } from '@/components/ui/Typography';
@@ -511,6 +512,7 @@ export function WorkoutBuilder({
                       style: 'destructive',
                       onPress: () =>
                         remove.mutate(workout.id, {
+                          onSuccess: () => showToast('Treino apagado'),
                           onError: () =>
                             Alert.alert(
                               'Não foi possível apagar',

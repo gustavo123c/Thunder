@@ -210,7 +210,8 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
       {
         id: 'groups',
         title: 'Grupos com amigos',
-        summary: 'No Início, toque em Grupos (em Comunidade) para criar um grupo ou entrar com um código.',
+        summary:
+          'No Início, toque em Grupos (em Comunidade) para criar um grupo ou entrar com um código.',
         steps: [
           'Crie um grupo e toque em Convidar para mandar o código aos amigos.',
           'Seus amigos entram em Início → Comunidade → Grupos → Usar código.',

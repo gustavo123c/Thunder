@@ -11,8 +11,11 @@ import {
   View,
 } from 'react-native';
 
+import { haptic } from '@/components/ui/PressableScale';
 import { useUserId } from '@/features/auth';
 import { useRunTrackingBootstrap } from '@/features/run-tracking';
+import { tabTransition } from '@/navigation/transitions';
+import { useReduceMotion } from '@/theme/motion';
 import { useThemeColors } from '@/theme/theme';
 import { colors } from '@/theme/tokens';
 
@@ -49,7 +52,10 @@ function RecordTabButton({ onPress, onLongPress, accessibilityState }: TabButton
         accessibilityRole="button"
         accessibilityLabel="Correr"
         accessibilityState={{ selected }}
-        onPress={onPress ?? undefined}
+        onPress={(event) => {
+          haptic('medium');
+          onPress?.(event);
+        }}
         onLongPress={onLongPress ?? undefined}
         hitSlop={6}
         className="h-11 w-11 items-center justify-center rounded-full active:opacity-80"
@@ -69,6 +75,7 @@ function RecordTabButton({ onPress, onLongPress, accessibilityState }: TabButton
 export default function TabsLayout() {
   const theme = useThemeColors();
   const userId = useUserId();
+  const reduceMotion = useReduceMotion();
   // Restores an interrupted run and uploads runs saved while offline.
   useRunTrackingBootstrap(userId);
   // Android 3-button navigation and the iPhone home indicator both need room below the tabs.
@@ -78,6 +85,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        ...tabTransition(reduceMotion),
         tabBarActiveTintColor: theme.accent,
         tabBarInactiveTintColor: theme.ink[400],
         tabBarLabelStyle: { fontSize: 10.5, fontWeight: '500' },

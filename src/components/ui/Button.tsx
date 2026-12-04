@@ -1,9 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
-import { ActivityIndicator, Pressable, Text } from 'react-native';
+import { ActivityIndicator, Text } from 'react-native';
 
 import { useThemeColors } from '@/theme/theme';
 import { colors, type ThemeColors } from '@/theme/tokens';
+
+import { PressableScale } from './PressableScale';
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 
@@ -48,7 +50,10 @@ export function Button({
   const isDisabled = disabled || loading;
 
   return (
-    <Pressable
+    <PressableScale
+      // Layout classes that size the button in its row belong to the animated wrapper.
+      containerStyle={className.includes('flex-1') ? { flex: 1 } : undefined}
+      haptics={variant === 'primary' ? 'light' : undefined}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
@@ -64,6 +69,6 @@ export function Button({
           <Text className={`text-base font-semibold ${labelByVariant[variant]}`}>{label}</Text>
         </>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }

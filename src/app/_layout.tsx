@@ -12,10 +12,12 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { AuthProvider, useSignOut } from '@/features/auth';
 import { queryClient } from '@/lib/query-client';
+import { modalTransition, stackTransition } from '@/navigation/transitions';
 import { useAppGate } from '@/navigation/useAppGate';
 import { initMapbox } from '@/services/mapbox/init';
 import { AppThemeProvider } from '@/theme/AppThemeProvider';
 import { useBrandFonts } from '@/theme/fonts';
+import { useReduceMotion } from '@/theme/motion';
 import { useThemeColors } from '@/theme/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -24,6 +26,8 @@ initMapbox();
 function RootNavigator() {
   const { gate, profileQuery, termsQuery } = useAppGate();
   const signOut = useSignOut();
+  const reduceMotion = useReduceMotion();
+  const modal = modalTransition(reduceMotion);
 
   useEffect(() => {
     if (gate !== 'loading') SplashScreen.hide();
@@ -54,7 +58,7 @@ function RootNavigator() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, ...stackTransition(reduceMotion) }}>
       <Stack.Protected guard={gate === 'signed_out'}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
@@ -95,11 +99,11 @@ function RootNavigator() {
         />
         <Stack.Screen
           name="group/new"
-          options={{ headerShown: true, title: 'Novo grupo', presentation: 'modal' }}
+          options={{ headerShown: true, title: 'Novo grupo', ...modal }}
         />
         <Stack.Screen
           name="group/join"
-          options={{ headerShown: true, title: 'Entrar em um grupo', presentation: 'modal' }}
+          options={{ headerShown: true, title: 'Entrar em um grupo', ...modal }}
         />
         <Stack.Screen
           name="help"
@@ -115,7 +119,7 @@ function RootNavigator() {
         />
         <Stack.Screen
           name="plan/new"
-          options={{ headerShown: true, title: 'Novo plano', presentation: 'modal' }}
+          options={{ headerShown: true, title: 'Novo plano', ...modal }}
         />
         <Stack.Screen
           name="terms"
@@ -127,11 +131,11 @@ function RootNavigator() {
         />
         <Stack.Screen
           name="people"
-          options={{ headerShown: true, title: 'Encontrar corredores', presentation: 'modal' }}
+          options={{ headerShown: true, title: 'Encontrar corredores', ...modal }}
         />
         <Stack.Screen
           name="profile/edit"
-          options={{ headerShown: true, title: 'Editar perfil', presentation: 'modal' }}
+          options={{ headerShown: true, title: 'Editar perfil', ...modal }}
         />
         <Stack.Screen
           name="anamnese"

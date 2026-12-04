@@ -2,6 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { PressableScale } from '@/components/ui/PressableScale';
+
 import { RouteThumbnail } from '@/components/map/RouteThumbnail';
 import { hasRecordedDistance } from '@/domain/metrics/recorded-distance';
 import type { RunRecord } from '@/domain/types/run';
@@ -76,7 +78,8 @@ export function RunCard({
   return (
     <View className="gap-4 py-5">
       {header}
-      <Pressable
+      <PressableScale
+        scaleTo={0.985}
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={`${run.title}, ${formatRunDate(run.startedAt)}, ${
           recorded ? `${distance} km` : 'sem distância registrada'
@@ -126,7 +129,7 @@ export function RunCard({
           </View>
         )}
         {media}
-      </Pressable>
+      </PressableScale>
       {footer}
     </View>
   );

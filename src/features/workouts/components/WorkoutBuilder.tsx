@@ -4,6 +4,7 @@ import { type ReactNode, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { TextField } from '@/components/ui/TextField';
 import { Label } from '@/components/ui/Typography';
@@ -77,7 +78,9 @@ function SessionCard({
   const theme = useThemeColors();
   const copy = SESSIONS[type];
   return (
-    <Pressable
+    <PressableScale
+      haptics="selection"
+      scaleTo={0.985}
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
       accessibilityLabel={copy.label}
@@ -97,7 +100,7 @@ function SessionCard({
         </Text>
       </View>
       {selected ? <Ionicons name="checkmark" size={20} color={theme.accent} /> : null}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -535,7 +538,8 @@ function SuggestionCard({
 }) {
   const session = SESSIONS[suggestion.type];
   return (
-    <Pressable
+    <PressableScale
+      scaleTo={0.985}
       accessibilityRole="button"
       accessibilityLabel={`${session.label}, ${suggestion.durationMin} minutos. ${suggestion.reason}`}
       accessibilityHint="Gera este treino"
@@ -557,7 +561,7 @@ function SuggestionCard({
         <Text className="text-sm leading-5 text-ink-400">{suggestion.reason}</Text>
       </View>
       <ChevronIcon />
-    </Pressable>
+    </PressableScale>
   );
 }
 

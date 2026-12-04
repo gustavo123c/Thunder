@@ -5,6 +5,9 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 );
 
 // expo-crypto needs native code; Node's crypto gives real UUIDs in tests.
+// Reanimated's own Jest mock: animations resolve instantly, entering/exiting are no-ops.
+jest.mock('react-native-worklets', () => require('react-native-worklets/lib/module/mock'));
+jest.mock('react-native-reanimated', () => require('react-native-reanimated/lib/module/mock'));
 jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn(() => Promise.resolve()) }));
 jest.mock('expo-crypto', () => ({
   ...jest.requireActual('expo-crypto'),

@@ -7,7 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { LightningFlash, useReduceMotion } from '@/components/ui/LightningFlash';
+import { LightningFlash } from '@/components/ui/LightningFlash';
+import { useReduceMotion } from '@/theme/motion';
 import { StatBlock } from '@/components/ui/StatBlock';
 import { Zigzag } from '@/components/ui/Zigzag';
 import {

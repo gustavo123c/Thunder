@@ -1,5 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+
+import { PressableScale } from '@/components/ui/PressableScale';
 
 import { useThemeColors } from '@/theme/theme';
 
@@ -14,7 +16,9 @@ type OptionCardProps = {
 export function OptionCard({ title, description, selected, onPress }: OptionCardProps) {
   const theme = useThemeColors();
   return (
-    <Pressable
+    <PressableScale
+      haptics="selection"
+      scaleTo={0.985}
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
       accessibilityLabel={description ? `${title}. ${description}` : title}
@@ -32,6 +36,6 @@ export function OptionCard({ title, description, selected, onPress }: OptionCard
       ) : (
         <Ionicons name="ellipse-outline" size={22} color={theme.ink[500]} />
       )}
-    </Pressable>
+    </PressableScale>
   );
 }

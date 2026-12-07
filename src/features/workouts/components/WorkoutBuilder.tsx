@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { randomUUID } from 'expo-crypto';
 import { router } from 'expo-router';
 import { type ReactNode, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
@@ -24,14 +25,25 @@ import {
   type WorkoutDuration,
   type WorkoutPlan,
 } from '@/domain/training/workout-generator';
+import {
+  cloneWorkout,
+  DEFAULT_BASE_PACE,
+  estimateWorkout,
+  type Workout,
+  workoutFromPlan,
+} from '@/domain/training/workout-model';
 import type { RunnerGoal } from '@/domain/types/profile';
-import { formatPace, formatRunDate } from '@/lib/format';
+import { formatPace, formatRunDate, formatWorkoutEstimate } from '@/lib/format';
 import { useThemeColors } from '@/theme/theme';
 
 import { useActiveWorkoutStore } from '../active-workout.store';
 import type { SavedWorkout } from '../api/workouts.api';
 import { findReturningPain, recentDiscomfortRegions } from '../feedback';
+import type { SavedWorkoutEntry } from '../api/saved-workouts.api';
+import { useSavedWorkoutActions, useSavedWorkouts } from '../hooks/useSavedWorkouts';
+import { useStartCustomWorkout } from '../hooks/useStartCustomWorkout';
 import { useDeleteWorkout, useGenerateWorkout, useRecentWorkouts } from '../hooks/useWorkouts';
+import { CustomWorkoutView, type WorkoutAction } from './CustomWorkoutView';
 import { PlanCard } from './PlanCard';
 import { WorkoutPlanView } from './WorkoutPlanView';
 
@@ -58,7 +70,10 @@ const LEVEL_OPTIONS = [
   { value: 'advanced', label: 'Avançado' },
 ] as const satisfies readonly { value: TrainingLevel; label: string }[];
 
-const DURATION_OPTIONS = WORKOUT_DURATIONS.map((d) => ({ value: d, label: `${d} min` }));
+const DURATION_OPTIONS = WORKOUT_DURATIONS.filter((d) => d <= 90).map((d) => ({
+  value: d,
+  label: `${d} min`,
+}));
 
 /** A long run needs time; shorter options become an easy run in the generator. */
 const LONG_RUN_MIN: WorkoutDuration = 60;
@@ -185,6 +200,11 @@ function ReturningPainCard({
 }
 
 type CurrentWorkout = { id: string; plan: WorkoutPlan; planSessionKey?: string };
+/** A workout written step by step: one of "Meus treinos" or a plan session with steps. */
+type CustomWorkout =
+  { source: 'saved'; id: string } | { source: 'plan'; workout: Workout; planSessionKey: string };
+
+const newId = () => randomUUID();
 
 type WorkoutBuilderProps = {
   userId: string;
@@ -220,12 +240,16 @@ export function WorkoutBuilder({
   const [level, setLevel] = useState<TrainingLevel>(defaultLevel);
   const [duration, setDuration] = useState<WorkoutDuration>(30);
   const [current, setCurrent] = useState<CurrentWorkout | null>(null);
+  const [custom, setCustom] = useState<CustomWorkout | null>(null);
   const [customOpen, setCustomOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
   const generate = useGenerateWorkout(userId);
   const recent = useRecentWorkouts(userId);
   const remove = useDeleteWorkout(userId);
   const startWorkout = useActiveWorkoutStore((s) => s.start);
+  const startCustom = useStartCustomWorkout();
+  const mine = useSavedWorkouts(userId);
+  const mineActions = useSavedWorkoutActions(userId);
 
   const saved = useMemo(() => recent.data ?? [], [recent.data]);
 
@@ -265,6 +289,11 @@ export function WorkoutBuilder({
   }
 
   function handlePlanSession(session: PlanSession) {
+    // Written steps are run as they are; otherwise the workout is built now, for today.
+    if (session.workout) {
+      setCustom({ source: 'plan', workout: session.workout, planSessionKey: session.key });
+      return;
+    }
     generate.mutate(
       {
         type: session.type,
@@ -290,6 +319,83 @@ export function WorkoutBuilder({
     router.navigate('/record');
   }
 
+  function saveGenerated(plan: WorkoutPlan) {
+    const workout = workoutFromPlan(plan, newId);
+    if (!workout) return;
+    mineActions.save(workout, false);
+    showToast('Salvo em Meus treinos');
+  }
+
+  if (custom) {
+    const entry =
+      custom.source === 'saved' ? (mine.data ?? []).find((w) => w.id === custom.id) : undefined;
+    const workout = custom.source === 'saved' ? entry?.workout : custom.workout;
+    if (workout) {
+      const actions: WorkoutAction[] = entry
+        ? [
+            {
+              label: 'Editar',
+              icon: 'create-outline',
+              testID: 'custom-edit',
+              onPress: () =>
+                router.push({ pathname: '/workout/edit', params: { saved: entry.id } }),
+            },
+            {
+              label: entry.favorite ? 'Desfavoritar' : 'Favoritar',
+              icon: entry.favorite ? 'star' : 'star-outline',
+              testID: 'custom-favorite',
+              onPress: () => mineActions.save(entry.workout, !entry.favorite),
+            },
+            {
+              label: 'Duplicar',
+              icon: 'copy-outline',
+              testID: 'custom-duplicate',
+              onPress: () => {
+                const copy = cloneWorkout(entry.workout, newId);
+                mineActions.save({ ...copy, title: `${copy.title} (cópia)`.slice(0, 60) }, false);
+                showToast('Treino duplicado em Meus treinos');
+              },
+            },
+            {
+              label: 'Apagar',
+              icon: 'trash-outline',
+              danger: true,
+              testID: 'custom-delete',
+              onPress: () =>
+                Alert.alert('Apagar este treino?', 'Ele sai de Meus treinos.', [
+                  { text: 'Cancelar', style: 'cancel' },
+                  {
+                    text: 'Apagar',
+                    style: 'destructive',
+                    onPress: () => {
+                      setCustom(null);
+                      mineActions.remove(entry.id);
+                      showToast('Treino apagado');
+                    },
+                  },
+                ]),
+            },
+          ]
+        : [];
+      return (
+        <CustomWorkoutView
+          workout={workout}
+          basePace={recentPaceSPerKm}
+          eyebrow={custom.source === 'plan' ? 'Do seu plano' : 'Meus treinos'}
+          onBack={() => setCustom(null)}
+          actions={actions}
+          onStart={() => {
+            startCustom(workout, {
+              basePace: recentPaceSPerKm,
+              planSessionKey: custom.source === 'plan' ? custom.planSessionKey : undefined,
+            });
+            router.navigate('/record');
+          }}
+        />
+      );
+    }
+  }
+
   if (current) {
     const canStart = current.plan.sessionType !== 'rest';
     return (
@@ -299,7 +405,22 @@ export function WorkoutBuilder({
           contentContainerClassName={`gap-4 pt-4 ${canStart ? 'pb-28' : 'pb-12'}`}
           showsVerticalScrollIndicator={false}
         >
-          <View className="flex-row justify-end">
+          <View className="flex-row justify-between">
+            {canStart ? (
+              <Pressable
+                accessibilityRole="button"
+                testID="save-generated"
+                hitSlop={8}
+                onPress={() => saveGenerated(current.plan)}
+                className="active:opacity-60"
+              >
+                <Text className="text-[15px] font-semibold text-accent">
+                  Salvar em Meus treinos
+                </Text>
+              </Pressable>
+            ) : (
+              <View />
+            )}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Montar outro treino"
@@ -371,7 +492,12 @@ export function WorkoutBuilder({
       ) : null}
 
       {showPlan ? (
-        <PlanCard userId={userId} onStartSession={handlePlanSession} busy={generate.isPending} />
+        <PlanCard
+          userId={userId}
+          onStartSession={handlePlanSession}
+          busy={generate.isPending}
+          basePace={recentPaceSPerKm}
+        />
       ) : null}
 
       {hasSuggestions ? (
@@ -474,9 +600,15 @@ export function WorkoutBuilder({
         </View>
       ) : null}
 
+      <MyWorkouts
+        entries={mine.data ?? []}
+        basePace={recentPaceSPerKm}
+        onOpen={(entry) => setCustom({ source: 'saved', id: entry.id })}
+      />
+
       {saved.length > 0 ? (
         <DisclosureRow
-          label={`Treinos salvos · ${saved.length}`}
+          label={`Treinos gerados · ${saved.length}`}
           icon="document-text-outline"
           open={savedOpen}
           onPress={() => setSavedOpen((v) => !v)}
@@ -530,6 +662,70 @@ export function WorkoutBuilder({
         </View>
       ) : null}
     </ScrollView>
+  );
+}
+
+/** "Meus treinos": workouts the runner wrote or saved, favorites first. */
+function MyWorkouts({
+  entries,
+  basePace,
+  onOpen,
+}: {
+  entries: readonly SavedWorkoutEntry[];
+  basePace: number | null;
+  onOpen: (entry: SavedWorkoutEntry) => void;
+}) {
+  const theme = useThemeColors();
+  return (
+    <View className="gap-2">
+      <View className="flex-row items-baseline justify-between">
+        <Label>Meus treinos</Label>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Criar treino"
+          testID="create-workout"
+          hitSlop={8}
+          onPress={() => router.push('/workout/edit')}
+          className="active:opacity-60"
+        >
+          <Text className="text-sm font-semibold text-accent">Criar treino</Text>
+        </Pressable>
+      </View>
+      {entries.length === 0 ? (
+        <Text className="border-y border-hairline py-4 text-sm text-ink-400">
+          Monte um treino por etapas ou salve um treino gerado para repetir quando quiser.
+        </Text>
+      ) : (
+        <View className="border-t border-hairline">
+          {entries.map((entry) => (
+            <Pressable
+              key={entry.id}
+              accessibilityRole="button"
+              accessibilityLabel={`${entry.workout.title}${entry.favorite ? ', favorito' : ''}`}
+              testID={`my-workout-${entry.id}`}
+              onPress={() => onOpen(entry)}
+              className="flex-row items-center gap-3 border-b border-hairline py-3.5 active:opacity-60"
+            >
+              <View className="flex-1 gap-0.5">
+                <Text numberOfLines={1} className="text-base font-semibold text-ink-50">
+                  {entry.workout.title}
+                </Text>
+                <Text
+                  className="text-[13px] text-ink-400"
+                  style={{ fontVariant: ['tabular-nums'] }}
+                >
+                  {formatWorkoutEstimate(
+                    estimateWorkout(entry.workout, basePace ?? DEFAULT_BASE_PACE),
+                  )}
+                </Text>
+              </View>
+              {entry.favorite ? <Ionicons name="star" size={16} color={theme.accent} /> : null}
+              <Ionicons name="chevron-forward" size={18} color={theme.ink[400]} />
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </View>
   );
 }
 

@@ -38,29 +38,61 @@ export type Database = {
         };
         Relationships: [];
       };
+      /** Several plans per user, one active; the plan JSON is editable by its owner. */
       training_plans: {
         Row: {
           id: string;
           user_id: string;
+          name: string | null;
           goal: Database['public']['Enums']['runner_goal'];
           level: 'beginner' | 'intermediate' | 'advanced';
           weeks: number;
           sessions_per_week: number;
           start_date: string;
           plan: Json;
+          /** The version the app generated; null for plans built by hand. */
+          original_plan: Json | null;
           completed: string[];
+          is_active: boolean;
           created_at: Timestamp;
+          updated_at: Timestamp;
         };
         Insert: {
+          id?: string;
           user_id: string;
+          name?: string | null;
           goal: Database['public']['Enums']['runner_goal'];
           level: 'beginner' | 'intermediate' | 'advanced';
           weeks: number;
           sessions_per_week: number;
           start_date: string;
           plan: Json;
+          original_plan?: Json | null;
+          is_active?: boolean;
         };
-        Update: { completed?: string[] };
+        Update: {
+          completed?: string[];
+          plan?: Json;
+          name?: string | null;
+          start_date?: string;
+          is_active?: boolean;
+          updated_at?: Timestamp;
+        };
+        Relationships: [];
+      };
+      /** Workouts the runner built or saved (workout-model.ts JSON). Owner only. */
+      saved_workouts: {
+        Row: {
+          id: string;
+          user_id: string;
+          title: string;
+          workout: Json;
+          favorite: boolean;
+          created_at: Timestamp;
+          updated_at: Timestamp;
+        };
+        Insert: { id: string; user_id: string; title: string; workout: Json; favorite?: boolean };
+        Update: { title?: string; workout?: Json; favorite?: boolean; updated_at?: Timestamp };
         Relationships: [];
       };
       /** One row touched by pg_cron every 3 days (keep-alive); read-only for clients. */
@@ -496,6 +528,7 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      activate_training_plan: { Args: { p_plan_id: string }; Returns: undefined };
       can_view_run: { Args: { target_run_id: string }; Returns: boolean };
       can_view_run_row: {
         Args: { owner_id: string; run_visibility: Database['public']['Enums']['run_visibility'] };
@@ -529,6 +562,7 @@ export type Database = {
       runner_goal:
         | 'complete_5k'
         | 'complete_10k'
+        | 'complete_half'
         | 'improve_pace'
         | 'increase_endurance'
         | 'lose_weight';

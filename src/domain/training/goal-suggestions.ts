@@ -57,6 +57,24 @@ const TEMPLATES: Record<RunnerGoal, readonly Template[]> = {
       reason: 'Volume leve entre os treinos mais exigentes.',
     },
   ],
+  complete_half: [
+    {
+      type: 'long',
+      durations: [60, 90, 90],
+      reason: 'O longão constrói a resistência para os 21 km.',
+    },
+    {
+      type: 'tempo',
+      durations: [30, 45, 60],
+      reason: 'Ritmo de limiar para sustentar o pace de prova.',
+      beginnerType: 'progressive',
+    },
+    {
+      type: 'easy',
+      durations: [30, 45, 45],
+      reason: 'Volume leve que soma quilômetros sem cansar demais.',
+    },
+  ],
   improve_pace: [
     {
       type: 'intervals',

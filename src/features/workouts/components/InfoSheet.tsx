@@ -31,7 +31,13 @@ export function InfoSheet({ visible, title, onClose, children }: InfoSheetProps)
             <Text className="text-[15px] font-semibold text-accent">Fechar</Text>
           </Pressable>
         </View>
-        <ScrollView contentContainerClassName="gap-4 px-6 pb-6 pt-2">{children}</ScrollView>
+        <ScrollView
+          contentContainerClassName="gap-4 px-6 pb-6 pt-2"
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+        >
+          {children}
+        </ScrollView>
       </SafeAreaView>
     </SheetModal>
   );

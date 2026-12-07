@@ -19,7 +19,8 @@ import {
   type SavedWorkout,
   deleteWorkout,
 } from '../api/workouts.api';
-import { fetchPlan } from '../api/plans.api';
+import { fetchPlans } from '../api/plans.api';
+import { fetchSavedWorkouts } from '../api/saved-workouts.api';
 import { WorkoutBuilder } from '../components/WorkoutBuilder';
 import { generateTrainingPlan, localIsoDate } from '@/domain/training/training-plan';
 import { WorkoutCheckIn } from '../components/WorkoutCheckIn';
@@ -34,10 +35,14 @@ jest.mock('../api/workouts.api', () => ({
   newWorkoutId: () => 'w-new',
 }));
 jest.mock('../api/plans.api', () => ({
-  fetchPlan: jest.fn(),
-  createPlan: jest.fn(),
+  fetchPlans: jest.fn(),
   deletePlan: jest.fn(),
   setCompletedSessions: jest.fn(),
+}));
+jest.mock('../api/saved-workouts.api', () => ({
+  fetchSavedWorkouts: jest.fn(),
+  upsertSavedWorkout: jest.fn(),
+  deleteSavedWorkout: jest.fn(),
 }));
 jest.mock('@/features/health/api/pain.api', () => ({
   fetchOpenPains: jest.fn(),
@@ -63,6 +68,8 @@ beforeEach(() => {
   jest.mocked(saveWorkout).mockResolvedValue(undefined);
   jest.mocked(fetchRecentWorkouts).mockResolvedValue([]);
   jest.mocked(fetchPainHistory).mockResolvedValue([]);
+  jest.mocked(fetchPlans).mockResolvedValue([]);
+  jest.mocked(fetchSavedWorkouts).mockResolvedValue([]);
 });
 afterEach(() => queryClient.clear());
 
@@ -154,7 +161,7 @@ describe('WorkoutBuilder', () => {
       <WorkoutBuilder userId="u1" defaultLevel="beginner" pains={[]} recentPaceSPerKm={null} />,
     );
 
-    await user.press(await screen.findByRole('button', { name: /Treinos salvos · 1/ }));
+    await user.press(await screen.findByRole('button', { name: /Treinos gerados · 1/ }));
     await user.press(screen.getByRole('button', { name: 'Apagar treino Rodagem leve' }));
     const [title, message, buttons] = alert.mock.calls[0] ?? [];
     expect(title).toBe('Apagar este treino?');
@@ -178,12 +185,19 @@ describe('WorkoutBuilder', () => {
     // Starting yesterday makes today day 1: the first session (intervals).
     const start = new Date();
     start.setDate(start.getDate() - 1);
-    jest.mocked(fetchPlan).mockResolvedValue({
-      id: 'p1',
-      startDate: localIsoDate(start),
-      plan,
-      completed: [],
-    });
+    jest.mocked(fetchPlans).mockResolvedValue([
+      {
+        id: 'p1',
+        name: null,
+        goal: 'improve_pace',
+        startDate: localIsoDate(start),
+        plan,
+        original: plan,
+        completed: [],
+        isActive: true,
+        createdAt: '2026-12-01T10:00:00Z',
+      },
+    ]);
     await renderWithQuery(
       <WorkoutBuilder
         userId="u1"

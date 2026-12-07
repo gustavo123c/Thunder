@@ -1,4 +1,13 @@
 import type { RunStep, StepGoal } from '@/domain/run-session/workout-steps';
+import {
+  isRepeat,
+  STEP_NAMES,
+  type StepTarget,
+  type Workout,
+  type WorkoutEstimate,
+  type WorkoutNode,
+  type WorkoutStep,
+} from '@/domain/training/workout-model';
 
 /**
  * Display formatters. All inputs use SI units (meters, seconds, s/km),
@@ -241,6 +250,17 @@ export function formatPlanDay(date: Date): string {
   return `${WEEKDAYS_SHORT[date.getDay()]!.toLowerCase()}, ${date.getDate()} ${MONTHS_SHORT[date.getMonth()]}`;
 }
 
+/** Compact day for chips: "Ter 9". */
+export function formatPlanDayShort(date: Date): string {
+  const day = WEEKDAYS_SHORT[date.getDay()]!;
+  return `${day.charAt(0)}${day.slice(1).toLowerCase()} ${date.getDate()}`;
+}
+
+/** Weekday initials for toggles, Sunday first: "Dom", "Seg"… */
+export const WEEKDAY_LABELS = WEEKDAYS_SHORT.map(
+  (day) => `${day.charAt(0)}${day.slice(1).toLowerCase()}`,
+);
+
 const WEEKDAYS_LONG = [
   'domingo',
   'segunda-feira',
@@ -330,4 +350,80 @@ function spokenGoal(goal: StepGoal): string {
 export function spokenStep(step: RunStep): string {
   const how = step.how ? `, ${step.how}` : '';
   return `${formatStepTitle(step)}. ${spokenGoal(step.goal)}${how}.`;
+}
+
+// ---------------------------------------------------------------------------
+// Workout editor
+// ---------------------------------------------------------------------------
+
+/** A step target: `5'00" /km` or "Esforço 7/10". */
+export function formatStepTarget(target: StepTarget): string {
+  return target.type === 'pace'
+    ? `${formatPaceTrack(target.secPerKm)} /km`
+    : `Esforço ${target.level}/10`;
+}
+
+/** Live total while building: "≈ 42 min · 7,2 km". */
+export function formatWorkoutEstimate(estimate: WorkoutEstimate): string {
+  const minutes = Math.max(0, Math.round(estimate.durationS / 60));
+  const time =
+    minutes >= 60 ? `${Math.floor(minutes / 60)} h ${pad2(minutes % 60)}` : `${minutes} min`;
+  return `≈ ${time} · ${formatDecimal(estimate.distanceM / 1000, 1)} km`;
+}
+
+/** "Aquecimento · 10 min · Esforço 3/10". */
+export function formatWorkoutStep(step: WorkoutStep): string {
+  const parts = [step.label ?? STEP_NAMES[step.kind], formatStepGoal(step.duration)];
+  if (step.target) parts.push(formatStepTarget(step.target));
+  return parts.join(' · ');
+}
+
+function targetPhrase(step: WorkoutStep): string {
+  if (!step.target) return '';
+  return step.target.type === 'pace'
+    ? ` a ${formatPaceTrack(step.target.secPerKm)}/km`
+    : ` em esforço ${step.target.level}/10`;
+}
+
+function stepClause(step: WorkoutStep): string {
+  const goal = formatStepGoal(step.duration);
+  switch (step.kind) {
+    case 'warmup':
+      return `aqueça ${goal}`;
+    case 'run':
+      return `corra ${goal}${targetPhrase(step)}`;
+    case 'interval':
+      return `faça um tiro de ${goal}${targetPhrase(step)}`;
+    case 'recovery':
+      return `recupere ${goal}`;
+    case 'cooldown':
+      return `desaqueça ${goal}`;
+  }
+}
+
+function nodeClause(node: WorkoutNode): string {
+  if (!isRepeat(node)) return stepClause(node);
+  const [first, second] = node.steps;
+  // The classic shape: "faça 6 tiros de 400 m com 2 min de recuperação".
+  if (node.steps.length <= 2 && first?.kind === 'interval') {
+    const rest =
+      second?.kind === 'recovery' ? ` com ${formatStepGoal(second.duration)} de recuperação` : '';
+    return `faça ${node.count} tiros de ${formatStepGoal(first.duration)}${targetPhrase(first)}${rest}`;
+  }
+  return `repita ${node.count} vezes: ${node.steps.map(stepClause).join(' e ')}`;
+}
+
+/**
+ * The workout in one sentence, for workouts without a standard explanation:
+ * "Aqueça 10 min, depois faça 6 tiros de 400 m com 2 min de recuperação e desaqueça 10 min."
+ */
+export function formatWorkoutDescription(workout: Workout): string {
+  const clauses = workout.nodes.map(nodeClause);
+  if (clauses.length === 0) return '';
+  const [head, ...tail] = clauses;
+  let text = head!;
+  tail.forEach((clause, index) => {
+    text += index === tail.length - 1 ? ` e ${clause}` : `, depois ${clause}`;
+  });
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 }

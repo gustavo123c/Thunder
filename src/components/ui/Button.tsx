@@ -18,6 +18,7 @@ type ButtonProps = {
   disabled?: boolean;
   loading?: boolean;
   className?: string;
+  testID?: string;
 };
 
 const containerByVariant: Record<ButtonVariant, string> = {
@@ -45,6 +46,7 @@ export function Button({
   disabled = false,
   loading = false,
   className = '',
+  testID,
 }: ButtonProps) {
   const theme = useThemeColors();
   const isDisabled = disabled || loading;
@@ -55,6 +57,7 @@ export function Button({
       containerStyle={className.includes('flex-1') ? { flex: 1 } : undefined}
       haptics={variant === 'primary' ? 'light' : undefined}
       accessibilityRole="button"
+      testID={testID}
       accessibilityLabel={label}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}

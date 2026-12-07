@@ -11,11 +11,11 @@ import {
   sessionDate,
   sessionForToday,
 } from '@/domain/training/training-plan';
-import { SESSION_TITLES } from '@/domain/training/workout-generator';
 import { formatPlanDay } from '@/lib/format';
 import { useThemeColors } from '@/theme/theme';
 
 import { usePlan } from '../hooks/usePlan';
+import { sessionMinutes, sessionTitle } from '../plan-session';
 
 type PlanCardProps = {
   userId: string;
@@ -24,6 +24,8 @@ type PlanCardProps = {
   busy: boolean;
   /** Screen reader hint for today's session (what tapping it does on this screen). */
   sessionHint?: string;
+  /** Recent average pace (s/km), for the length of sessions with written steps. */
+  basePace?: number | null;
 };
 
 /** "Seu plano": today's planned session, or an invitation to create a plan. */
@@ -32,6 +34,7 @@ export function PlanCard({
   onStartSession,
   busy,
   sessionHint = 'Monta o treino planejado com as suas dores de hoje',
+  basePace = null,
 }: PlanCardProps) {
   const theme = useThemeColors();
   const { data: saved, isPending } = usePlan(userId);
@@ -43,13 +46,13 @@ export function PlanCard({
     return (
       <Pressable
         accessibilityRole="button"
-        onPress={() => router.push('/plan/new')}
+        onPress={() => router.push('/plans')}
         className="flex-row items-center gap-3 border-y border-hairline py-4 active:opacity-60"
       >
         <View className="flex-1 gap-0.5">
           <Text className="text-base font-semibold text-ink-50">Criar um plano até sua meta</Text>
           <Text className="text-sm text-ink-400">
-            Semanas com progressão e descanso, por regras.
+            Gere um plano com progressão e descanso, ou monte o seu.
           </Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color={theme.ink[400]} />
@@ -92,8 +95,11 @@ export function PlanCard({
               {isToday ? 'Hoje' : formatPlanDay(sessionDate(saved.startDate, session.dayOffset))}
             </Text>
             <Text className="text-lg font-semibold text-ink-50">
-              {SESSION_TITLES[session.type]}
-              <Text className="font-mono text-sm text-ink-400"> · {session.durationMin} min</Text>
+              {sessionTitle(session)}
+              <Text className="font-mono text-sm text-ink-400">
+                {' '}
+                · {sessionMinutes(session, basePace)} min
+              </Text>
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={theme.ink[400]} />

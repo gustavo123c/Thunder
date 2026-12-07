@@ -4,6 +4,7 @@ export type RunnerLevel = (typeof RUNNER_LEVELS)[number];
 export const RUNNER_GOALS = [
   'complete_5k',
   'complete_10k',
+  'complete_half',
   'improve_pace',
   'increase_endurance',
   'lose_weight',

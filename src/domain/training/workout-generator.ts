@@ -25,7 +25,8 @@ import {
 
 export { RUN_WORKOUT_TYPES, type RunWorkoutType };
 
-export const WORKOUT_DURATIONS = [20, 30, 45, 60, 90] as const;
+/** 120 min only appears in plans (half-marathon long runs); the builder offers up to 90. */
+export const WORKOUT_DURATIONS = [20, 30, 45, 60, 90, 120] as const;
 export type WorkoutDuration = (typeof WORKOUT_DURATIONS)[number];
 
 export const TRAINING_LEVELS = ['beginner', 'intermediate', 'advanced'] as const;

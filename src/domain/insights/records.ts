@@ -222,6 +222,8 @@ export type GoalProgress = {
 /** Monthly run target for weight loss (≈ 3 runs a week). */
 export const WEIGHT_LOSS_RUNS_PER_MONTH = 12;
 export const ENDURANCE_TARGET_S = 60 * 60;
+/** Race goals and their distance. */
+const RACE_DISTANCE_M = { complete_5k: 5000, complete_10k: 10_000, complete_half: 21_097 } as const;
 
 function clamp01(value: number): number {
   return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
@@ -231,8 +233,9 @@ function clamp01(value: number): number {
 export function goalProgress(goal: RunnerGoal, input: GoalProgressInput): GoalProgress | null {
   switch (goal) {
     case 'complete_5k':
-    case 'complete_10k': {
-      const target = goal === 'complete_5k' ? 5000 : 10_000;
+    case 'complete_10k':
+    case 'complete_half': {
+      const target = RACE_DISTANCE_M[goal];
       return {
         progress: clamp01(input.longestRunM / target),
         current: input.longestRunM,

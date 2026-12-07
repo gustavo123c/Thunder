@@ -27,9 +27,24 @@ const pain = (region: PainEntry['region'], intensity: number): PainEntry => ({
 const main = (plan: WorkoutPlan) => plan.blocks.find((b) => b.phase === 'main')!;
 
 describe('generateWorkout', () => {
+  it('builds a 120 min long run for half-marathon plans', () => {
+    const plan = generateWorkout({
+      ...base,
+      type: 'long',
+      level: 'intermediate',
+      durationMin: 120,
+    });
+    expect(plan.sessionType).toBe('long');
+    expect(plan.totalMinutes).toBeGreaterThanOrEqual(100);
+    expect(plan.totalMinutes).toBeLessThanOrEqual(130);
+  });
+
   it.each(
     RUN_WORKOUT_TYPES.flatMap((type) =>
-      TRAINING_LEVELS.flatMap((level) => WORKOUT_DURATIONS.map((d) => [type, level, d] as const)),
+      TRAINING_LEVELS.flatMap((level) =>
+        // 120 min only exists for half-marathon long runs in a plan (tested below).
+        WORKOUT_DURATIONS.filter((d) => d <= 90).map((d) => [type, level, d] as const),
+      ),
     ),
   )(
     '%s / %s / %i min is a running session close to the requested time',

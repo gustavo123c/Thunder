@@ -132,6 +132,18 @@ function RootNavigator() {
           options={{ headerShown: true, title: 'Novo plano', ...modal }}
         />
         <Stack.Screen
+          name="plan/manual"
+          options={{ headerShown: true, title: 'Plano do zero', ...modal }}
+        />
+        <Stack.Screen
+          name="plans"
+          options={{ headerShown: true, title: 'Seus planos', headerBackTitle: 'Voltar' }}
+        />
+        <Stack.Screen
+          name="workout/edit"
+          options={{ headerShown: true, title: 'Editar treino', ...modal }}
+        />
+        <Stack.Screen
           name="terms"
           options={{ headerShown: true, title: 'Termos de Uso', headerBackTitle: 'Voltar' }}
         />

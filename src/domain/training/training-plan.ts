@@ -4,10 +4,12 @@
  * the day by workout-generator.ts, so it adapts to that day's pains and recent pace.
  *
  * Rules: volume grows ~10% a week, every 4th week is lighter (-25%), race goals
- * (5 km / 10 km) taper in the last week (-30%); beginners only do fartlek as quality
+ * (5 km / 10 km / half marathon) taper in the last week (-30%), half-marathon long runs are
+ * 1.5x longer; beginners only do fartlek as quality
  * in the first two weeks; the long run is the last session of the week.
  */
 import type { RunnerGoal } from '../types/profile';
+import type { Workout } from './workout-model';
 import {
   type RunWorkoutType,
   type TrainingLevel,
@@ -15,7 +17,7 @@ import {
   type WorkoutDuration,
 } from './workout-generator';
 
-export const PLAN_WEEKS = [6, 8, 12] as const;
+export const PLAN_WEEKS = [6, 8, 12, 16] as const;
 export type PlanWeeks = (typeof PLAN_WEEKS)[number];
 
 export const PLAN_SESSIONS_PER_WEEK = [2, 3, 4, 5] as const;
@@ -30,11 +32,20 @@ export type PlanSession = {
   dayOffset: number;
   type: RunWorkoutType;
   durationMin: WorkoutDuration;
+  /**
+   * Fixed steps set by the runner. Without it the workout is generated on the day (and
+   * follows that day's pains); with it, it is run as written.
+   */
+  workout?: Workout;
+  /** Changed by the runner (steps, day, or added by hand): shown as "Editado". */
+  edited?: boolean;
 };
 
 export type PlanWeek = { week: number; kind: PlanWeekKind; sessions: PlanSession[] };
 
 export type TrainingPlan = {
+  /** Plans saved before names existed have none; the goal's title is shown instead. */
+  name?: string;
   goal: RunnerGoal;
   level: TrainingLevel;
   weeks: PlanWeek[];
@@ -59,6 +70,7 @@ const DAYS: Record<PlanSessionsPerWeek, readonly number[]> = {
 const QUALITY: Record<RunnerGoal, readonly RunWorkoutType[]> = {
   complete_5k: ['fartlek', 'intervals', 'progressive'],
   complete_10k: ['tempo', 'fartlek', 'intervals'],
+  complete_half: ['tempo', 'progressive', 'fartlek'],
   improve_pace: ['intervals', 'tempo', 'hills'],
   increase_endurance: ['progressive', 'tempo', 'fartlek'],
   lose_weight: ['fartlek', 'progressive', 'hills'],
@@ -71,7 +83,10 @@ const BASE: Record<TrainingLevel, { easy: number; quality: number; long: number 
   advanced: { easy: 45, quality: 50, long: 75 },
 };
 
-const RACE_GOALS: readonly RunnerGoal[] = ['complete_5k', 'complete_10k'];
+/** A half marathon needs longer long runs than the other goals. */
+const HALF_LONG_FACTOR = 1.5;
+
+const RACE_GOALS: readonly RunnerGoal[] = ['complete_5k', 'complete_10k', 'complete_half'];
 
 export function weekKind(week: number, totalWeeks: number, goal: RunnerGoal): PlanWeekKind {
   if (week === totalWeeks && RACE_GOALS.includes(goal)) return 'taper';
@@ -131,7 +146,8 @@ export function generateTrainingPlan(request: PlanRequest): TrainingPlan {
     const kind = weekKind(week, request.weeks, request.goal);
     const factor = weekFactor(week, request.weeks, request.goal);
     const sessions = sessionTypes(request, week, kind).map((type, index): PlanSession => {
-      const minutes = type === 'long' ? base.long : type === 'easy' ? base.easy : base.quality;
+      const long = base.long * (request.goal === 'complete_half' ? HALF_LONG_FACTOR : 1);
+      const minutes = type === 'long' ? long : type === 'easy' ? base.easy : base.quality;
       return {
         key: `${week}-${index + 1}`,
         dayOffset: (week - 1) * 7 + days[index]!,

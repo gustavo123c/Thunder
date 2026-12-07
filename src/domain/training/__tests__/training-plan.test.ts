@@ -72,7 +72,7 @@ describe('generateTrainingPlan', () => {
       sessionsPerWeek: 5,
     });
     for (const s of plan.weeks.flatMap((w) => w.sessions)) {
-      expect([20, 30, 45, 60, 90]).toContain(s.durationMin);
+      expect([20, 30, 45, 60, 90, 120]).toContain(s.durationMin);
     }
   });
 });
@@ -125,5 +125,19 @@ describe('plan dates', () => {
     expect(dayOffset('2026-12-07', new Date(2027, 0, 3))).toBe(27);
     expect(dayOffset('2026-12-07', new Date(2026, 11, 6))).toBe(-1);
     expect(localIsoDate(sessionDate('2026-12-07', 27))).toBe('2027-01-03');
+  });
+
+  describe('half marathon plans', () => {
+    it('grows the long run towards two hours and tapers in the last week', () => {
+      const plan = generateTrainingPlan({
+        goal: 'complete_half',
+        level: 'intermediate',
+        weeks: 16,
+        sessionsPerWeek: 4,
+      });
+      const longs = plan.weeks.flatMap((w) => w.sessions.filter((s) => s.type === 'long'));
+      expect(Math.max(...longs.map((s) => s.durationMin))).toBe(120);
+      expect(plan.weeks[15]!.kind).toBe('taper');
+    });
   });
 });

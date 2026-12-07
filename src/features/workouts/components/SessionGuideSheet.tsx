@@ -3,22 +3,38 @@ import { Text, View } from 'react-native';
 import { Label } from '@/components/ui/Typography';
 import { SESSION_GUIDE } from '@/domain/training/session-guide';
 import { type RunWorkoutType, SESSION_TITLES } from '@/domain/training/workout-generator';
+import type { Workout } from '@/domain/training/workout-model';
+import { formatWorkoutDescription } from '@/lib/format';
 
 import { InfoSheet } from './InfoSheet';
 
 type SessionGuideSheetProps = {
   /** Session to explain; null keeps the sheet closed. */
   type: RunWorkoutType | null;
+  /**
+   * Steps written by the runner: they are summarised first ("Aqueça 10 min, depois…"),
+   * followed by the standard guide when the session type is known.
+   */
+  workout?: Workout | null;
   onClose: () => void;
 };
 
 /** Beginner explanation of a session type: what it is, how to do it, why, and a tip. */
-export function SessionGuideSheet({ type, onClose }: SessionGuideSheetProps) {
+export function SessionGuideSheet({ type, workout = null, onClose }: SessionGuideSheetProps) {
   const guide = type ? SESSION_GUIDE[type] : null;
+  const summary = workout ? formatWorkoutDescription(workout) : '';
+  const title = workout?.title ?? (type ? SESSION_TITLES[type] : '');
   return (
-    <InfoSheet visible={type !== null} title={type ? SESSION_TITLES[type] : ''} onClose={onClose}>
+    <InfoSheet visible={type !== null || workout !== null} title={title} onClose={onClose}>
+      {summary ? (
+        <View testID="workout-summary" className="gap-1.5">
+          <Label>Seu treino</Label>
+          <Text className="text-[16px] leading-6 text-ink-100">{summary}</Text>
+        </View>
+      ) : null}
       {guide ? (
         <View testID="session-guide" className="gap-6">
+          {summary ? <Label>{`Sobre ${SESSION_TITLES[type!].toLowerCase()}`}</Label> : null}
           <Text className="text-[16px] leading-6 text-ink-100">{guide.what}</Text>
 
           <View className="gap-3">

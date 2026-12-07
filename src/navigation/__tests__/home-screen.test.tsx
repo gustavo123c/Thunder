@@ -8,7 +8,7 @@ import { fetchProfile } from '@/features/profile/api/profile.api';
 import { fetchUserRuns } from '@/features/run-history/api/runs.api';
 import { fetchMyGroups } from '@/features/social/api/groups.api';
 import { fetchFeed } from '@/features/social/api/social.api';
-import { fetchPlan } from '@/features/workouts/api/plans.api';
+import { fetchPlans } from '@/features/workouts/api/plans.api';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), navigate: jest.fn() } }));
 jest.mock('@/components/map/RouteMap', () => ({ RouteMap: () => null }));
@@ -17,7 +17,7 @@ jest.mock('@/features/run-tracking', () => ({ PendingRunsBanner: () => null }));
 jest.mock('@/services/supabase/client', () => ({ supabase: {} }));
 jest.mock('@/features/profile/api/profile.api', () => ({ fetchProfile: jest.fn() }));
 jest.mock('@/features/progress/api/activity.api', () => ({ fetchActivity: jest.fn() }));
-jest.mock('@/features/workouts/api/plans.api', () => ({ fetchPlan: jest.fn() }));
+jest.mock('@/features/workouts/api/plans.api', () => ({ fetchPlans: jest.fn() }));
 jest.mock('@/features/run-history/api/runs.api', () => ({
   ...jest.requireActual('@/features/run-history/api/runs.api'),
   fetchUserRuns: jest.fn(),
@@ -56,7 +56,7 @@ beforeEach(() => {
     sex: null,
     healthConsentAt: null,
   });
-  jest.mocked(fetchPlan).mockResolvedValue(null);
+  jest.mocked(fetchPlans).mockResolvedValue([]);
   jest
     .mocked(fetchActivity)
     .mockResolvedValue([

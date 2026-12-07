@@ -3,6 +3,10 @@ import {
   formatStepRemaining,
   formatStepSummary,
   formatWorkoutLabel,
+  formatStepTarget,
+  formatWorkoutDescription,
+  formatWorkoutEstimate,
+  formatWorkoutStep,
   formatStepTitle,
   spokenStep,
   formatGreeting,
@@ -28,6 +32,7 @@ import {
   spokenText,
 } from '../format';
 import type { RunStep } from '@/domain/run-session/workout-steps';
+import { workoutFromTemplate } from '@/domain/training/workout-model';
 
 describe('formatDuration', () => {
   it('formats minutes and seconds under an hour', () => {
@@ -287,5 +292,54 @@ describe('formatWorkoutLabel', () => {
     expect(formatWorkoutLabel([warmup], 'Rodagem leve')).toBe('Rodagem leve');
     expect(formatWorkoutLabel(undefined, '  ')).toBeNull();
     expect(formatWorkoutLabel(undefined)).toBeNull();
+  });
+});
+
+describe('workout editor formatting', () => {
+  const ids = () => {
+    let n = 0;
+    return () => `id${++n}`;
+  };
+
+  it('formats targets, steps and the live estimate', () => {
+    expect(formatStepTarget({ type: 'pace', secPerKm: 300 })).toBe(`5'00" /km`);
+    expect(formatStepTarget({ type: 'effort', level: 7 })).toBe('Esforço 7/10');
+    expect(
+      formatWorkoutStep({
+        id: 's',
+        kind: 'warmup',
+        duration: { type: 'time', seconds: 600 },
+        target: { type: 'effort', level: 3 },
+      }),
+    ).toBe('Aquecimento · 10 min · Esforço 3/10');
+    expect(formatWorkoutEstimate({ durationS: 2520, distanceM: 7240 })).toBe('≈ 42 min · 7,2 km');
+    expect(formatWorkoutEstimate({ durationS: 5400, distanceM: 15000 })).toBe('≈ 1 h 30 · 15,0 km');
+  });
+
+  it('describes a workout from its steps', () => {
+    expect(formatWorkoutDescription(workoutFromTemplate('intervals', ids()))).toBe(
+      'Aqueça 10 min, depois faça 6 tiros de 400 m em esforço 8/10 com 2 min de recuperação e desaqueça 10 min.',
+    );
+    expect(formatWorkoutDescription(workoutFromTemplate('long', ids()))).toBe(
+      'Corra 60 min em esforço 4/10.',
+    );
+    expect(
+      formatWorkoutDescription({
+        id: 'w',
+        title: 'Blocos',
+        sessionType: null,
+        nodes: [
+          {
+            id: 'r',
+            kind: 'repeat',
+            count: 3,
+            steps: [
+              { id: 'a', kind: 'run', duration: { type: 'distance', meters: 1000 } },
+              { id: 'b', kind: 'recovery', duration: { type: 'time', seconds: 90 } },
+            ],
+          },
+        ],
+      }),
+    ).toBe('Repita 3 vezes: corra 1 km e recupere 1:30.');
   });
 });

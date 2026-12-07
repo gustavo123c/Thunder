@@ -18,7 +18,7 @@ import {
 import type { TrainingLevel } from '@/domain/training/workout-generator';
 import type { RunnerGoal } from '@/domain/types/profile';
 
-import { useCreatePlan, usePlan } from '../hooks/usePlan';
+import { useCreatePlan, usePlans } from '../hooks/usePlan';
 
 const WEEK_OPTIONS = PLAN_WEEKS.map((w) => ({ value: w, label: `${w} sem.` }));
 const SESSION_OPTIONS = PLAN_SESSIONS_PER_WEEK.map((n) => ({ value: n, label: `${n}×` }));
@@ -37,39 +37,38 @@ type CreatePlanFormProps = {
 
 /** Plan options (length, sessions per week, level) with a live preview of the first week. */
 export function CreatePlanForm({ userId, goal, goalTitle, defaultLevel }: CreatePlanFormProps) {
-  const existing = usePlan(userId);
+  const existing = usePlans(userId);
   const create = useCreatePlan(userId);
-  const [weeks, setWeeks] = useState<PlanWeeks>(8);
+  // A half marathon needs a longer build-up.
+  const [weeks, setWeeks] = useState<PlanWeeks>(goal === 'complete_half' ? 12 : 8);
   const [sessions, setSessions] = useState<PlanSessionsPerWeek>(3);
   const [level, setLevel] = useState<TrainingLevel>(defaultLevel);
   const preview = generateTrainingPlan({ goal, level, weeks, sessionsPerWeek: sessions });
   const firstWeekMinutes = preview.weeks[0]!.sessions.reduce((sum, s) => sum + s.durationMin, 0);
 
   function submit() {
-    const run = () =>
-      create.mutate(
-        {
-          request: { goal, level, weeks, sessionsPerWeek: sessions },
-          startDate: localIsoDate(new Date()),
+    const hadPlans = (existing.data?.length ?? 0) > 0;
+    create.mutate(
+      {
+        name: goalTitle,
+        goal,
+        level,
+        startDate: localIsoDate(new Date()),
+        plan: { ...preview, name: goalTitle },
+        keepOriginal: true,
+      },
+      {
+        onSuccess: (id) => {
+          haptic('success');
+          showToast(
+            hadPlans ? 'Plano criado. O anterior continua em Seus planos.' : 'Plano criado',
+          );
+          router.replace({ pathname: '/plan', params: { id } });
         },
-        {
-          onSuccess: () => {
-            haptic('success');
-            showToast('Plano criado');
-            router.replace('/plan');
-          },
-          onError: () =>
-            Alert.alert('Não foi possível criar o plano', 'Verifique sua conexão e tente de novo.'),
-        },
-      );
-    if (existing.data) {
-      Alert.alert('Substituir o plano atual?', 'O progresso do plano atual será perdido.', [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Substituir', style: 'destructive', onPress: run },
-      ]);
-    } else {
-      run();
-    }
+        onError: () =>
+          Alert.alert('Não foi possível criar o plano', 'Verifique sua conexão e tente de novo.'),
+      },
+    );
   }
 
   return (

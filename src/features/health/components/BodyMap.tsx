@@ -11,6 +11,7 @@ import {
   type PainLevel,
 } from '@/domain/health/body-regions';
 import type { BodySex } from '@/domain/types/profile';
+import { haptic } from '@/components/ui/PressableScale';
 import { useThemeColors } from '@/theme/theme';
 import { colors } from '@/theme/tokens';
 
@@ -72,6 +73,8 @@ export function BodyMap({ sex, pains, onSelect, height = 420 }: BodyMapProps) {
   const [view, setView] = useState<BodyView>('front');
   const [model, setModel] = useState<BodySex>(sex ?? 'male');
   const [showList, setShowList] = useState(false);
+  /** Muscle under the finger, lit at once. */
+  const [pressed, setPressed] = useState<string | null>(null);
 
   const paths = useMemo(() => musclePaths(model, view), [model, view]);
   const regions = useMemo(() => tappableRegions(model, view), [model, view]);
@@ -135,14 +138,26 @@ export function BodyMap({ sex, pains, onSelect, height = 420 }: BodyMapProps) {
             }
             const pain = painFor(path.region, path.side);
             const region = path.region;
+            const key = `${region}:${path.side}`;
             return (
               <Path
                 key={index}
                 d={path.d}
-                fill={pain ? PAIN_COLORS[painLevel(pain.intensity)] : muscleFill}
+                fill={
+                  pressed === key
+                    ? colors.brand
+                    : pain
+                      ? PAIN_COLORS[painLevel(pain.intensity)]
+                      : muscleFill
+                }
                 stroke={separator}
                 strokeWidth={2}
-                onPress={() => onSelect(region, path.side)}
+                onPressIn={() => setPressed(key)}
+                onPressOut={() => setPressed(null)}
+                onPress={() => {
+                  haptic('selection');
+                  onSelect(region, path.side);
+                }}
               />
             );
           })}

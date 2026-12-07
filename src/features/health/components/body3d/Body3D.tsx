@@ -14,6 +14,7 @@ import {
 } from '@/domain/health/body-zones';
 import type { BodySex } from '@/domain/types/profile';
 import { installTextDecoder } from '@/lib/polyfills/text-decoder';
+import { haptic } from '@/components/ui/PressableScale';
 import { useThemeColors } from '@/theme/theme';
 import { colors } from '@/theme/tokens';
 
@@ -21,7 +22,7 @@ import type { PainLog } from '../../api/pain.api';
 import { PAIN_COLORS } from '../BodyMap';
 import { Canvas, useFrame, useThree } from './fiber';
 import { loadBodyModel } from './models';
-import { isTap, zoneFromHits } from './pick';
+import { isTap, pickNear, shouldYieldToScroll, TAP_MAX_MOVE_PX, zoneFromHits } from './pick';
 
 // three's GLTFLoader decodes the .glb JSON chunk with TextDecoder.
 installTextDecoder();
@@ -62,12 +63,15 @@ function Model({
   source,
   pains,
   selected,
+  pressed,
   palette,
   rotation,
 }: {
   source: THREE.Group;
   pains: readonly PainLog[];
   selected: ZoneRef | null;
+  /** Zone under the finger right now: lit at once, before the tap is confirmed. */
+  pressed: ZoneRef | null;
   palette: Palette;
   rotation: { current: number };
 }) {
@@ -90,6 +94,7 @@ function Model({
 
   useEffect(() => {
     const selectedName = selected ? zoneName(selected) : null;
+    const pressedName = pressed ? zoneName(pressed) : null;
     scene.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return;
       const material = node.material as THREE.MeshStandardMaterial;
@@ -97,10 +102,11 @@ function Model({
       const pain = name ? zoneColor(pains, name) : null;
       material.color.set(pain ?? (name ? palette.zone : palette.body));
       const isSelected = name !== undefined && name === selectedName;
-      material.emissive.set(isSelected ? colors.brand : '#000000');
-      material.emissiveIntensity = isSelected ? 0.45 : 0;
+      const isPressed = name !== undefined && name === pressedName;
+      material.emissive.set(isSelected || isPressed ? colors.brand : '#000000');
+      material.emissiveIntensity = isSelected ? 0.45 : isPressed ? 0.6 : 0;
     });
-  }, [scene, pains, selected, palette]);
+  }, [scene, pains, selected, pressed, palette]);
 
   useFrame((_, delta) => {
     const node = group.current;
@@ -194,6 +200,7 @@ export function Body3D({
   const rotation = useRef(0);
   const view = useRef<CameraState>({ zoom: MIN_ZOOM, focus: DEFAULT_FOCUS });
   const [zoomed, setZoomed] = useState(false);
+  const [pressed, setPressed] = useState<ZoneRef | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -222,6 +229,7 @@ export function Body3D({
     pinchDistance: 0,
     pinchZoom: MIN_ZOOM,
     pinched: false,
+    zone: null as ZoneRef | null,
   });
 
   const palette = useMemo<Palette>(
@@ -234,19 +242,29 @@ export function Body3D({
     picker.current = next;
   });
 
+  /** Zone at a point of the body view, with a finger-sized tolerance (44 px). */
+  function zoneAt(x: number, y: number): ZoneRef | null {
+    const pick = picker.current;
+    if (!pick || size.width <= 0) return null;
+    return pickNear((px, py) => pick(px, py, size.width, size.height), x, y);
+  }
+
   // Touch handling with the plain responder props (refs are only touched in handlers).
   const touch = {
-    // Claim touches before the GL view; give vertical drags back to the scroll view.
+    // Claim touches before the GL view; give clearly vertical drags back to the scroll view.
     onStartShouldSetResponderCapture: () => true,
     onResponderTerminationRequest: (event: GestureResponderEvent) => {
       // Zoomed in, vertical drags move along the body instead of scrolling the page.
       if (view.current.zoom > MIN_ZOOM || gesture.current.pinched) return false;
-      const dx = event.nativeEvent.pageX - gesture.current.pageX;
-      const dy = event.nativeEvent.pageY - gesture.current.pageY;
-      return Math.abs(dy) > Math.abs(dx) * 1.5;
+      return shouldYieldToScroll(
+        event.nativeEvent.pageX - gesture.current.pageX,
+        event.nativeEvent.pageY - gesture.current.pageY,
+      );
     },
     onResponderGrant: (event: GestureResponderEvent) => {
       const e = event.nativeEvent;
+      // Light the zone under the finger right away, before knowing if it is a tap.
+      const zone = zoneAt(e.locationX, e.locationY);
       gesture.current = {
         start: rotation.current,
         focus: view.current.focus,
@@ -258,13 +276,19 @@ export function Body3D({
         pinchDistance: 0,
         pinchZoom: view.current.zoom,
         pinched: false,
+        zone,
       };
+      setPressed(zone);
     },
     onResponderMove: (event: GestureResponderEvent) => {
       const e = event.nativeEvent;
       const g = gesture.current;
       const [a, b] = e.touches;
       if (a && b) {
+        if (g.zone) {
+          g.zone = null;
+          setPressed(null);
+        }
         const distance = Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY);
         if (!g.pinched || g.pinchDistance === 0) {
           g.pinched = true;
@@ -276,6 +300,11 @@ export function Body3D({
         return;
       }
       if (g.pinched) return; // lifting one finger after a pinch shouldn't spin the body
+      // It became a drag: drop the touch highlight.
+      if (g.zone && Math.hypot(e.pageX - g.pageX, e.pageY - g.pageY) >= TAP_MAX_MOVE_PX) {
+        g.zone = null;
+        setPressed(null);
+      }
       rotation.current = g.start + (e.pageX - g.pageX) * DRAG_SPEED;
       if (view.current.zoom > MIN_ZOOM) {
         view.current.focus = clamp(
@@ -288,17 +317,27 @@ export function Body3D({
     onResponderRelease: (event: GestureResponderEvent) => {
       const e = event.nativeEvent;
       const g = gesture.current;
+      setPressed(null);
       if (g.pinched) {
         if (view.current.zoom <= MIN_ZOOM + 0.05) resetView();
         else setZoomed(true);
         return;
       }
       if (isTap(e.pageX - g.pageX, e.pageY - g.pageY, e.timestamp - g.time)) {
-        const zone = size.width > 0 ? picker.current?.(g.x, g.y, size.width, size.height) : null;
-        if (zone) onSelect(zone);
+        // The model may have finished loading during the touch: pick again if needed.
+        const zone = g.zone ?? zoneAt(g.x, g.y);
+        if (zone) {
+          haptic('selection');
+          onSelect(zone);
+        }
         return;
       }
       setFacing(Math.abs(normalizeAngle(rotation.current)) < Math.PI / 2 ? 'front' : 'back');
+    },
+    // The scroll view (or the system) took the touch: no tap, no highlight left behind.
+    onResponderTerminate: () => {
+      gesture.current.zone = null;
+      setPressed(null);
     },
   };
 
@@ -343,6 +382,7 @@ export function Body3D({
                 source={source}
                 pains={pains}
                 selected={selected}
+                pressed={pressed}
                 palette={palette}
                 rotation={rotation}
               />
@@ -415,7 +455,7 @@ function ViewButton({
       hitSlop={6}
       onPress={onPress}
       testID={testID}
-      className="h-9 w-9 items-center justify-center rounded-full bg-ink-700 active:opacity-70"
+      className="h-11 w-11 items-center justify-center rounded-full bg-ink-700 active:opacity-70"
     >
       <Ionicons name={icon} size={17} color={theme.ink[200]} />
     </Pressable>

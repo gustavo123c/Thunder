@@ -14,12 +14,13 @@ import {
   planWeekAt,
   sessionDate,
 } from '@/domain/training/training-plan';
-import { SESSION_TITLES } from '@/domain/training/workout-generator';
+import { type RunWorkoutType, SESSION_TITLES } from '@/domain/training/workout-generator';
 import { formatPlanDay } from '@/lib/format';
 import { useThemeColors } from '@/theme/theme';
 
 import { setCompletedSessions } from '../api/plans.api';
 import { useDeletePlan, usePlan } from '../hooks/usePlan';
+import { SessionGuideSheet } from './SessionGuideSheet';
 
 const WEEK_KIND: Record<PlanWeekKind, string> = {
   build: '',
@@ -34,6 +35,7 @@ export function PlanView({ userId, goalTitle }: { userId: string; goalTitle: str
   const remove = useDeletePlan(userId);
   const [today] = useState(() => new Date());
   const [saving, setSaving] = useState(false);
+  const [guide, setGuide] = useState<RunWorkoutType | null>(null);
 
   if (plan.isPending) {
     return (
@@ -117,29 +119,43 @@ export function PlanView({ userId, goalTitle }: { userId: string; goalTitle: str
                 const isDone = done.has(session.key);
                 const title = SESSION_TITLES[session.type];
                 return (
-                  <Pressable
+                  <View
                     key={session.key}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: isDone }}
-                    accessibilityLabel={`${title}, ${session.durationMin} minutos`}
-                    onPress={() => void toggle(session.key)}
-                    className="flex-row items-center gap-3 border-b border-hairline py-3.5 active:opacity-60"
+                    className="flex-row items-center border-b border-hairline"
                   >
-                    <Text className="w-[92px] text-[13px] text-ink-400">
-                      {formatPlanDay(sessionDate(saved.startDate, session.dayOffset))}
-                    </Text>
-                    <Text
-                      className={`flex-1 text-[15px] ${isDone ? 'text-ink-400 line-through' : 'text-ink-50'}`}
+                    <Pressable
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: isDone }}
+                      accessibilityLabel={`${title}, ${session.durationMin} minutos`}
+                      onPress={() => void toggle(session.key)}
+                      className="flex-1 flex-row items-center gap-3 py-3.5 active:opacity-60"
                     >
-                      {title}
-                      <Text className="text-ink-400"> · {session.durationMin} min</Text>
-                    </Text>
-                    <Ionicons
-                      name={isDone ? 'checkmark-circle' : 'ellipse-outline'}
-                      size={20}
-                      color={isDone ? theme.accent : theme.ink[500]}
-                    />
-                  </Pressable>
+                      <Text className="w-[92px] text-[13px] text-ink-400">
+                        {formatPlanDay(sessionDate(saved.startDate, session.dayOffset))}
+                      </Text>
+                      <Text
+                        className={`flex-1 text-[15px] ${isDone ? 'text-ink-400 line-through' : 'text-ink-50'}`}
+                      >
+                        {title}
+                        <Text className="text-ink-400"> · {session.durationMin} min</Text>
+                      </Text>
+                      <Ionicons
+                        name={isDone ? 'checkmark-circle' : 'ellipse-outline'}
+                        size={20}
+                        color={isDone ? theme.accent : theme.ink[500]}
+                      />
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`O que é ${title}`}
+                      accessibilityHint="Abre a explicação deste treino"
+                      testID={`guide-${session.key}`}
+                      onPress={() => setGuide(session.type)}
+                      className="h-11 w-11 items-center justify-center active:opacity-60"
+                    >
+                      <Ionicons name="chevron-forward" size={18} color={theme.ink[400]} />
+                    </Pressable>
+                  </View>
                 );
               })}
             </View>
@@ -150,7 +166,7 @@ export function PlanView({ userId, goalTitle }: { userId: string; goalTitle: str
       <Text className="text-xs leading-5 text-ink-400">
         O treino de cada dia é montado na hora, com as dores marcadas no Check-up e o seu ritmo
         recente. Uma sessão é marcada como feita quando você termina a corrida dela; toque para
-        marcar ou desmarcar.
+        marcar ou desmarcar, ou na seta para entender o treino.
       </Text>
       <Pressable
         accessibilityRole="button"
@@ -159,6 +175,7 @@ export function PlanView({ userId, goalTitle }: { userId: string; goalTitle: str
       >
         <Text className="text-[15px] font-semibold text-danger">Excluir plano</Text>
       </Pressable>
+      <SessionGuideSheet type={guide} onClose={() => setGuide(null)} />
     </ScrollView>
   );
 }

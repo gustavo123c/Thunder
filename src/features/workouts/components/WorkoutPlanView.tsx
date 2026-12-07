@@ -10,6 +10,7 @@ import { formatRest } from '@/lib/format';
 import { useThemeColors } from '@/theme/theme';
 
 import { InfoSheet } from './InfoSheet';
+import { SessionGuideSheet } from './SessionGuideSheet';
 
 function itemMeta(item: WorkoutItem): string {
   const parts: string[] = [];
@@ -35,7 +36,11 @@ function adaptationLabel(plan: WorkoutPlan): string {
   return reduction > 0 ? `Adaptado · −${reduction}% de volume` : 'Adaptado para você';
 }
 
-type Sheet = { kind: 'adaptation' } | { kind: 'notes' } | { kind: 'block'; block: WorkoutBlock };
+type Sheet =
+  | { kind: 'adaptation' }
+  | { kind: 'notes' }
+  | { kind: 'guide' }
+  | { kind: 'block'; block: WorkoutBlock };
 
 /**
  * Scannable workout sheet: title and duration, one adaptation pill, a vertical timeline of
@@ -68,6 +73,17 @@ export function WorkoutPlanView({
             <Fact value={String(mainMinutes)} unit="min" label="principal" />
           ) : null}
         </View>
+        {plan.sessionType && plan.sessionType !== 'rest' ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityHint="Explica o que é este treino e como fazer"
+            onPress={() => setSheet({ kind: 'guide' })}
+            className="flex-row items-center gap-1 self-start active:opacity-60"
+          >
+            <Text className="text-[15px] font-semibold text-accent">Entenda este treino</Text>
+            <Ionicons name="chevron-forward" size={15} color={theme.accent} />
+          </Pressable>
+        ) : null}
         {plan.adaptations.length > 0 ? (
           <Pressable
             accessibilityRole="button"
@@ -128,6 +144,15 @@ export function WorkoutPlanView({
           ? sheet.block.items.map((item) => <ItemDetail key={item.name} item={item} />)
           : null}
       </InfoSheet>
+
+      <SessionGuideSheet
+        type={
+          sheet?.kind === 'guide' && plan.sessionType && plan.sessionType !== 'rest'
+            ? plan.sessionType
+            : null
+        }
+        onClose={close}
+      />
 
       <InfoSheet visible={sheet?.kind === 'notes'} title="Antes de treinar" onClose={close}>
         {plan.safetyNotes.map((note) => (

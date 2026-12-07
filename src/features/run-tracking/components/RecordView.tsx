@@ -73,18 +73,10 @@ export function RecordView({ userId, weightKg, workoutSteps = NO_STEPS }: Record
   }
 
   async function finishAndNavigate() {
-    const outcome = await controls.finish();
-    if (!outcome) return;
+    // Closes the run on the device only; the summary opens at once and uploads by itself.
+    if (!(await controls.finish())) return;
     haptic('success');
-    if (outcome.status === 'uploaded') {
-      router.push({ pathname: '/run/[id]', params: { id: outcome.runId, celebrate: '1' } });
-    } else {
-      Alert.alert(
-        'Corrida salva no aparelho',
-        'Sem conexão agora. Vamos enviá-la automaticamente assim que possível.',
-      );
-      router.push('/history');
-    }
+    router.push('/run/finished');
   }
 
   function confirmFinish() {

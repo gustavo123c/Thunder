@@ -94,7 +94,7 @@ describe('progress components', () => {
     queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false, gcTime: Infinity } },
     });
-    await render(<QueryClientProvider client={queryClient}>{node}</QueryClientProvider>);
+    return render(<QueryClientProvider client={queryClient}>{node}</QueryClientProvider>);
   }
 
   afterEach(() => queryClient.clear());
@@ -147,23 +147,52 @@ describe('progress components', () => {
     );
   });
 
-  it('celebrates a finished run with new medals and highlights', async () => {
+  it('celebrates a finished run from local data while it is still uploading', async () => {
     jest.mocked(unlockAchievements).mockClear();
     jest.mocked(fetchUnlockedAchievements).mockResolvedValue([]);
-    jest.mocked(fetchActivity).mockResolvedValue([daysAgo(0, 330, 8)]);
-    await renderWithQuery(<RunCelebration userId="u1" runId="r0" visible onClose={jest.fn()} />);
+    jest.mocked(fetchActivity).mockResolvedValue([]); // the upload hasn't reached the server
+    const local = daysAgo(0, 330, 8);
+    const run = { ...local, id: null, localId: 'local-1', route: [] };
+    const view = await renderWithQuery(
+      <RunCelebration userId="u1" run={run} closeLabel="Concluir" onClose={jest.fn()} />,
+    );
 
-    // The first new medal headlines the screen; the others are listed below.
-    expect(await screen.findByText('2 novas medalhas')).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: 'Primeira corrida' })).toBeOnTheScreen();
-    expect(screen.getByText('1ª')).toBeOnTheScreen(); // medal disc
-    expect(screen.getByText('Primeiros 5 km')).toBeOnTheScreen();
+    // Distance from the device right away; medals once the cached history is read.
+    expect(screen.getByLabelText('8,00')).toBeOnTheScreen();
+    expect(await screen.findByText('Medalha: Primeira corrida')).toBeOnTheScreen();
+    expect(screen.getByText('Medalha: Primeiros 5 km')).toBeOnTheScreen();
     expect(
       screen.getByText('Faltam 2,0 km na sua maior corrida para a medalha Primeiros 10 km.'),
     ).toBeOnTheScreen();
-    await waitFor(() =>
-      expect(unlockAchievements).toHaveBeenCalledWith('u1', ['first_run', 'first_5k'], 'r0'),
+    // Medals are stored only once the run has a server id.
+    expect(unlockAchievements).not.toHaveBeenCalled();
+
+    await view.rerender(
+      <QueryClientProvider client={queryClient}>
+        <RunCelebration
+          userId="u1"
+          run={{ ...run, id: 'r9' }}
+          closeLabel="Ver detalhes da corrida"
+          onClose={jest.fn()}
+        />
+      </QueryClientProvider>,
     );
+    await waitFor(() =>
+      expect(unlockAchievements).toHaveBeenCalledWith('u1', ['first_run', 'first_5k'], 'r9'),
+    );
+  });
+
+  it('shows a new 5 km record as a badge', async () => {
+    jest.mocked(fetchUnlockedAchievements).mockResolvedValue([
+      { id: 'first_run', unlockedAt: '2026-01-01T00:00:00Z' },
+      { id: 'first_5k', unlockedAt: '2026-01-01T00:00:00Z' },
+    ]);
+    jest.mocked(fetchActivity).mockResolvedValue([daysAgo(3, 340, 5)]);
+    const run = { ...daysAgo(0, 320, 5), id: 'r0', localId: 'local-2', route: [] };
+    await renderWithQuery(
+      <RunCelebration userId="u1" run={run} closeLabel="Concluir" onClose={jest.fn()} />,
+    );
+    expect(await screen.findByText('Novo recorde nos 5 km · 26:40')).toBeOnTheScreen();
   });
 
   it('shows the main goal progress bar', async () => {

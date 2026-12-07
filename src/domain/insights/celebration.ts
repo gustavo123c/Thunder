@@ -11,6 +11,7 @@ import {
   achievementInput,
   BEST_PACE_MIN_DISTANCE_M,
   computeAchievements,
+  FIVE_K_M,
   type RecordEntry,
 } from './records';
 
@@ -18,6 +19,8 @@ export type Highlight =
   | { kind: 'pace_vs_week'; percentFaster: number }
   | { kind: 'longest_run' }
   | { kind: 'best_pace' }
+  /** Fastest 5 km so far (time projected to 5 km at the run's average pace). */
+  | { kind: 'best_5k'; timeS: number }
   | { kind: 'next_medal'; achievement: Achievement; remaining: number };
 
 function paceOf(e: ActivityEntry): number | null {
@@ -67,6 +70,13 @@ export function celebrationHighlights(
   const previousPaces = others.map(paceOf).filter((p): p is number => p !== null);
 
   // Personal records (only meaningful with some history).
+  const fiveK = (e: ActivityEntry) =>
+    e.distanceM >= FIVE_K_M && e.movingTimeS > 0 ? e.movingTimeS * (FIVE_K_M / e.distanceM) : null;
+  const runFiveK = fiveK(run);
+  const previousFiveK = others.map(fiveK).filter((t): t is number => t !== null);
+  if (runFiveK !== null && previousFiveK.length > 0 && runFiveK < Math.min(...previousFiveK)) {
+    highlights.push({ kind: 'best_5k', timeS: runFiveK });
+  }
   if (others.length > 0 && run.distanceM > Math.max(...others.map((e) => e.distanceM))) {
     highlights.push({ kind: 'longest_run' });
   }

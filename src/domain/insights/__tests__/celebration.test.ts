@@ -73,3 +73,20 @@ describe('runs without recorded distance', () => {
     expect(celebrationHighlights(entries, 'gps-off', now)).toEqual([]);
   });
 });
+
+describe('best 5 km', () => {
+  it('celebrates the fastest 5 km so far', () => {
+    const entries = [run('old', at(20), 5, 330), run('new', at(27), 6, 320)];
+    expect(celebrationHighlights(entries, 'new', now, undefined, 4)).toContainEqual({
+      kind: 'best_5k',
+      timeS: 1600,
+    });
+  });
+
+  it('needs an earlier 5 km to compare with', () => {
+    const entries = [run('old', at(20), 3, 330), run('new', at(27), 5, 320)];
+    expect(
+      celebrationHighlights(entries, 'new', now, undefined, 4).map((h) => h.kind),
+    ).not.toContain('best_5k');
+  });
+});

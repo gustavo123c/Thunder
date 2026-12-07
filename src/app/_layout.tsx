@@ -13,7 +13,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { ToastHost } from '@/components/ui/Toast';
 import { AuthProvider, useSignOut } from '@/features/auth';
 import { queryClient } from '@/lib/query-client';
-import { modalTransition, stackTransition } from '@/navigation/transitions';
+import { modalTransition, stackTransition, summaryTransition } from '@/navigation/transitions';
 import { useAppGate } from '@/navigation/useAppGate';
 import { initMapbox } from '@/services/mapbox/init';
 import { AppThemeProvider } from '@/theme/AppThemeProvider';
@@ -78,6 +78,7 @@ function RootNavigator() {
           name="community"
           options={{ headerShown: true, title: 'Comunidade', headerBackTitle: 'Início' }}
         />
+        <Stack.Screen name="run/finished" options={summaryTransition(reduceMotion)} />
         <Stack.Screen
           name="run/[id]/index"
           options={{ headerShown: true, title: 'Corrida', headerBackTitle: 'Voltar' }}

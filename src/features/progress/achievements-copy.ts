@@ -1,5 +1,6 @@
 import type Ionicons from '@expo/vector-icons/Ionicons';
 
+import type { Highlight } from '@/domain/insights/celebration';
 import type { Achievement, AchievementId } from '@/domain/insights/records';
 import { formatDecimal } from '@/lib/format';
 
@@ -81,3 +82,16 @@ export const MEDAL_FACE: Record<AchievementId, { value: string; unit: string }> 
   km_100: { value: '100', unit: 'KM' },
   km_250: { value: '250', unit: 'KM' },
 };
+
+/** Personal-record badge text for the celebration and the share card ("Novo recorde nos 5 km · 26:40"). */
+export function recordBadges(
+  highlights: readonly Highlight[],
+  formatTime: (seconds: number) => string,
+): string[] {
+  return highlights.flatMap((h) => {
+    if (h.kind === 'best_5k') return [`Novo recorde nos 5 km · ${formatTime(h.timeS)}`];
+    if (h.kind === 'longest_run') return ['Maior distância até hoje'];
+    if (h.kind === 'best_pace') return ['Melhor pace até hoje'];
+    return [];
+  });
+}

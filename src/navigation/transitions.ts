@@ -31,3 +31,13 @@ export function tabTransition(reduceMotion: boolean) {
     },
   };
 }
+
+/** The post-run summary covers the whole screen and rises from the bottom. */
+export function summaryTransition(reduceMotion: boolean) {
+  return {
+    presentation: 'fullScreenModal' as const,
+    animation: reduceMotion ? ('fade' as const) : ('slide_from_bottom' as const),
+    animationDuration: duration.slow,
+    gestureEnabled: false,
+  };
+}

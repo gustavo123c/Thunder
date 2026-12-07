@@ -1,14 +1,17 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
+
+import { simplifyRoute } from '@/domain/geo/simplify';
 
 import { syncPendingRuns, uploadStoredRun } from '../api/run-upload.api';
 import { supabaseRunUploader } from '../api/supabase-run-uploader';
 import { defaultRunTitle } from '../run-title';
 import { locationTracker, runRecorder, runRepository } from '../services/recorder';
+import { useFinishedRunStore } from '../store/finished-run.store';
 import { useRunSessionStore } from '../store/run-session.store';
-import type { LocationPermission } from '../types';
+import type { LocationPermission, StoredRun } from '../types';
 
 /** Query key prefix invalidated whenever runs are uploaded. */
 export const RUNS_QUERY_KEY = ['runs'] as const;
@@ -68,10 +71,25 @@ export function useLocationPermission() {
   return { permission, request };
 }
 
-export type FinishOutcome =
-  | { status: 'uploaded'; runId: string }
-  /** Saved on the device; will be uploaded automatically later. */
-  | { status: 'pending' };
+/**
+ * Uploads a just-finished run without blocking the UI: the summary screen reads its status
+ * from the finished-run store. Offline, the run stays on the device and is retried later.
+ */
+async function uploadInBackground(finished: StoredRun, queryClient: QueryClient): Promise<void> {
+  const { setUpload } = useFinishedRunStore.getState();
+  try {
+    const runId = await uploadStoredRun(finished, {
+      repository: runRepository,
+      uploader: supabaseRunUploader,
+    });
+    setUpload(finished.session.id, 'uploaded', runId);
+    // Refresh history, feed, streak… in the background; nothing waits for it.
+    void queryClient.invalidateQueries({ queryKey: RUNS_QUERY_KEY });
+  } catch (uploadError) {
+    console.warn('[run-controls] upload deferred', uploadError);
+    setUpload(finished.session.id, 'pending');
+  }
+}
 
 type Pending = 'start' | 'pause' | 'resume' | 'finish' | 'discard' | null;
 
@@ -121,22 +139,26 @@ export function useRunControls({ userId, weightKg }: { userId: string; weightKg:
 
   const discard = () => run('discard', () => runRecorder.discard());
 
+  /**
+   * Closes the run on the device (fast, no network) and starts the upload in the
+   * background. The summary screen opens right away from the finished-run store.
+   */
   const finish = () =>
-    run('finish', async (): Promise<FinishOutcome> => {
+    run('finish', async (): Promise<true> => {
       const startedAt = runRecorder.snapshot().run?.session.periods[0]?.startedAt ?? Date.now();
+      const samples = runRecorder.snapshot().samples;
       const finished = await runRecorder.finish({ weightKg, title: defaultRunTitle(startedAt) });
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      try {
-        const runId = await uploadStoredRun(finished, {
-          repository: runRepository,
-          uploader: supabaseRunUploader,
-        });
-        await queryClient.invalidateQueries({ queryKey: RUNS_QUERY_KEY });
-        return { status: 'uploaded', runId };
-      } catch (uploadError) {
-        console.warn('[run-controls] upload deferred', uploadError);
-        return { status: 'pending' };
-      }
+      useFinishedRunStore.getState().set({
+        localId: finished.session.id,
+        title: finished.title ?? 'Corrida',
+        summary: finished.summary!,
+        route: simplifyRoute(samples, 5).map((s) => [s.longitude, s.latitude]),
+        upload: 'uploading',
+        runId: null,
+      });
+      void uploadInBackground(finished, queryClient);
+      return true;
     });
 
   return { start, pause, resume, finish, discard, pending, error };

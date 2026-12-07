@@ -14,15 +14,34 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
-const ASSETS = path.join(__dirname, '..', 'node_modules', 'react-native-body-highlighter', 'dist', 'assets');
+const ASSETS = path.join(
+  __dirname,
+  '..',
+  'node_modules',
+  'react-native-body-highlighter',
+  'dist',
+  'assets',
+);
 const OUT = path.join(__dirname, '..', 'src', 'features', 'health', 'anatomy-data.ts');
 
 // View boxes used by the library's wrappers.
 const SOURCES = [
   { sex: 'male', view: 'front', file: 'bodyFront', key: 'bodyFront', viewBox: '0 0 724 1448' },
   { sex: 'male', view: 'back', file: 'bodyBack', key: 'bodyBack', viewBox: '724 0 724 1448' },
-  { sex: 'female', view: 'front', file: 'bodyFemaleFront', key: 'bodyFemaleFront', viewBox: '-50 -40 734 1538' },
-  { sex: 'female', view: 'back', file: 'bodyFemaleBack', key: 'bodyFemaleBack', viewBox: '756 0 774 1448' },
+  {
+    sex: 'female',
+    view: 'front',
+    file: 'bodyFemaleFront',
+    key: 'bodyFemaleFront',
+    viewBox: '-50 -40 734 1538',
+  },
+  {
+    sex: 'female',
+    view: 'back',
+    file: 'bodyFemaleBack',
+    key: 'bodyFemaleBack',
+    viewBox: '756 0 774 1448',
+  },
 ];
 
 const CENTER_TOLERANCE = 14; // svg units
@@ -100,7 +119,10 @@ export type AnatomyDrawing = { viewBox: string; paths: AnatomyPath[] };
   fs.writeFileSync(OUT, `${header}\n${body}\n`);
   console.log(`wrote ${OUT}`);
   for (const [name, drawing] of Object.entries(result)) {
-    const counts = drawing.paths.reduce((acc, p) => ((acc[p.screenSide] = (acc[p.screenSide] ?? 0) + 1), acc), {});
+    const counts = drawing.paths.reduce(
+      (acc, p) => ((acc[p.screenSide] = (acc[p.screenSide] ?? 0) + 1), acc),
+      {},
+    );
     console.log(name, counts);
   }
 }

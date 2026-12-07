@@ -84,14 +84,14 @@ referências gerais listadas no app, mas **não foram validadas por um profissio
 
 ## Tecnologia
 
-| Camada      | Escolha                                                               |
-| ----------- | --------------------------------------------------------------------- |
-| App         | React Native + Expo SDK 58, Expo Router, TypeScript estrito           |
+| Camada      | Escolha                                                                |
+| ----------- | ---------------------------------------------------------------------- |
+| App         | React Native + Expo SDK 58, Expo Router, TypeScript estrito            |
 | Interface   | NativeWind (Tailwind), visual editorial claro (escuro opcional), Inter |
-| Estado      | TanStack Query (servidor) e Zustand (corrida em andamento)            |
-| Backend     | Supabase — Postgres + PostGIS, Auth, Storage e regras de acesso (RLS) |
-| Mapas e GPS | Mapbox, expo-location (segundo plano) e SQLite local                  |
-| Qualidade   | Jest + Testing Library, testes SQL de segurança, ESLint e Prettier    |
+| Estado      | TanStack Query (servidor) e Zustand (corrida em andamento)             |
+| Backend     | Supabase — Postgres + PostGIS, Auth, Storage e regras de acesso (RLS)  |
+| Mapas e GPS | Mapbox, expo-location (segundo plano) e SQLite local                   |
+| Qualidade   | Jest + Testing Library, testes SQL de segurança, ESLint e Prettier     |
 
 ## Como rodar
 

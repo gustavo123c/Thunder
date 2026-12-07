@@ -108,6 +108,34 @@ describe('syncWorkoutReminders', () => {
     expect(jest.mocked(replaceScheduledNotifications).mock.calls[3]![1]).toEqual([]);
   });
 
+  it('runs one reschedule at a time, so the latest plan always wins', async () => {
+    const log: string[] = [];
+    let release: () => void = () => undefined;
+    jest
+      .mocked(replaceScheduledNotifications)
+      .mockImplementationOnce(async (_prefix, items) => {
+        log.push(`start ${items.length}`);
+        await new Promise<void>((resolve) => {
+          release = resolve;
+        });
+        log.push('end first');
+      })
+      .mockImplementationOnce(async (_prefix, items) => {
+        log.push(`start ${items.length}`);
+      });
+    const first = syncWorkoutReminders(saved, { enabled: true, time: SEVEN }, NOW);
+    const second = syncWorkoutReminders(
+      { ...saved, completed: ['1-1'] },
+      { enabled: true, time: SEVEN },
+      NOW,
+    );
+    await Promise.resolve();
+    expect(log).toEqual([expect.stringMatching(/^start/)]);
+    release();
+    await Promise.all([first, second]);
+    expect(log).toEqual([log[0], 'end first', expect.stringMatching(/^start/)]);
+  });
+
   it('cancels on sign out only when reminders are on', async () => {
     const { cancelScheduledNotifications } = jest.requireMock(
       '@/services/notifications/notifications',

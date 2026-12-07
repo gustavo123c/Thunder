@@ -22,7 +22,7 @@ npm run lint                    # expo lint (React Compiler rules: no setState i
 npm test                        # jest (jest-expo)
 npx jest src/domain/training    # one folder / file
 npx jest path/to/file.test.tsx -t "test name"   # one test
-npm run format:check            # prettier (scripts/generate-anatomy.cjs is a known pre-existing warning)
+npm run format:check            # prettier
 npm run test:db                 # SQL/RLS tests, see below
 npm run db:types                # regenerate database.types.ts from the migrations (db:types:check = CI drift check)
 npm run test:e2e                # Maestro flows in .maestro/ (device + test account, see docs/E2E.md)

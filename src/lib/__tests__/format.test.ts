@@ -1,4 +1,9 @@
 import {
+  formatStepGoal,
+  formatStepRemaining,
+  formatStepSummary,
+  formatStepTitle,
+  spokenStep,
   formatGreeting,
   formatLongDay,
   formatWeekdayInitial,
@@ -208,5 +213,46 @@ describe('home header', () => {
   it('uses one letter per weekday', () => {
     expect(formatWeekdayInitial(new Date(2026, 10, 23))).toBe('S');
     expect(formatWeekdayInitial(new Date(2026, 10, 29))).toBe('D');
+  });
+});
+
+describe('workout steps', () => {
+  const rep = {
+    kind: 'work' as const,
+    name: 'Tiro',
+    rep: { index: 2, count: 6 },
+    goal: { type: 'distance' as const, meters: 400 },
+    estimateS: 100,
+  };
+  const recovery = {
+    kind: 'recovery' as const,
+    name: 'Recuperação',
+    how: 'trotando',
+    goal: { type: 'time' as const, seconds: 120 },
+    estimateS: 120,
+  };
+
+  it('titles and summarizes steps', () => {
+    expect(formatStepTitle(rep)).toBe('Tiro 2 de 6');
+    expect(formatStepSummary(recovery)).toBe('Recuperação · 2 min trotando');
+  });
+
+  it('formats goals', () => {
+    expect(formatStepGoal({ type: 'distance', meters: 1000 })).toBe('1 km');
+    expect(formatStepGoal({ type: 'distance', meters: 1500 })).toBe('1,5 km');
+    expect(formatStepGoal({ type: 'time', seconds: 90 })).toBe('1:30');
+    expect(formatStepGoal({ type: 'time', seconds: 45 })).toBe('45 s');
+    expect(formatStepGoal({ type: 'time', seconds: 840 })).toBe('14 min');
+  });
+
+  it('formats what is left as a live number', () => {
+    expect(formatStepRemaining({ type: 'time', seconds: 104.2 })).toBe('1:45');
+    expect(formatStepRemaining({ type: 'distance', meters: 229.4 })).toBe('230 m');
+    expect(formatStepRemaining({ type: 'distance', meters: 1204 })).toBe('1,20 km');
+  });
+
+  it('speaks a step', () => {
+    expect(spokenStep(rep)).toBe('Tiro 2 de 6. 400 metros.');
+    expect(spokenStep(recovery)).toBe('Recuperação. 2 minutos, trotando.');
   });
 });

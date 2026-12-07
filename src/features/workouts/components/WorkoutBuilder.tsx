@@ -12,6 +12,7 @@ import { TextField } from '@/components/ui/TextField';
 import { Label } from '@/components/ui/Typography';
 import { describeRegion, type PainEntry } from '@/domain/health/body-regions';
 import type { Recurrence } from '@/domain/health/pain-history';
+import { expandWorkout } from '@/domain/run-session/workout-steps';
 import { CUSTOM_GOAL_MAX_LENGTH } from '@/domain/training/custom-goal';
 import { type GoalSuggestion, suggestionsForGoal } from '@/domain/training/goal-suggestions';
 import type { PlanSession } from '@/domain/training/training-plan';
@@ -284,6 +285,7 @@ export function WorkoutBuilder({
       planSessionKey: workout.planSessionKey,
       forPain: pains.length > 0,
       steps: workout.plan.blocks.map((block) => ({ title: block.title, minutes: block.minutes })),
+      runSteps: expandWorkout(workout.plan),
     });
     router.navigate('/record');
   }

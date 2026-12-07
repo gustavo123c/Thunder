@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import type { RunStep } from '@/domain/run-session/workout-steps';
+
 /** A generated workout the runner tapped "Iniciar este treino" on. */
 export type ActiveWorkout = {
   id: string;
@@ -10,6 +12,8 @@ export type ActiveWorkout = {
   forPain: boolean;
   /** Timeline (title + minutes per step) for spoken cues; absent in older stored state. */
   steps?: { title: string; minutes: number }[];
+  /** Step-by-step sequence for the record screen ("Tiro 2 de 6"); absent in older state. */
+  runSteps?: RunStep[];
   /** Plan session this workout fulfils ("week-session"), marked done when the run is saved. */
   planSessionKey?: string;
   startedAt: number; // epoch ms

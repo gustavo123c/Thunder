@@ -1,3 +1,6 @@
+import { useMemo } from 'react';
+
+import { stepsFromBlocks } from '@/domain/run-session/workout-steps';
 import { useUserId } from '@/features/auth';
 import { useProfile } from '@/features/profile';
 import { RecordView } from '@/features/run-tracking';
@@ -8,12 +11,11 @@ export default function RecordScreen() {
   const { data: profile } = useProfile(userId);
   const active = useActiveWorkoutStore((s) => s.active);
   const workout = currentActiveWorkout(active);
-
-  return (
-    <RecordView
-      userId={userId}
-      weightKg={profile?.weightKg ?? null}
-      workoutSteps={workout?.steps}
-    />
+  // Workouts started before step-by-step tracking only have "title + minutes" blocks.
+  const steps = useMemo(
+    () => (workout ? (workout.runSteps ?? stepsFromBlocks(workout.steps ?? [])) : undefined),
+    [workout],
   );
+
+  return <RecordView userId={userId} weightKg={profile?.weightKg ?? null} workoutSteps={steps} />;
 }

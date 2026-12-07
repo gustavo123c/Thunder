@@ -1,3 +1,5 @@
+import type { RunStep, StepGoal } from '@/domain/run-session/workout-steps';
+
 /**
  * Display formatters. All inputs use SI units (meters, seconds, s/km),
  * matching how values are stored in the database and computed in `domain/`.
@@ -266,4 +268,52 @@ export function formatGreeting(date: Date, fullName: string | null | undefined):
 /** Single-letter weekday for the week strip (Monday first): "S", "T", "Q", "Q", "S", "S", "D". */
 export function formatWeekdayInitial(date: Date): string {
   return WEEKDAYS_LONG[date.getDay()]!.charAt(0).toUpperCase();
+}
+
+// ---------------------------------------------------------------------------
+// Workout steps on the record screen
+// ---------------------------------------------------------------------------
+
+/** "Tiro 2 de 6", "Recuperação", "Aquecimento". */
+export function formatStepTitle(step: Pick<RunStep, 'name' | 'rep'>): string {
+  return step.rep ? `${step.name} ${step.rep.index} de ${step.rep.count}` : step.name;
+}
+
+/** A step's goal: "400 m", "1,2 km", "90 s", "2 min", "14 min", "1:30". */
+export function formatStepGoal(goal: StepGoal): string {
+  if (goal.type === 'distance') {
+    return goal.meters >= 1000
+      ? `${formatDecimal(goal.meters / 1000, goal.meters % 1000 === 0 ? 0 : 1)} km`
+      : `${Math.round(goal.meters)} m`;
+  }
+  const s = Math.round(goal.seconds);
+  if (s < 60) return `${s} s`;
+  return s % 60 === 0 ? `${s / 60} min` : `${Math.floor(s / 60)}:${pad2(s % 60)}`;
+}
+
+/** What is left of the step, as a big live number: "1:45", "230 m", "1,20 km". */
+export function formatStepRemaining(remaining: StepGoal): string {
+  if (remaining.type === 'distance') {
+    const m = Math.max(0, remaining.meters);
+    return m >= 1000 ? `${formatDecimal(Math.floor(m / 10) / 100, 2)} km` : `${Math.ceil(m)} m`;
+  }
+  const s = Math.max(0, Math.ceil(remaining.seconds));
+  return `${Math.floor(s / 60)}:${pad2(s % 60)}`;
+}
+
+/** "Recuperação · 2 min trotando", "Tiro 3 de 6 · 400 m". */
+export function formatStepSummary(step: RunStep): string {
+  return `${formatStepTitle(step)} · ${formatStepGoal(step.goal)}${step.how ? ` ${step.how}` : ''}`;
+}
+
+function spokenGoal(goal: StepGoal): string {
+  return goal.type === 'time'
+    ? spokenDuration(goal.seconds)
+    : spokenText(formatStepGoal(goal).replace(',', ' vírgula '));
+}
+
+/** Spoken when a step starts: "Tiro 1 de 6. 400 metros." / "Recuperação. 2 minutos, trotando." */
+export function spokenStep(step: RunStep): string {
+  const how = step.how ? `, ${step.how}` : '';
+  return `${formatStepTitle(step)}. ${spokenGoal(step.goal)}${how}.`;
 }

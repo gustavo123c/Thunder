@@ -13,28 +13,33 @@ import { samplesToMultiLineString } from '@/domain/geo/geojson';
 import { isActive } from '@/domain/run-session/run-session';
 import { hasRecordedDistance } from '@/domain/metrics/recorded-distance';
 import type { CueStep } from '@/domain/run-session/voice-cues';
+import type { RunStep } from '@/domain/run-session/workout-steps';
 import { isExpoGo } from '@/lib/runtime';
 import { useThemeColors } from '@/theme/theme';
 
 import { useLiveMetrics } from '../hooks/useLiveMetrics';
 import { useLocationPermission, useRunControls } from '../hooks/useRunTracking';
 import { useVoiceCues } from '../hooks/useVoiceCues';
+import { useWorkoutSteps } from '../hooks/useWorkoutSteps';
 import { useRunSessionStore } from '../store/run-session.store';
 import { useVoiceSettings } from '../store/voice-settings.store';
 import { LiveStats } from './LiveStats';
 import { PermissionNotice } from './PermissionNotice';
 import { RunControls } from './RunControls';
+import { WorkoutStepBanner } from './WorkoutStepBanner';
 
 /** Runs shorter than this are probably accidental; offer to discard instead of saving. */
 
 type RecordViewProps = {
   userId: string;
   weightKg: number | null;
-  /** Steps of the workout started from the Treino tab, for spoken step changes. */
-  workoutSteps?: readonly CueStep[];
+  /** Steps of the workout started from the Treino tab, followed on screen and by voice. */
+  workoutSteps?: readonly RunStep[];
 };
 
-const NO_STEPS: readonly CueStep[] = [];
+const NO_STEPS: readonly RunStep[] = [];
+/** Step changes are announced by useWorkoutSteps; voice cues only speak the laps. */
+const NO_CUE_STEPS: readonly CueStep[] = [];
 
 export function RecordView({ userId, weightKg, workoutSteps = NO_STEPS }: RecordViewProps) {
   const theme = useThemeColors();
@@ -49,7 +54,8 @@ export function RecordView({ userId, weightKg, workoutSteps = NO_STEPS }: Record
   const active = isActive(run?.session);
   const status = run?.session.status ?? null;
   const liveStatus = active ? (status === 'paused' ? 'paused' : 'running') : 'idle';
-  useVoiceCues(metrics, liveStatus, workoutSteps);
+  useVoiceCues(metrics, liveStatus, NO_CUE_STEPS);
+  const stepState = useWorkoutSteps(workoutSteps, metrics, liveStatus);
   const voiceOn = useVoiceSettings((s) => s.enabled);
   const toggleVoice = useVoiceSettings((s) => s.toggle);
 
@@ -118,16 +124,25 @@ export function RecordView({ userId, weightKg, workoutSteps = NO_STEPS }: Record
     <View className="flex-1 bg-ink-900">
       <View className="flex-[0.8]">
         <RouteMap route={active ? route : null} followUser />
-        {isExpoGo ? (
-          <SafeAreaView edges={['top']} className="absolute left-0 right-0 top-0 items-center">
-            <View className="mt-2 flex-row items-center gap-1.5 rounded-full bg-ink-800/90 px-3 py-1.5">
+        <SafeAreaView
+          edges={['top']}
+          pointerEvents="box-none"
+          className="absolute left-0 right-0 top-0 gap-2 px-4"
+        >
+          {isExpoGo ? (
+            <View className="mt-2 flex-row items-center gap-1.5 self-center rounded-full bg-ink-800/90 px-3 py-1.5">
               <Ionicons name="flask-outline" size={12} color={theme.ink[400]} />
               <Text className="text-[11px] text-ink-300">
                 Modo de teste · mantenha o app aberto durante a corrida
               </Text>
             </View>
-          </SafeAreaView>
-        ) : null}
+          ) : null}
+          {stepState ? (
+            <View className={isExpoGo ? '' : 'mt-2'}>
+              <WorkoutStepBanner steps={workoutSteps} state={stepState} />
+            </View>
+          ) : null}
+        </SafeAreaView>
       </View>
 
       <View className="gap-8 bg-ink-900 px-6 pb-8 pt-12">

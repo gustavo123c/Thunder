@@ -1,6 +1,14 @@
 import type { ZoneRef } from '@/domain/health/body-zones';
 
-import { isTap, pickNear, shouldYieldToScroll, zoneFromHits } from '../components/body3d/pick';
+import {
+  dragDelta,
+  isTap,
+  pickNear,
+  shouldYieldToScroll,
+  TAP_MAX_MOVE_PX,
+  touchPoint,
+  zoneFromHits,
+} from '../components/body3d/pick';
 
 const hit = (zone?: string) => ({ object: { userData: zone ? { zone } : {} } });
 
@@ -17,13 +25,38 @@ describe('3D picking', () => {
     expect(zoneFromHits([])).toBeNull();
   });
   it('tells taps from drags', () => {
-    expect(isTap(3, 2, 120)).toBe(true);
-    expect(isTap(30, 0, 120)).toBe(false);
-    expect(isTap(0, 0, 900)).toBe(false);
+    expect(isTap(3, 2)).toBe(true);
+    expect(isTap(30, 0)).toBe(false);
   });
-  it('accepts a real finger tap: a little roll and a slower press', () => {
-    expect(isTap(9, 5, 120)).toBe(true);
-    expect(isTap(2, 2, 550)).toBe(true);
+  it('accepts a real finger tap with a little roll', () => {
+    expect(isTap(9, 5)).toBe(true);
+  });
+});
+
+describe('drag dead zone', () => {
+  it('does not turn or pan the body while the finger stays within the tap radius', () => {
+    expect(dragDelta(0, 0.012)).toBe(0);
+    expect(dragDelta(TAP_MAX_MOVE_PX - 1, 0.012)).toBe(0);
+    expect(dragDelta(-TAP_MAX_MOVE_PX, 0.012)).toBe(0);
+  });
+  it('starts from zero past the radius, in the drag direction', () => {
+    expect(dragDelta(TAP_MAX_MOVE_PX + 10, 0.5)).toBeCloseTo(5);
+    expect(dragDelta(-(TAP_MAX_MOVE_PX + 10), 0.5)).toBeCloseTo(-5);
+  });
+});
+
+describe('touch point', () => {
+  const rect = { left: 20, top: 300, width: 350, height: 420 };
+  it('uses the page position relative to the body view', () => {
+    expect(touchPoint({ x: 120, y: 500 }, { x: 999, y: 999 }, rect)).toEqual({ x: 100, y: 200 });
+  });
+  it('falls back to the location without a rect or when the result is off the view', () => {
+    expect(touchPoint({ x: 120, y: 500 }, { x: 7, y: 8 }, null)).toEqual({ x: 7, y: 8 });
+    expect(touchPoint({ x: 5, y: 500 }, { x: 7, y: 8 }, rect)).toEqual({ x: 7, y: 8 });
+    expect(touchPoint({ x: 120, y: 500 }, { x: 7, y: 8 }, { ...rect, width: 0 })).toEqual({
+      x: 7,
+      y: 8,
+    });
   });
 });
 

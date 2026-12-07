@@ -1,0 +1,49 @@
+# Edit the active plan (reorder by dragging, move a session to another day) and restore
+# the original. Needs a generated plan (plans built from scratch have no original).
+appId: app.thunder.run
+name: Plano → reordenar, mudar dia, restaurar
+---
+- runFlow: ../subflows/ensure-signed-in.yaml
+- scrollUntilVisible:
+    element: 'Ver plano'
+    direction: DOWN
+- tapOn: 'Ver plano'
+- extendedWaitUntil:
+    visible:
+      id: 'plan-edit-toggle'
+    timeout: 15000
+- tapOn:
+    id: 'plan-edit-toggle'
+
+# Reorder: drag the first session's handle down one row.
+- swipe:
+    from:
+      id: 'drag-0'
+    direction: DOWN
+    duration: 800
+- waitForAnimationToEnd
+
+# Change day: open the first session and pick another day of the week.
+- tapOn:
+    id: 'session-.*'
+    index: 0
+- tapOn:
+    id: 'session-move'
+- tapOn:
+    id: 'day-[0-9]+'
+    index: 1
+- waitForAnimationToEnd
+- assertVisible:
+    id: 'edited-.*'
+
+# Restore the original plan.
+- scrollUntilVisible:
+    element:
+      id: 'plan-restore'
+    direction: DOWN
+- tapOn:
+    id: 'plan-restore'
+- tapOn: 'Restaurar'
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: 'edited-.*'

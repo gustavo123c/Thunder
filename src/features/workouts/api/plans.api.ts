@@ -1,8 +1,8 @@
 import type { TrainingPlan } from '@/domain/training/training-plan';
 import type { RunnerGoal } from '@/domain/types/profile';
 import type { TrainingLevel } from '@/domain/training/workout-generator';
-import type { Json } from '@/services/supabase/database.types';
 import { supabase } from '@/services/supabase/client';
+import { toJsonb } from '@/services/supabase/db-values';
 
 export type SavedPlan = {
   id: string;
@@ -77,8 +77,8 @@ export async function insertPlan(userId: string, plan: NewPlan): Promise<void> {
     weeks: plan.plan.weeks.length,
     sessions_per_week: Math.min(7, sessionsPerWeek),
     start_date: plan.startDate,
-    plan: plan.plan as unknown as Json,
-    original_plan: plan.original as unknown as Json,
+    plan: toJsonb(plan.plan),
+    original_plan: plan.original ? toJsonb(plan.original) : null,
     is_active: false,
   });
   // 23505 on the primary key: an earlier attempt already saved it.
@@ -95,7 +95,7 @@ export async function updatePlan(planId: string, patch: PlanPatch): Promise<void
   const { error } = await supabase
     .from('training_plans')
     .update({
-      ...(patch.plan ? { plan: patch.plan as unknown as Json } : {}),
+      ...(patch.plan ? { plan: toJsonb(patch.plan) } : {}),
       ...(patch.name !== undefined ? { name: patch.name } : {}),
       ...(patch.startDate ? { start_date: patch.startDate } : {}),
       updated_at: new Date().toISOString(),

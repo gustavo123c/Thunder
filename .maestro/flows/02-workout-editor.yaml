@@ -1,0 +1,40 @@
+# Build a workout in the editor from a template and save it to "Meus treinos".
+appId: app.thunder.run
+name: Editor de treino → salvar
+---
+- runFlow: ../subflows/ensure-signed-in.yaml
+- tapOn: 'Treino'
+- scrollUntilVisible:
+    element:
+      id: 'create-workout'
+    direction: DOWN
+- tapOn:
+    id: 'create-workout'
+- extendedWaitUntil:
+    visible:
+      id: 'workout-title'
+    timeout: 10000
+- tapOn:
+    id: 'template-intervals'
+- evalScript: ${output.title = 'E2E ' + Date.now()}
+- tapOn:
+    id: 'workout-title'
+- eraseText: 60
+- inputText: ${output.title}
+- hideKeyboard
+- assertVisible:
+    id: 'workout-estimate'
+- assertNotVisible:
+    id: 'workout-issues'
+- scrollUntilVisible:
+    element:
+      id: 'workout-save'
+    direction: DOWN
+- tapOn:
+    id: 'workout-save'
+# Back on the Treino tab, the new workout is listed under "Meus treinos".
+- scrollUntilVisible:
+    element:
+      text: ${output.title}
+    direction: DOWN
+- assertVisible: ${output.title}

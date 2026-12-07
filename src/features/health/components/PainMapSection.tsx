@@ -18,7 +18,7 @@ import type { BodySex } from '@/domain/types/profile';
 import { useThemeColors } from '@/theme/theme';
 
 import { useOpenPains, usePainHistory, useResolvePain, useSetPain } from '../hooks/usePains';
-import { getBody3D, unavailableReason } from './body3d';
+import { getBody3D, reportBody3DFallback, unavailableReason } from './body3d';
 import { BodyMap, PAIN_COLORS, PainLegend } from './BodyMap';
 import { PainSheet } from './PainSheet';
 
@@ -47,6 +47,7 @@ export function PainMapSection({
   const use3D = Body3D !== null && failure === null;
   const onUnavailable = useCallback((error: unknown) => {
     console.warn('[Body3D] falling back to the 2D map:', error);
+    reportBody3DFallback('render_failed', error);
     setFailure({ error });
   }, []);
   const [showList, setShowList] = useState(false);

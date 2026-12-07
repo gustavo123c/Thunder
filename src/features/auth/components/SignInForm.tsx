@@ -28,6 +28,7 @@ export function SignInForm() {
     <View className="gap-4">
       <TextField
         label="E-mail"
+        testID="sign-in-email"
         value={email}
         onChangeText={setEmail}
         error={fieldErrors.email}
@@ -42,6 +43,7 @@ export function SignInForm() {
       <TextField
         ref={passwordRef}
         label="Senha"
+        testID="sign-in-password"
         value={password}
         onChangeText={setPassword}
         error={fieldErrors.password}
@@ -54,7 +56,12 @@ export function SignInForm() {
 
       <FormMessage message={signIn.isError ? getAuthErrorMessage(signIn.error) : null} />
 
-      <Button label="Entrar" onPress={handleSubmit} loading={signIn.isPending} />
+      <Button
+        label="Entrar"
+        onPress={handleSubmit}
+        loading={signIn.isPending}
+        testID="sign-in-submit"
+      />
 
       <View className="flex-row justify-center gap-1">
         <Text className="text-ink-300">Ainda não tem conta?</Text>

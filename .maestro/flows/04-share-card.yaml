@@ -1,0 +1,30 @@
+# Open the latest run from Histórico and its share card (stops before the system share sheet).
+appId: app.thunder.run
+name: Corrida → card de compartilhamento
+---
+- runFlow: ../subflows/ensure-signed-in.yaml
+- tapOn: 'Histórico'
+- extendedWaitUntil:
+    visible:
+      id: 'run-card'
+    timeout: 15000
+- tapOn:
+    id: 'run-card'
+    index: 0
+- scrollUntilVisible:
+    element:
+      id: 'share-run'
+    direction: DOWN
+- tapOn:
+    id: 'share-run'
+- extendedWaitUntil:
+    visible:
+      id: 'share-card'
+    timeout: 15000
+- assertVisible:
+    id: 'share-preview'
+- tapOn:
+    id: 'share-theme-.*'
+    index: 1
+- assertVisible:
+    id: 'share-card'

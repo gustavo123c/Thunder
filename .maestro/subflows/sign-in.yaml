@@ -1,0 +1,11 @@
+appId: app.thunder.run
+---
+- tapOn:
+    id: 'sign-in-email'
+- inputText: ${THUNDER_EMAIL}
+- tapOn:
+    id: 'sign-in-password'
+- inputText: ${THUNDER_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: 'sign-in-submit'

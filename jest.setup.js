@@ -14,6 +14,16 @@ jest.mock('expo-crypto', () => ({
   randomUUID: () => require('node:crypto').randomUUID(),
 }));
 
+// The Sentry SDK ships ESM and native code; monitoring is off in tests anyway (no DSN).
+// src/services/monitoring/__tests__ mocks it with assertions of its own.
+jest.mock('@sentry/react-native', () => ({
+  init: jest.fn(),
+  setUser: jest.fn(),
+  wrap: (root) => root,
+  withScope: jest.fn(),
+  captureMessage: jest.fn(),
+}));
+
 jest.mock('@/features/health/components/body3d/availability', () => ({ hasGL: () => true }));
 
 // The 3D body needs a GL context (expo-gl); tests get a stand-in with the same props.

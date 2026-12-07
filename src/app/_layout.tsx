@@ -16,11 +16,13 @@ import { queryClient } from '@/lib/query-client';
 import { modalTransition, stackTransition, summaryTransition } from '@/navigation/transitions';
 import { useAppGate } from '@/navigation/useAppGate';
 import { initMapbox } from '@/services/mapbox/init';
+import { initMonitoring, wrapRoot } from '@/services/monitoring';
 import { AppThemeProvider } from '@/theme/AppThemeProvider';
 import { useBrandFonts } from '@/theme/fonts';
 import { useReduceMotion } from '@/theme/motion';
 import { useThemeColors } from '@/theme/theme';
 
+initMonitoring();
 void SplashScreen.preventAutoHideAsync();
 initMapbox();
 
@@ -191,7 +193,7 @@ function ThemedNavigation({ children }: { children: ReactNode }) {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   // Keep the splash screen until the brand fonts are ready.
   const fontsReady = useBrandFonts();
   if (!fontsReady) return null;
@@ -211,3 +213,5 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+export default wrapRoot(RootLayout);

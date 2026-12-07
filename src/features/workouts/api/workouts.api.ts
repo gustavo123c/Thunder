@@ -3,14 +3,17 @@ import { randomUUID } from 'expo-crypto';
 import { BODY_REGIONS, type BodyRegion } from '@/domain/health/body-regions';
 import type { WorkoutPlan, WorkoutRequest } from '@/domain/training/workout-generator';
 import { supabase } from '@/services/supabase/client';
-import type { Json, WorkoutFeedback } from '@/services/supabase/database.types';
+import { oneOf, toJsonb } from '@/services/supabase/db-values';
 
-export type { WorkoutFeedback };
+export const WORKOUT_FEEDBACKS = ['helped', 'neutral', 'discomfort'] as const;
+export type WorkoutFeedback = (typeof WORKOUT_FEEDBACKS)[number];
+
+const GENERATORS = ['rules', 'ai'] as const;
 
 export type SavedWorkout = {
   id: string;
   createdAt: string;
-  generator: 'rules' | 'ai';
+  generator: (typeof GENERATORS)[number];
   plan: WorkoutPlan;
   /** Body regions that hurt when the workout was generated. */
   painRegions: BodyRegion[];
@@ -48,8 +51,8 @@ export async function saveWorkout(
     id,
     user_id: userId,
     generator: 'rules',
-    request: request as unknown as Json,
-    plan: plan as unknown as Json,
+    request: toJsonb(request),
+    plan: toJsonb(plan),
   });
   if (error) throw error;
 }
@@ -67,10 +70,10 @@ export async function fetchRecentWorkouts(userId: string, limit = 20): Promise<S
     .map((row) => ({
       id: row.id,
       createdAt: row.created_at,
-      generator: row.generator,
+      generator: oneOf(row.generator, GENERATORS) ?? 'rules',
       plan: row.plan as unknown as WorkoutPlan,
       painRegions: painRegionsOf(row.request),
-      feedback: row.feedback,
+      feedback: oneOf(row.feedback, WORKOUT_FEEDBACKS),
     }));
 }
 

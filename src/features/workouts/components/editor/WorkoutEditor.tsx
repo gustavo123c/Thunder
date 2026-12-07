@@ -253,7 +253,7 @@ export function WorkoutEditor({
               ))}
             </View>
           ) : null}
-          <Button label={saveLabel} onPress={save} />
+          <Button label={saveLabel} onPress={save} testID="workout-save" />
           {footer}
         </View>
       </ScrollView>

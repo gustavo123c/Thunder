@@ -49,3 +49,10 @@ jobs:
       - name: Install the PostgreSQL client
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       - run: bash scripts/test-db.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # database.types.ts must be exactly what supabase/migrations generate.
+      - run: npm run db:types:check

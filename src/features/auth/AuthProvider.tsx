@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 
 import { queryClient } from '@/lib/query-client';
+import { setMonitoringUser } from '@/services/monitoring';
 import { supabase } from '@/services/supabase/client';
 
 type AuthState = {
@@ -37,6 +38,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       subscription.subscription.unsubscribe();
     };
   }, []);
+
+  // Crash reports carry only the anonymous auth id, never the e-mail or name.
+  const userId = session?.user.id ?? null;
+  useEffect(() => {
+    setMonitoringUser(userId);
+  }, [userId]);
 
   const value = useMemo(() => ({ session, isRestoring }), [session, isRestoring]);
 

@@ -80,6 +80,7 @@ export function RunCard({
       {header}
       <PressableScale
         scaleTo={0.985}
+        testID="run-card"
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={`${run.title}, ${formatRunDate(run.startedAt)}, ${
           recorded ? `${distance} km` : 'sem distância registrada'

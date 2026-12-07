@@ -1,0 +1,16 @@
+# Opens the app and signs in with the test account when the sign-in screen shows up.
+# Credentials come from the command line: -e THUNDER_EMAIL=... -e THUNDER_PASSWORD=...
+appId: app.thunder.run
+---
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 15000
+- runFlow:
+    when:
+      visible:
+        id: 'sign-in-email'
+    file: sign-in.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'home-screen'
+    timeout: 30000

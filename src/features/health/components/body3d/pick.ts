@@ -12,13 +12,44 @@ export function zoneFromHits(hits: readonly Hit[]): ZoneRef | null {
   return parseZoneName(first.object.userData.zone);
 }
 
-/** Finger tap vs drag: a real finger rolls a few px and can rest ~½ s on the glass. */
+/** Finger tap vs drag: a real finger rolls a few px on the glass. */
 export const TAP_MAX_MOVE_PX = 12;
-export const TAP_MAX_MS = 700;
 
-/** A touch is a tap (not a drag) when it barely moved and wasn't held long. */
-export function isTap(dx: number, dy: number, durationMs: number): boolean {
-  return Math.hypot(dx, dy) < TAP_MAX_MOVE_PX && durationMs < TAP_MAX_MS;
+/**
+ * A touch is a tap (not a drag) when it barely moved. How long the finger rested doesn't
+ * matter: the zone under it lights up at once, so lifting it must select that zone (a time
+ * limit made slow, deliberate taps light the zone and then do nothing).
+ */
+export function isTap(dx: number, dy: number): boolean {
+  return Math.hypot(dx, dy) < TAP_MAX_MOVE_PX;
+}
+
+/**
+ * How far a drag of `delta` px turns (or pans) the body. Nothing until the finger leaves the
+ * tap radius, so a tap's jitter doesn't move the body under the finger (the zone that lit up
+ * stays where it was); past it the movement starts from zero instead of jumping.
+ */
+export function dragDelta(delta: number, perPx: number): number {
+  const beyond = Math.abs(delta) - TAP_MAX_MOVE_PX;
+  return beyond > 0 ? Math.sign(delta) * beyond * perPx : 0;
+}
+
+type Point = { x: number; y: number };
+type Rect = { left: number; top: number; width: number; height: number };
+
+/**
+ * The touch point inside the body view. `locationX/Y` are relative to whichever child view
+ * received the touch (the GL surface or R3F's touch overlay), so prefer the page position
+ * minus the view's own page rect, and fall back to `location` when the rect is missing or
+ * the result lands outside the view.
+ */
+export function touchPoint(page: Point, location: Point, rect: Rect | null | undefined): Point {
+  if (rect && rect.width > 0 && rect.height > 0) {
+    const x = page.x - rect.left;
+    const y = page.y - rect.top;
+    if (x >= 0 && y >= 0 && x <= rect.width && y <= rect.height) return { x, y };
+  }
+  return location;
 }
 
 /**

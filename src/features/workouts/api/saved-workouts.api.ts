@@ -1,5 +1,5 @@
 import { isWorkout, type Workout } from '@/domain/training/workout-model';
-import type { Json } from '@/services/supabase/database.types';
+import { toJsonb } from '@/services/supabase/db-values';
 import { supabase } from '@/services/supabase/client';
 
 /** A workout the runner built or kept, outside any plan. */
@@ -36,7 +36,7 @@ export async function upsertSavedWorkout(
 ): Promise<void> {
   const fields = {
     title: entry.workout.title.trim(),
-    workout: entry.workout as unknown as Json,
+    workout: toJsonb(entry.workout),
     favorite: entry.favorite,
   };
   const { data, error } = await supabase

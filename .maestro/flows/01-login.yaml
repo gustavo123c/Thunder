@@ -1,0 +1,17 @@
+# Sign in from a fresh install and land on Início.
+appId: app.thunder.run
+name: Login → Início
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: 'sign-in-email'
+    timeout: 30000
+- runFlow: ../subflows/sign-in.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'home-screen'
+    timeout: 30000
+- assertVisible: 'Início'
+- assertVisible: 'Treino'

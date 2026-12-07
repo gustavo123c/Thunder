@@ -1,11 +1,13 @@
 import {
   BODY_REGIONS,
+  BODY_SIDES,
   type BodyRegion,
   type BodySide,
   type PainEntry,
 } from '@/domain/health/body-regions';
 import type { PainEpisode } from '@/domain/health/pain-history';
 import { supabase } from '@/services/supabase/client';
+import { oneOf } from '@/services/supabase/db-values';
 
 export type PainLog = PainEntry & { id: string; createdAt: string };
 
@@ -27,7 +29,7 @@ export async function fetchOpenPains(userId: string): Promise<PainLog[]> {
     .map((row) => ({
       id: row.id,
       region: row.region as BodyRegion,
-      side: row.side,
+      side: oneOf(row.side, BODY_SIDES) ?? 'center',
       intensity: row.intensity,
       createdAt: row.created_at,
     }));
@@ -76,7 +78,7 @@ export async function fetchPainHistory(userId: string, days = 90): Promise<PainE
     .map((row) => ({
       id: row.id,
       region: row.region as BodyRegion,
-      side: row.side,
+      side: oneOf(row.side, BODY_SIDES) ?? 'center',
       intensity: row.intensity,
       createdAt: row.created_at,
       resolvedAt: row.resolved_at,

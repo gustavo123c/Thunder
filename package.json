@@ -8,6 +8,7 @@
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-three/fiber": "^9.8.2",
     "@rnmapbox/maps": "^10.3.19",
+    "@sentry/react-native": "~8.28.1",
     "@supabase/supabase-js": "^2.119.2",
     "@tanstack/react-query": "^5.108.4",
     "expo": "~58.1.0",
@@ -34,6 +35,7 @@
     "expo-status-bar": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-task-manager": "~58.0.14",
+    "expo-updates": "~58.0.23",
     "expo-video": "~58.0.14",
     "nativewind": "^4.2.7",
     "react": "19.3.0",
@@ -83,8 +85,10 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "db:types": "supabase gen types typescript --local > src/services/supabase/database.types.ts",
-    "test:db": "bash scripts/test-db.sh"
+    "db:types": "bash scripts/db-types.sh",
+    "db:types:check": "bash scripts/db-types.sh --check",
+    "test:db": "bash scripts/test-db.sh",
+    "test:e2e": "maestro test .maestro"
   },
   "private": true,
   "jest": {

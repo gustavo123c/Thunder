@@ -1,8 +1,10 @@
-import type { Profile, ProfileUpdate } from '@/domain/types/profile';
+import { BODY_SEXES, type Profile, type ProfileUpdate } from '@/domain/types/profile';
 import type { Database } from '@/services/supabase/database.types';
+import { oneOf } from '@/services/supabase/db-values';
 
 type Tables = Database['public']['Tables'];
-type ProfileRow = Tables['profiles']['Row'];
+/** Stored columns only (`author_json` is a computed field, not selected by `*`). */
+type ProfileRow = Omit<Tables['profiles']['Row'], Tables['profiles']['ComputedFields']>;
 type PrivateRow = Tables['profile_private']['Row'];
 type ProfileRowUpdate = Tables['profiles']['Update'];
 type PrivateRowUpdate = Tables['profile_private']['Update'];
@@ -28,7 +30,7 @@ export function profileFromRow(row: ProfileRow, priv: PrivateRow | null = null):
     mainGoal: priv?.main_goal ?? null,
     goalTargetPaceSPerKm: toNumber(row.goal_target_pace_s_per_km),
     onboardedAt: row.onboarded_at,
-    sex: priv?.sex ?? null,
+    sex: oneOf(priv?.sex, BODY_SEXES),
     healthConsentAt: priv?.health_consent_at ?? null,
   };
 }

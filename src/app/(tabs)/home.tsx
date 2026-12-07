@@ -38,6 +38,7 @@ export default function HomeScreen() {
   return (
     <Screen>
       <ScrollView
+        testID="home-screen"
         contentContainerClassName="gap-9 pb-12 pt-3"
         showsVerticalScrollIndicator={false}
         refreshControl={

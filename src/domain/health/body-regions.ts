@@ -32,7 +32,8 @@ export const BODY_REGIONS = [
 ] as const;
 
 export type BodyRegion = (typeof BODY_REGIONS)[number];
-export type BodySide = 'left' | 'right' | 'center';
+export const BODY_SIDES = ['left', 'right', 'center'] as const;
+export type BodySide = (typeof BODY_SIDES)[number];
 export type BodyView = 'front' | 'back';
 
 type RegionInfo = {

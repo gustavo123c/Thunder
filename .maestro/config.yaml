@@ -1,0 +1,5 @@
+# Maestro E2E suite. How to run it: docs/E2E.md
+flows:
+  - 'flows/*'
+executionOrder:
+  continueOnFailure: false

@@ -1,5 +1,13 @@
 /* eslint-disable react/no-unknown-property -- three.js JSX elements (React Three Fiber) */
-import { Component, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Component,
+  type ComponentRef,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ActivityIndicator, type GestureResponderEvent, Pressable, Text, View } from 'react-native';
 import * as THREE from 'three';
@@ -22,7 +30,15 @@ import type { PainLog } from '../../api/pain.api';
 import { PAIN_COLORS } from '../BodyMap';
 import { Canvas, useFrame, useThree } from './fiber';
 import { loadBodyModel } from './models';
-import { isTap, pickNear, shouldYieldToScroll, TAP_MAX_MOVE_PX, zoneFromHits } from './pick';
+import {
+  dragDelta,
+  isTap,
+  pickNear,
+  shouldYieldToScroll,
+  TAP_MAX_MOVE_PX,
+  touchPoint,
+  zoneFromHits,
+} from './pick';
 
 // three's GLTFLoader decodes the .glb JSON chunk with TextDecoder.
 installTextDecoder();
@@ -155,6 +171,15 @@ function PickerBridge({ onReady }: { onReady: (picker: Picker | null) => void })
   return null;
 }
 
+/** The view's rect relative to the root (New Architecture DOM API); null where unsupported. */
+function boundingRect(node: ComponentRef<typeof View> | null): DOMRectReadOnly | null {
+  try {
+    return typeof node?.getBoundingClientRect === 'function' ? node.getBoundingClientRect() : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Any failure (no WebGL, model not loaded) hands the screen back to the 2D map. */
 class FailSafe extends Component<{ onError: (error: unknown) => void; children: ReactNode }> {
   override state = { failed: false };
@@ -218,6 +243,7 @@ export function Body3D({
   }, [model, onUnavailable]);
   const source = loaded?.sex === model ? loaded.scene : null;
   const picker = useRef<Picker | null>(null);
+  const area = useRef<ComponentRef<typeof View>>(null);
   const gesture = useRef({
     start: 0,
     focus: DEFAULT_FOCUS,
@@ -225,7 +251,6 @@ export function Body3D({
     y: 0,
     pageX: 0,
     pageY: 0,
-    time: 0,
     pinchDistance: 0,
     pinchZoom: MIN_ZOOM,
     pinched: false,
@@ -263,16 +288,20 @@ export function Body3D({
     },
     onResponderGrant: (event: GestureResponderEvent) => {
       const e = event.nativeEvent;
+      const point = touchPoint(
+        { x: e.pageX, y: e.pageY },
+        { x: e.locationX, y: e.locationY },
+        boundingRect(area.current),
+      );
       // Light the zone under the finger right away, before knowing if it is a tap.
-      const zone = zoneAt(e.locationX, e.locationY);
+      const zone = zoneAt(point.x, point.y);
       gesture.current = {
         start: rotation.current,
         focus: view.current.focus,
-        x: e.locationX,
-        y: e.locationY,
+        x: point.x,
+        y: point.y,
         pageX: e.pageX,
         pageY: e.pageY,
-        time: e.timestamp,
         pinchDistance: 0,
         pinchZoom: view.current.zoom,
         pinched: false,
@@ -305,10 +334,10 @@ export function Body3D({
         g.zone = null;
         setPressed(null);
       }
-      rotation.current = g.start + (e.pageX - g.pageX) * DRAG_SPEED;
+      rotation.current = g.start + dragDelta(e.pageX - g.pageX, DRAG_SPEED);
       if (view.current.zoom > MIN_ZOOM) {
         view.current.focus = clamp(
-          g.focus + ((e.pageY - g.pageY) * PAN_SPEED) / view.current.zoom,
+          g.focus + dragDelta(e.pageY - g.pageY, PAN_SPEED / view.current.zoom),
           MIN_FOCUS,
           MAX_FOCUS,
         );
@@ -323,7 +352,7 @@ export function Body3D({
         else setZoomed(true);
         return;
       }
-      if (isTap(e.pageX - g.pageX, e.pageY - g.pageY, e.timestamp - g.time)) {
+      if (isTap(e.pageX - g.pageX, e.pageY - g.pageY)) {
         // The model may have finished loading during the touch: pick again if needed.
         const zone = g.zone ?? zoneAt(g.x, g.y);
         if (zone) {
@@ -365,6 +394,7 @@ export function Body3D({
   return (
     <View className="items-center pb-2">
       <View
+        ref={area}
         testID="body-3d"
         accessible
         accessibilityLabel={`Corpo 3D ${model === 'male' ? 'masculino' : 'feminino'}. Use a lista de regiões para marcar dores com o leitor de tela.`}
@@ -373,7 +403,12 @@ export function Body3D({
         {...touch}
       >
         <FailSafe onError={onUnavailable}>
-          <Canvas camera={{ position: [0, 0.9, 3.3], fov: 30, near: 0.1, far: 20 }}>
+          {/* pointerEvents="none": R3F's own touch overlay would otherwise ask for every
+              move and compete with the handlers above; picking is done here by raycast. */}
+          <Canvas
+            camera={{ position: [0, 0.9, 3.3], fov: 30, near: 0.1, far: 20 }}
+            pointerEvents="none"
+          >
             <hemisphereLight args={['#ffffff', '#3a3f4a', 1.1]} />
             <directionalLight position={[1.5, 2.5, 3]} intensity={1.6} />
             <directionalLight position={[-2, 1.5, -2.5]} intensity={0.6} />

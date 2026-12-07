@@ -1,8 +1,10 @@
 const path = require('path');
-const { getDefaultConfig } = require('expo/metro-config');
+const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 const { withNativeWind } = require('nativewind/metro');
 
-const config = getDefaultConfig(__dirname);
+// Expo's default config plus Sentry's serializer, which stamps each bundle and its
+// source map with a debug id so crash stack traces can be symbolicated.
+const config = getSentryExpoConfig(__dirname);
 
 // 3D body models (assets/models/*.glb) are bundled as assets.
 config.resolver.assetExts.push('glb');

@@ -1,15 +1,20 @@
 import { Redirect, router } from 'expo-router';
+import { useRef } from 'react';
+
+import { Button } from '@/components/ui/Button';
 
 import { useUserId } from '@/features/auth';
 import { useProfile } from '@/features/profile';
 import { RunCelebration } from '@/features/progress';
 import { useFinishedRunStore } from '@/features/run-tracking';
+import { useShareCardStore } from '@/features/share';
 import {
   currentActiveWorkout,
   useActiveWorkoutStore,
   useCompletePlanSession,
   WorkoutCheckIn,
 } from '@/features/workouts';
+import { formatWorkoutLabel } from '@/lib/format';
 
 const STATUS = {
   uploading: 'Salvando no servidor…',
@@ -31,10 +36,26 @@ export default function FinishedRunScreen() {
   const { data: profile } = useProfile(userId);
   // The pain check-in and the post-run questionnaire are health data: only with consent.
   const healthConsent = Boolean(profile?.healthConsentAt);
+  const setShareCard = useShareCardStore((s) => s.set);
+  // Records and medals, as the summary shows them, for the share card.
+  const badges = useRef<string[]>([]);
 
   if (!finished) return <Redirect href="/history" />;
 
   const { summary } = finished;
+
+  function share() {
+    if (!finished) return;
+    setShareCard({
+      startedAt: new Date(finished.summary.startedAt).toISOString(),
+      distanceM: finished.summary.distanceM,
+      movingTimeS: finished.summary.movingTimeS,
+      route: finished.route,
+      workoutLabel: formatWorkoutLabel(activeWorkout?.runSteps, activeWorkout?.title),
+      badges: badges.current,
+    });
+    router.push('/share');
+  }
 
   function done() {
     if (!finished) return;
@@ -65,6 +86,10 @@ export default function FinishedRunScreen() {
       status={STATUS[finished.upload]}
       closeLabel={finished.runId ? 'Ver detalhes da corrida' : 'Concluir'}
       onClose={done}
+      onBadges={(list) => {
+        badges.current = list;
+      }}
+      primaryAction={<Button label="Compartilhar" icon="share-social" onPress={share} />}
     >
       {activeWorkout?.forPain && healthConsent ? (
         <WorkoutCheckIn userId={userId} workoutId={activeWorkout.id} runId={finished.runId} />

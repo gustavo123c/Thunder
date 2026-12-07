@@ -80,6 +80,10 @@ function RootNavigator() {
         />
         <Stack.Screen name="run/finished" options={summaryTransition(reduceMotion)} />
         <Stack.Screen
+          name="share"
+          options={{ headerShown: true, title: 'Compartilhar', ...modal }}
+        />
+        <Stack.Screen
           name="run/[id]/index"
           options={{ headerShown: true, title: 'Corrida', headerBackTitle: 'Voltar' }}
         />

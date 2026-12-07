@@ -291,6 +291,20 @@ export function formatStepGoal(goal: StepGoal): string {
   return s % 60 === 0 ? `${s / 60} min` : `${Math.floor(s / 60)}:${pad2(s % 60)}`;
 }
 
+/**
+ * A workout in a few characters for the share card: "6× 400 m", "8× 2 min", or the
+ * workout's own title when it has no repeats.
+ */
+export function formatWorkoutLabel(
+  steps: readonly RunStep[] | undefined,
+  fallback?: string | null,
+): string | null {
+  const rep = steps?.find((step) => step.kind === 'work' && step.rep);
+  if (rep?.rep) return `${rep.rep.count}× ${formatStepGoal(rep.goal)}`;
+  const title = fallback?.trim();
+  return title ? title : null;
+}
+
 /** What is left of the step, as a big live number: "1:45", "230 m", "1,20 km". */
 export function formatStepRemaining(remaining: StepGoal): string {
   if (remaining.type === 'distance') {

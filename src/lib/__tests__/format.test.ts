@@ -2,6 +2,7 @@ import {
   formatStepGoal,
   formatStepRemaining,
   formatStepSummary,
+  formatWorkoutLabel,
   formatStepTitle,
   spokenStep,
   formatGreeting,
@@ -26,6 +27,7 @@ import {
   spokenPace,
   spokenText,
 } from '../format';
+import type { RunStep } from '@/domain/run-session/workout-steps';
 
 describe('formatDuration', () => {
   it('formats minutes and seconds under an hour', () => {
@@ -254,5 +256,36 @@ describe('workout steps', () => {
   it('speaks a step', () => {
     expect(spokenStep(rep)).toBe('Tiro 2 de 6. 400 metros.');
     expect(spokenStep(recovery)).toBe('Recuperação. 2 minutos, trotando.');
+  });
+});
+
+describe('formatWorkoutLabel', () => {
+  const work = (count: number, goal: RunStep['goal']): RunStep => ({
+    kind: 'work',
+    name: 'Tiro',
+    rep: { index: 1, count },
+    goal,
+    estimateS: 90,
+  });
+  const warmup: RunStep = {
+    kind: 'warmup',
+    name: 'Aquecimento',
+    goal: { type: 'time', seconds: 600 },
+    estimateS: 600,
+  };
+
+  it('names the repeats', () => {
+    expect(formatWorkoutLabel([warmup, work(6, { type: 'distance', meters: 400 })])).toBe(
+      '6× 400 m',
+    );
+    expect(formatWorkoutLabel([work(8, { type: 'time', seconds: 120 })], 'Fartlek')).toBe(
+      '8× 2 min',
+    );
+  });
+
+  it('falls back to the workout title, or nothing', () => {
+    expect(formatWorkoutLabel([warmup], 'Rodagem leve')).toBe('Rodagem leve');
+    expect(formatWorkoutLabel(undefined, '  ')).toBeNull();
+    expect(formatWorkoutLabel(undefined)).toBeNull();
   });
 });

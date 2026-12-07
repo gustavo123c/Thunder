@@ -12,6 +12,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { ToastHost } from '@/components/ui/Toast';
 import { AuthProvider, useSignOut } from '@/features/auth';
+import { cancelWorkoutReminders } from '@/features/workouts';
 import { queryClient } from '@/lib/query-client';
 import { modalTransition, stackTransition, summaryTransition } from '@/navigation/transitions';
 import { useAppGate } from '@/navigation/useAppGate';
@@ -34,6 +35,8 @@ function RootNavigator() {
 
   useEffect(() => {
     if (gate !== 'loading') SplashScreen.hide();
+    // Reminders belong to the account's plan: none after signing out.
+    if (gate === 'signed_out') void cancelWorkoutReminders();
   }, [gate]);
 
   if (gate === 'loading') return null; // splash screen stays visible

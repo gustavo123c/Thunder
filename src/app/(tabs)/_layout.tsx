@@ -14,6 +14,7 @@ import {
 import { haptic } from '@/components/ui/PressableScale';
 import { useUserId } from '@/features/auth';
 import { useRunTrackingBootstrap } from '@/features/run-tracking';
+import { useWorkoutReminders } from '@/features/workouts';
 import { tabTransition } from '@/navigation/transitions';
 import { useReduceMotion } from '@/theme/motion';
 import { useThemeColors } from '@/theme/theme';
@@ -78,6 +79,8 @@ export default function TabsLayout() {
   const reduceMotion = useReduceMotion();
   // Restores an interrupted run and uploads runs saved while offline.
   useRunTrackingBootstrap(userId);
+  // Daily reminders follow the active plan (edits, restore, another plan made active).
+  useWorkoutReminders(userId);
   // Android 3-button navigation and the iPhone home indicator both need room below the tabs.
   const { bottom } = useSafeAreaInsets();
 

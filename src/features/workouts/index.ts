@@ -15,3 +15,7 @@ export { PlanCard } from './components/PlanCard';
 export { WorkoutEditScreen, type WorkoutEditTarget } from './components/WorkoutEditScreen';
 export { ManualPlanForm } from './components/ManualPlanForm';
 export { PlansList } from './components/PlansList';
+export { ReminderSettings } from './reminders/ReminderSettings';
+export { useWorkoutReminders } from './reminders/useWorkoutReminders';
+export { cancelWorkoutReminders } from './reminders/schedule';
+export { PlanSuggestionCard } from './suggestions/PlanSuggestionCard';

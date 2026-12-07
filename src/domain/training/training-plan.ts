@@ -39,6 +39,11 @@ export type PlanSession = {
   workout?: Workout;
   /** Changed by the runner (steps, day, or added by hand): shown as "Editado". */
   edited?: boolean;
+  /**
+   * Lightened by an adjustment the runner accepted (plan-adjustment.ts): shown as "Ajustado".
+   * Still generated on the day; later suggestions leave it alone.
+   */
+  adjusted?: boolean;
 };
 
 export type PlanWeek = { week: number; kind: PlanWeekKind; sessions: PlanSession[] };

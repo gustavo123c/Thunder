@@ -9,7 +9,7 @@ import { showToast } from '@/components/ui/Toast';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useAuth, useDeleteAccount, useSignOut, useUserId } from '@/features/auth';
 import { useHealthConsent, useProfile } from '@/features/profile';
-import { useDeleteAllWorkouts, useRecentWorkouts } from '@/features/workouts';
+import { ReminderSettings, useDeleteAllWorkouts, useRecentWorkouts } from '@/features/workouts';
 import { useThemePreference } from '@/theme/AppThemeProvider';
 import { type ThemePreference, useThemeColors } from '@/theme/theme';
 import { colors } from '@/theme/tokens';
@@ -211,6 +211,7 @@ export default function SettingsScreen() {
       </Section>
 
       <Section title="Treinos">
+        <ReminderSettings />
         <Row
           icon="trash-outline"
           label="Apagar todos os treinos salvos"

@@ -427,3 +427,20 @@ export function formatWorkoutDescription(workout: Workout): string {
   });
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 }
+
+// ---------------------------------------------------------------------------
+// Workout reminders
+// ---------------------------------------------------------------------------
+
+/** Clock time of a reminder: "07:00", "18:30". */
+export function formatClockTime(time: { hour: number; minute: number }): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(time.hour)}:${pad(time.minute)}`;
+}
+
+/** Reminder text: "Hoje: Treino de tiros · 40 min" (+ "e mais 1 treino" on a double day). */
+export function formatReminderBody(title: string, minutes: number, others = 0): string {
+  const base = `Hoje: ${title} · ${minutes} min`;
+  if (others <= 0) return base;
+  return `${base} e mais ${others} ${others === 1 ? 'treino' : 'treinos'}`;
+}

@@ -190,6 +190,20 @@ describe('editing the plan', () => {
     alert.mockRestore();
   });
 
+  it('tags sessions lightened by an accepted suggestion as "Ajustado"', async () => {
+    serve(week([base[0], { ...base[1], type: 'easy', adjusted: true }]), week(base));
+    await render(
+      <QueryClientProvider client={queryClient}>
+        <PlanView userId="u1" goalTitle="Correr 5 km" />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByTestId('adjusted-1-2')).toBeTruthy();
+    expect(screen.getByText('Ajustado')).toBeTruthy();
+    expect(screen.queryByTestId('edited-1-2')).toBeNull();
+    // Restoring the original plan undoes the adjustment too.
+    expect(screen.getByTestId('plan-restore')).toBeTruthy();
+  });
+
   it('explains a session with written steps from its own steps', async () => {
     const workout = workoutFromTemplate('intervals', () => `id-${Math.random()}`);
     serve(week([base[0], { ...base[1], type: 'intervals', workout, edited: true }]));

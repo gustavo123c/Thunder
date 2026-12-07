@@ -52,6 +52,13 @@
           "imageWidth": 160
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#FC4C02"
+        }
+      ],
       "expo-asset",
       "expo-font",
       "expo-image",

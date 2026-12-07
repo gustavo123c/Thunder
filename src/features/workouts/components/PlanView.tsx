@@ -448,12 +448,14 @@ function SessionRow({
 }) {
   const theme = useThemeColors();
   const title = sessionTitle(session);
+  // Edited by the runner wins over an accepted adjustment.
+  const badge = session.edited ? 'Editado' : session.adjusted ? 'Ajustado' : null;
   return (
     <View className="flex-row items-center" style={{ height: ROW_HEIGHT - 1 }}>
       <Pressable
         accessibilityRole={editing ? 'button' : 'checkbox'}
         accessibilityState={editing ? undefined : { checked: done }}
-        accessibilityLabel={`${title}, ${minutes} minutos${session.edited ? ', editado' : ''}`}
+        accessibilityLabel={`${title}, ${minutes} minutos${badge ? `, ${badge.toLowerCase()}` : ''}`}
         accessibilityHint={editing ? 'Abre as opções deste treino' : undefined}
         testID={`session-${session.key}`}
         onPress={onPress}
@@ -468,12 +470,12 @@ function SessionRow({
             {title}
             <Text className="text-ink-400"> · {minutes} min</Text>
           </Text>
-          {session.edited ? (
+          {badge ? (
             <Text
-              testID={`edited-${session.key}`}
+              testID={`${session.edited ? 'edited' : 'adjusted'}-${session.key}`}
               className="font-mono-medium text-[10px] uppercase tracking-[1px] text-ink-400"
             >
-              Editado
+              {badge}
             </Text>
           ) : null}
         </View>

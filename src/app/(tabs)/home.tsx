@@ -7,12 +7,13 @@ import { Reveal } from '@/components/ui/Reveal';
 import { Screen } from '@/components/ui/Screen';
 import { Label, ScreenTitle } from '@/components/ui/Typography';
 import { useUserId } from '@/features/auth';
+import { useOpenPains } from '@/features/health';
 import { useProfile } from '@/features/profile';
 import { WeekSummary } from '@/features/progress';
 import { LatestRun } from '@/features/run-history';
 import { PendingRunsBanner } from '@/features/run-tracking';
 import { CommunityPreview } from '@/features/social';
-import { PlanCard } from '@/features/workouts';
+import { PlanCard, PlanSuggestionCard } from '@/features/workouts';
 import { formatGreeting, formatLongDay } from '@/lib/format';
 import { useThemeColors } from '@/theme/theme';
 
@@ -22,6 +23,7 @@ export default function HomeScreen() {
   const theme = useThemeColors();
   const queryClient = useQueryClient();
   const { data: profile } = useProfile(userId);
+  const pains = useOpenPains(userId);
   const [now] = useState(() => new Date());
   const [refreshing, setRefreshing] = useState(false);
 
@@ -31,6 +33,8 @@ export default function HomeScreen() {
       queryClient.invalidateQueries({ queryKey: ['runs'] }),
       queryClient.invalidateQueries({ queryKey: ['groups'] }),
       queryClient.invalidateQueries({ queryKey: ['plan'] }),
+      queryClient.invalidateQueries({ queryKey: ['pains', userId] }),
+      queryClient.invalidateQueries({ queryKey: ['run-feedback', userId] }),
     ]);
     setRefreshing(false);
   };
@@ -65,12 +69,19 @@ export default function HomeScreen() {
           />
         </Reveal>
         <Reveal index={2}>
-          <WeekSummary userId={userId} />
+          <PlanSuggestionCard
+            userId={userId}
+            pains={pains.data}
+            healthAllowed={Boolean(profile?.healthConsentAt)}
+          />
         </Reveal>
         <Reveal index={3}>
-          <LatestRun userId={userId} />
+          <WeekSummary userId={userId} />
         </Reveal>
         <Reveal index={4}>
+          <LatestRun userId={userId} />
+        </Reveal>
+        <Reveal index={5}>
           <CommunityPreview viewerId={userId} />
         </Reveal>
       </ScrollView>

@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -140,6 +141,7 @@ export function PostWorkoutFeedback({
   onClose,
 }: PostWorkoutFeedbackProps) {
   const theme = useThemeColors();
+  const queryClient = useQueryClient();
   const [issues, setIssues] = useState<FeedbackIssue[]>([]);
   const [painRegions, setPainRegions] = useState<PainEntry[]>([]);
   const [otherText, setOtherText] = useState('');
@@ -213,6 +215,8 @@ export function PostWorkoutFeedback({
         safetyAlert: safetyRisk,
         generatedWorkoutId,
       });
+      // The plan suggestion on Início reads recent feedback.
+      void queryClient.invalidateQueries({ queryKey: ['run-feedback', userId] });
 
       onClose();
     } catch (err) {

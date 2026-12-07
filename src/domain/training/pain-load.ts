@@ -124,7 +124,7 @@ const RULES: Partial<Record<BodyRegion, RegionRule>> = {
 };
 
 /** Regions that change running load (legs, hips, lower back). */
-function isRunningRegion(region: BodyRegion): boolean {
+export function isRunningRegion(region: BodyRegion): boolean {
   const rule = RULES[region];
   return rule !== undefined && rule.avoid.length > 0;
 }

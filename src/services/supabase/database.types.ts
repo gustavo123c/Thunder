@@ -529,11 +529,6 @@ export type Database = {
     Views: { [_ in never]: never };
     Functions: {
       activate_training_plan: { Args: { p_plan_id: string }; Returns: undefined };
-      can_view_run: { Args: { target_run_id: string }; Returns: boolean };
-      can_view_run_row: {
-        Args: { owner_id: string; run_visibility: Database['public']['Enums']['run_visibility'] };
-        Returns: boolean;
-      };
       finish_run: { Args: { payload: Json }; Returns: string };
       revoke_health_consent: { Args: Record<string, never>; Returns: undefined };
       delete_my_account: { Args: Record<string, never>; Returns: undefined };
@@ -547,7 +542,6 @@ export type Database = {
       search_profiles: { Args: { p_query: string; p_limit?: number }; Returns: Json };
       get_profile_stats: { Args: { p_user_id: string }; Returns: Json };
       list_activity: { Args: { p_user_id: string; p_since: string }; Returns: Json };
-      owns_run: { Args: { target_run_id: string }; Returns: boolean };
       create_group: { Args: { p_name: string }; Returns: string };
       join_group: { Args: { p_code: string }; Returns: string };
       list_my_groups: { Args: Record<string, never>; Returns: Json };

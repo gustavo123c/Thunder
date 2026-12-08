@@ -23,6 +23,13 @@ jest.mock('@/features/auth', () => ({
 }));
 const mockDeleteAccount = { mutate: jest.fn(), isPending: false };
 jest.mock('@/services/supabase/client', () => ({ supabase: {} }));
+// The run-tracking barrel registers the GPS task and loads Mapbox; only the row is needed.
+jest.mock('@/features/run-tracking', () => ({
+  LockScreenSetting: () => {
+    const { Text } = jest.requireActual('react-native');
+    return <Text>Progresso na tela de bloqueio</Text>;
+  },
+}));
 jest.mock('@/features/profile/api/profile.api', () => ({ fetchProfile: jest.fn() }));
 jest.mock('@/features/profile/api/health-consent.api', () => ({
   grantHealthConsent: jest.fn(),

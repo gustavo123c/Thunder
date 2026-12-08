@@ -105,7 +105,8 @@
             "minSdkVersion": 26
           }
         }
-      ]
+      ],
+      "expo-live-activity"
     ],
     "experiments": {
       "typedRoutes": true

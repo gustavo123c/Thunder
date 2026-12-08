@@ -18,6 +18,7 @@ import { isExpoGo } from '@/lib/runtime';
 import { useThemeColors } from '@/theme/theme';
 
 import { useLiveMetrics } from '../hooks/useLiveMetrics';
+import { useLockScreenProgress } from '../hooks/useLockScreenProgress';
 import { useLocationPermission, useRunControls } from '../hooks/useRunTracking';
 import { useVoiceCues } from '../hooks/useVoiceCues';
 import { useWorkoutSteps } from '../hooks/useWorkoutSteps';
@@ -56,6 +57,7 @@ export function RecordView({ userId, weightKg, workoutSteps = NO_STEPS }: Record
   const liveStatus = active ? (status === 'paused' ? 'paused' : 'running') : 'idle';
   useVoiceCues(metrics, liveStatus, NO_CUE_STEPS);
   const stepState = useWorkoutSteps(workoutSteps, metrics, liveStatus);
+  useLockScreenProgress(metrics, liveStatus, stepState);
   const voiceOn = useVoiceSettings((s) => s.enabled);
   const toggleVoice = useVoiceSettings((s) => s.toggle);
 

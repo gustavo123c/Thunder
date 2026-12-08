@@ -1,12 +1,20 @@
+import { Platform } from 'react-native';
+
 import {
+  dismissOngoingNotification,
   getNotificationPermission,
+  ONGOING_PREFIX,
   replaceScheduledNotifications,
   requestNotificationPermission,
+  showOngoingNotification,
 } from '../notifications';
 
 // expo-notifications is required lazily, so the mock below is ready by the first call.
 const mockNotifications = {
-  AndroidImportance: { DEFAULT: 3 },
+  AndroidImportance: { DEFAULT: 3, LOW: 2 },
+  AndroidNotificationVisibility: { PUBLIC: 1 },
+  AndroidNotificationPriority: { LOW: 'low' },
+  dismissNotificationAsync: jest.fn().mockResolvedValue(undefined),
   SchedulableTriggerInputTypes: { DATE: 'date' },
   setNotificationHandler: jest.fn(),
   setNotificationChannelAsync: jest.fn().mockResolvedValue(null),
@@ -47,9 +55,17 @@ describe('notifications adapter', () => {
     // Shown with the app open too, without sound or badge.
     const handler = mockNotifications.setNotificationHandler.mock.calls[0]?.[0];
     if (handler) {
-      await expect(handler.handleNotification()).resolves.toMatchObject({
+      const reminder = { request: { identifier: 'workout-reminder:2026-12-9' } };
+      await expect(handler.handleNotification(reminder)).resolves.toMatchObject({
+        shouldShowBanner: true,
         shouldPlaySound: false,
         shouldSetBadge: false,
+      });
+      // The ongoing run notification updates every few seconds: never a banner.
+      const ongoing = { request: { identifier: `${ONGOING_PREFIX}run` } };
+      await expect(handler.handleNotification(ongoing)).resolves.toMatchObject({
+        shouldShowBanner: false,
+        shouldShowList: true,
       });
     }
   });
@@ -70,5 +86,37 @@ describe('notifications adapter', () => {
     mockNotifications.requestPermissionsAsync.mockResolvedValue({ granted: true });
     await expect(requestNotificationPermission()).resolves.toBe(true);
     expect(mockNotifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ongoing notification (Android)', () => {
+  const original = Platform.OS;
+  beforeEach(() => Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true }));
+  afterEach(() => Object.defineProperty(Platform, 'OS', { value: original, configurable: true }));
+
+  it('shows a silent sticky notification on its own channel and updates it in place', async () => {
+    await showOngoingNotification('run', 'Tiro 1 de 6 · faltam 0:42', 'Ritmo 4\'30" /km · 1,20 km');
+    await showOngoingNotification('run', 'Tiro 1 de 6 · faltam 0:37', 'Ritmo 4\'31" /km · 1,22 km');
+    expect(mockNotifications.setNotificationChannelAsync).toHaveBeenCalledWith(
+      'run-progress',
+      expect.objectContaining({ importance: 2, sound: null, enableVibrate: false }),
+    );
+    expect(mockNotifications.scheduleNotificationAsync).toHaveBeenLastCalledWith({
+      identifier: 'ongoing:run',
+      content: expect.objectContaining({
+        title: 'Tiro 1 de 6 · faltam 0:37',
+        sticky: true,
+        sound: false,
+      }),
+      trigger: { channelId: 'run-progress' },
+    });
+    await dismissOngoingNotification('run');
+    expect(mockNotifications.dismissNotificationAsync).toHaveBeenCalledWith('ongoing:run');
+  });
+
+  it('does nothing on iOS', async () => {
+    Object.defineProperty(Platform, 'OS', { value: 'ios', configurable: true });
+    await showOngoingNotification('run', 'a', 'b');
+    expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
   });
 });

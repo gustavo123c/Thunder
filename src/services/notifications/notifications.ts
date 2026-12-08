@@ -25,6 +25,10 @@ function load(): NotificationsModule | null {
 export type NotificationPermission = 'granted' | 'denied' | 'undetermined';
 
 const ANDROID_CHANNEL = 'workout-reminders';
+const ONGOING_CHANNEL = 'run-progress';
+/** Ids of ongoing notifications (`ongoing:…`), told apart by the foreground handler. */
+export const ONGOING_PREFIX = 'ongoing:';
+let ongoingChannelReady = false;
 
 export type LocalNotification = {
   /** Stable identifier; scheduling the same id again replaces it. */
@@ -39,8 +43,9 @@ function ensureHandler(module: NotificationsModule): void {
   if (handlerSet) return;
   handlerSet = true;
   module.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowBanner: true,
+    // The ongoing run notification updates every few seconds: list only, never a banner.
+    handleNotification: async (notification) => ({
+      shouldShowBanner: !notification.request.identifier.startsWith(ONGOING_PREFIX),
       shouldShowList: true,
       shouldPlaySound: false,
       shouldSetBadge: false,
@@ -124,4 +129,57 @@ export async function replaceScheduledNotifications(
 /** Cancels every scheduled notification whose id starts with `prefix`. */
 export function cancelScheduledNotifications(prefix: string): Promise<void> {
   return replaceScheduledNotifications(prefix, []);
+}
+
+/**
+ * Android only: shows or updates (same id) a silent notification that cannot be swiped away
+ * and is visible on the lock screen, e.g. the run in progress.
+ */
+export async function showOngoingNotification(
+  id: string,
+  title: string,
+  body: string,
+): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  const module = load();
+  if (!module) return;
+  try {
+    ensureHandler(module);
+    if (!ongoingChannelReady) {
+      await module.setNotificationChannelAsync(ONGOING_CHANNEL, {
+        name: 'Corrida em andamento',
+        importance: module.AndroidImportance.LOW,
+        sound: null,
+        enableVibrate: false,
+        showBadge: false,
+        lockscreenVisibility: module.AndroidNotificationVisibility.PUBLIC,
+      });
+      ongoingChannelReady = true;
+    }
+    await module.scheduleNotificationAsync({
+      identifier: `${ONGOING_PREFIX}${id}`,
+      content: {
+        title,
+        body,
+        sticky: true,
+        autoDismiss: false,
+        sound: false,
+        priority: module.AndroidNotificationPriority.LOW,
+      },
+      trigger: { channelId: ONGOING_CHANNEL },
+    });
+  } catch (error) {
+    console.warn('[notifications] could not show the ongoing notification', error);
+  }
+}
+
+export async function dismissOngoingNotification(id: string): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  const module = load();
+  if (!module) return;
+  try {
+    await module.dismissNotificationAsync(`${ONGOING_PREFIX}${id}`);
+  } catch {
+    // Already gone.
+  }
 }

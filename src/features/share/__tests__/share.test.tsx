@@ -24,6 +24,60 @@ jest.mock('expo-file-system/legacy', () => ({
   getContentUriAsync: async (uri: string) => uri.replace('file://', 'content://'),
 }));
 
+const mockEncode = jest.fn(async (_frames: string[], output: string, _options: unknown) => output);
+const mockEncoderAvailable = jest.fn(() => true);
+jest.mock('@/services/video/route-video', () => ({
+  isRouteVideoEncoderAvailable: () => mockEncoderAvailable(),
+  encodeFramesToMp4: (frames: string[], output: string, options: unknown) =>
+    mockEncode(frames, output, options),
+}));
+
+// A three-state timeline keeps the capture loop short in tests.
+jest.mock('@/domain/share/route-video', () => {
+  const actual = jest.requireActual('@/domain/share/route-video');
+  return {
+    ...actual,
+    planRouteVideo: () => ({
+      renders: [
+        { route: 0, distance: 0, time: 0, pace: 0 },
+        { route: 0.5, distance: 0, time: 0, pace: 0 },
+        actual.FINAL_FRAME,
+      ],
+      sequence: [0, 0, 1, 2, 2, 2],
+    }),
+  };
+});
+
+const mockDeleted: string[] = [];
+jest.mock('expo-file-system', () => {
+  class Directory {
+    uri = 'file:///cache/route-video';
+    exists = false;
+    delete() {}
+    create() {}
+  }
+  class File {
+    uri: string;
+    constructor(...parts: unknown[]) {
+      const last = parts[parts.length - 1];
+      this.uri = parts.length > 1 ? `file:///cache/route-video/${String(last)}` : String(last);
+    }
+    get exists() {
+      return true;
+    }
+    delete() {
+      mockDeleted.push(this.uri);
+    }
+  }
+  return { Directory, File, Paths: { cache: 'cache' } };
+});
+
+// Reduced motion keeps the looping preview (requestAnimationFrame) out of the tests.
+jest.mock('@/theme/motion', () => ({
+  ...jest.requireActual('@/theme/motion'),
+  useReduceMotion: () => true,
+}));
+
 const mockPick = jest.fn();
 jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: (options: unknown) => mockPick(options),
@@ -44,6 +98,7 @@ const card: ShareCardData = {
 
 afterEach(() => {
   jest.clearAllMocks();
+  mockDeleted.length = 0;
 });
 
 describe('ShareComposer', () => {
@@ -94,6 +149,59 @@ describe('ShareComposer', () => {
     expect(await screen.findByTestId('share-card-photo')).toBeOnTheScreen();
     expect(mockPick).toHaveBeenCalledWith(expect.objectContaining({ aspect: [9, 16] }));
     expect(screen.getByText('Trocar foto')).toBeOnTheScreen();
+  });
+});
+
+describe('Route video', () => {
+  it('captures each state of the card, encodes them in order and shares the MP4', async () => {
+    let shot = 0;
+    mockCapture.mockImplementation(async () => `file:///cache/frame-${shot++}.jpg`);
+    await render(<ShareComposer card={card} />);
+    await fireEvent.press(screen.getByText('Vídeo'));
+    // The transparent sticker cannot be a video.
+    expect(screen.queryByTestId('share-theme-sticker')).toBeNull();
+    expect(screen.getByText(/movimento reduzido está ativado/)).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByTestId('share-video'));
+    await waitFor(() => expect(mockShare).toHaveBeenCalled());
+
+    expect(mockCapture).toHaveBeenCalledTimes(3);
+    expect(mockCapture).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ format: 'jpg', width: 1080, height: 1920 }),
+    );
+    expect(mockEncode).toHaveBeenCalledWith(
+      [
+        'file:///cache/frame-0.jpg',
+        'file:///cache/frame-0.jpg',
+        'file:///cache/frame-1.jpg',
+        'file:///cache/frame-2.jpg',
+        'file:///cache/frame-2.jpg',
+        'file:///cache/frame-2.jpg',
+      ],
+      'file:///cache/route-video/thunder-corrida.mp4',
+      expect.objectContaining({ fps: 30, width: 1080, height: 1920 }),
+    );
+    expect(mockShare).toHaveBeenCalledWith(
+      'file:///cache/route-video/thunder-corrida.mp4',
+      expect.objectContaining({ mimeType: 'video/mp4' }),
+    );
+    // The captured frames do not stay in the cache.
+    expect(mockDeleted).toEqual([
+      'file:///cache/frame-0.jpg',
+      'file:///cache/frame-1.jpg',
+      'file:///cache/frame-2.jpg',
+    ]);
+    expect(screen.getByLabelText('Gerar vídeo')).toBeOnTheScreen();
+  });
+
+  it('only previews where the encoder is not in the build (Expo Go)', async () => {
+    mockEncoderAvailable.mockReturnValue(false);
+    await render(<ShareComposer card={card} />);
+    await fireEvent.press(screen.getByText('Vídeo'));
+    expect(screen.getByTestId('share-video-unavailable')).toBeOnTheScreen();
+    expect(screen.queryByTestId('share-video')).toBeNull();
+    mockEncoderAvailable.mockReturnValue(true);
   });
 });
 

@@ -1,11 +1,19 @@
 import * as ImagePicker from 'expo-image-picker';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { haptic } from '@/components/ui/PressableScale';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { showToast } from '@/components/ui/Toast';
+import {
+  FINAL_FRAME,
+  ROUTE_VIDEO,
+  type VideoFrame,
+  videoFrameAt,
+} from '@/domain/share/route-video';
+import { isRouteVideoEncoderAvailable } from '@/services/video/route-video';
+import { useReduceMotion } from '@/theme/motion';
 import { useThemeColors } from '@/theme/theme';
 
 import {
@@ -15,6 +23,7 @@ import {
   shareImage,
   shareToInstagram,
 } from '../services/share-image';
+import { createRouteVideo, shareVideo } from '../services/share-video';
 import type { ShareCardData } from '../share-card.store';
 import {
   CARD_SIZE,
@@ -25,10 +34,37 @@ import {
 } from '../themes';
 import { ShareCard, type ShareCardHandle } from './ShareCard';
 
+type ShareKind = ShareFormat | 'video';
+
 const FORMATS = [
   { value: 'story', label: 'Stories' },
   { value: 'feed', label: 'Feed' },
-] as const;
+  { value: 'video', label: 'Vídeo' },
+] as const satisfies readonly { value: ShareKind; label: string }[];
+
+/** Resolves after the next two frames, so a state change is on screen before a capture. */
+const nextPaint = () =>
+  new Promise<void>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+  );
+
+/** Loops the video timeline in the preview while `active`. */
+function usePreviewFrame(active: boolean): VideoFrame {
+  const [frame, setFrame] = useState<VideoFrame>(FINAL_FRAME);
+  useEffect(() => {
+    if (!active) return;
+    let id = 0;
+    let start: number | null = null;
+    const tick = (now: number) => {
+      start ??= now;
+      setFrame(videoFrameAt(((now - start) / 1000) % ROUTE_VIDEO.durationS));
+      id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [active]);
+  return frame;
+}
 
 /** Side margins of the screen plus room for the controls under the preview. */
 const PREVIEW_MARGIN = 48;
@@ -46,10 +82,18 @@ export function ShareComposer({ card }: ShareComposerProps) {
   const theme = useThemeColors();
   const window = useWindowDimensions();
   const cardRef = useRef<ShareCardHandle>(null);
-  const [format, setFormat] = useState<ShareFormat>('story');
+  const [kind, setKind] = useState<ShareKind>('story');
   const [themeId, setThemeId] = useState<ShareThemeId>('storm');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
-  const [busy, setBusy] = useState<'instagram' | 'other' | null>(null);
+  const [busy, setBusy] = useState<'instagram' | 'other' | 'video' | null>(null);
+  const [videoProgress, setVideoProgress] = useState(0);
+  const [videoFrame, setVideoFrame] = useState<VideoFrame>(FINAL_FRAME);
+  const reduceMotion = useReduceMotion();
+  const video = kind === 'video';
+  const format: ShareFormat = video ? 'story' : kind;
+  const previewFrame = usePreviewFrame(video && !reduceMotion && busy !== 'video');
+  const encoderAvailable = isRouteVideoEncoderAvailable();
+  const themes = video ? SHARE_THEMES.filter((option) => option.id !== 'sticker') : SHARE_THEMES;
 
   const selected = shareTheme(themeId);
   const transparent = themeId === 'sticker';
@@ -78,6 +122,36 @@ export function ShareComposer({ card }: ShareComposerProps) {
     haptic('selection');
     setThemeId(id);
     if (id === 'photo' && !photoUri) void pickPhoto();
+  }
+
+  function chooseKind(next: ShareKind) {
+    setKind(next);
+    // A video has no transparency: the sticker becomes the default theme.
+    if (next === 'video' && themeId === 'sticker') setThemeId('storm');
+  }
+
+  async function makeVideo() {
+    if (busy) return;
+    setBusy('video');
+    setVideoProgress(0);
+    try {
+      const uri = await createRouteVideo({
+        showFrame: (frame) => {
+          setVideoFrame(frame);
+          return nextPaint();
+        },
+        capture: () => captureCard(cardRef, 'story', false),
+        onProgress: setVideoProgress,
+      });
+      if ((await shareVideo(uri)) === 'unavailable') {
+        showToast('Este aparelho não permite compartilhar vídeos por aqui.');
+      }
+    } catch {
+      showToast('Não foi possível gerar o vídeo. Tente de novo.');
+    } finally {
+      setBusy(null);
+      setVideoFrame(FINAL_FRAME);
+    }
   }
 
   async function send(target: 'instagram' | 'other') {
@@ -134,15 +208,18 @@ export function ShareComposer({ card }: ShareComposerProps) {
             format={format}
             theme={selected}
             photoUri={photoUri}
+            frame={
+              busy === 'video' ? videoFrame : video && !reduceMotion ? previewFrame : undefined
+            }
           />
         </View>
       </View>
 
       <SegmentedControl
         options={FORMATS}
-        value={format}
-        onChange={setFormat}
-        accessibilityLabel="Formato da imagem"
+        value={kind}
+        onChange={chooseKind}
+        accessibilityLabel="Formato"
       />
 
       <View className="gap-3">
@@ -150,7 +227,7 @@ export function ShareComposer({ card }: ShareComposerProps) {
           Estilo
         </Text>
         <View accessibilityRole="radiogroup" className="flex-row justify-between">
-          {SHARE_THEMES.map((option) => {
+          {themes.map((option) => {
             const active = option.id === themeId;
             return (
               <Pressable
@@ -207,28 +284,65 @@ export function ShareComposer({ card }: ShareComposerProps) {
         ) : null}
       </View>
 
-      <View className="gap-3">
-        <Button
-          label="Compartilhar no Instagram"
-          icon="logo-instagram"
-          loading={busy === 'instagram'}
-          disabled={busy !== null}
-          onPress={() => void send('instagram')}
-        />
-        {!direct ? (
-          <Text className="text-center text-[13px] leading-[19px] text-ink-400">
-            Na próxima tela, escolha Instagram e depois Stories ou Feed.
-          </Text>
-        ) : null}
-        <Button
-          label="Outros apps"
-          icon="share-outline"
-          variant="secondary"
-          loading={busy === 'other'}
-          disabled={busy !== null}
-          onPress={() => void send('other')}
-        />
-      </View>
+      {video ? (
+        <View className="gap-3">
+          {reduceMotion ? (
+            <Text className="text-[13px] leading-[19px] text-ink-400">
+              Prévia sem animação porque o movimento reduzido está ativado no aparelho. O vídeo
+              gerado é animado.
+            </Text>
+          ) : null}
+          {encoderAvailable ? (
+            <>
+              <Button
+                testID="share-video"
+                label={
+                  busy === 'video'
+                    ? `Gerando vídeo… ${Math.round(videoProgress * 100)}%`
+                    : 'Gerar vídeo'
+                }
+                icon="videocam-outline"
+                loading={busy === 'video'}
+                disabled={busy !== null}
+                onPress={() => void makeVideo()}
+              />
+              <Text className="text-center text-[13px] leading-[19px] text-ink-400">
+                Vídeo de 10 segundos em 9:16. Na próxima tela, escolha Instagram e depois Reels.
+              </Text>
+            </>
+          ) : (
+            <Text
+              testID="share-video-unavailable"
+              className="text-[13px] leading-[19px] text-ink-400"
+            >
+              Gerar o vídeo precisa da versão instalada do app. No Expo Go, só a prévia funciona.
+            </Text>
+          )}
+        </View>
+      ) : (
+        <View className="gap-3">
+          <Button
+            label="Compartilhar no Instagram"
+            icon="logo-instagram"
+            loading={busy === 'instagram'}
+            disabled={busy !== null}
+            onPress={() => void send('instagram')}
+          />
+          {!direct ? (
+            <Text className="text-center text-[13px] leading-[19px] text-ink-400">
+              Na próxima tela, escolha Instagram e depois Stories ou Feed.
+            </Text>
+          ) : null}
+          <Button
+            label="Outros apps"
+            icon="share-outline"
+            variant="secondary"
+            loading={busy === 'other'}
+            disabled={busy !== null}
+            onPress={() => void send('other')}
+          />
+        </View>
+      )}
     </ScrollView>
   );
 }

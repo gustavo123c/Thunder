@@ -4,6 +4,12 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 
+// Safe area insets are zero without the native module (the library's own Jest mock).
+jest.mock(
+  'react-native-safe-area-context',
+  () => require('react-native-safe-area-context/jest/mock').default,
+);
+
 // expo-crypto needs native code; Node's crypto gives real UUIDs in tests.
 // Reanimated's own Jest mock: animations resolve instantly, entering/exiting are no-ops.
 jest.mock('react-native-worklets', () => require('react-native-worklets/lib/module/mock'));

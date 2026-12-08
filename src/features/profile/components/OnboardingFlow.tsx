@@ -1,8 +1,9 @@
 import { type ComponentType, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { FormMessage } from '@/components/ui/FormMessage';
+import { KeyboardFooterLayout } from '@/components/ui/KeyboardFooterLayout';
 import type { Profile } from '@/domain/types/profile';
 
 import { useCheckUsername, useUpdateProfile } from '../hooks/useProfile';
@@ -128,10 +129,7 @@ export function OnboardingFlow({ profile }: { profile: Profile }) {
   const { Fields } = step;
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1"
-    >
+    <View className="flex-1">
       <View className="flex-row gap-2 pb-2 pt-4">
         {STEPS.map((item, index) => (
           <View
@@ -144,10 +142,23 @@ export function OnboardingFlow({ profile }: { profile: Profile }) {
         Passo {stepIndex + 1} de {STEPS.length}
       </Text>
 
-      <ScrollView
-        className="flex-1"
-        contentContainerClassName="gap-6 py-6"
-        keyboardShouldPersistTaps="handled"
+      {/* The buttons stay above the keyboard on both platforms (Android edge-to-edge too). */}
+      <KeyboardFooterLayout
+        contentClassName="gap-6 py-6"
+        footer={
+          <View className="flex-row gap-3">
+            {stepIndex > 0 ? (
+              <Button label="Voltar" variant="secondary" onPress={handleBack} disabled={isBusy} />
+            ) : null}
+            <Button
+              label={isLastStep ? 'Começar a correr' : 'Continuar'}
+              onPress={() => void handleNext()}
+              loading={isBusy}
+              className="flex-1"
+              testID="onboarding-next"
+            />
+          </View>
+        }
       >
         <View className="gap-2">
           <Text className="text-3xl font-bold text-ink-50">{step.title}</Text>
@@ -155,19 +166,7 @@ export function OnboardingFlow({ profile }: { profile: Profile }) {
         </View>
         <Fields values={values} errors={errors} setField={setField} />
         <FormMessage message={formMessage} />
-      </ScrollView>
-
-      <View className="flex-row gap-3 pb-4 pt-2">
-        {stepIndex > 0 ? (
-          <Button label="Voltar" variant="secondary" onPress={handleBack} disabled={isBusy} />
-        ) : null}
-        <Button
-          label={isLastStep ? 'Começar a correr' : 'Continuar'}
-          onPress={() => void handleNext()}
-          loading={isBusy}
-          className="flex-1"
-        />
-      </View>
-    </KeyboardAvoidingView>
+      </KeyboardFooterLayout>
+    </View>
   );
 }

@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { Button } from '@/components/ui/Button';
 
 import { useUserId } from '@/features/auth';
+import { RunHeartRate } from '@/features/health-sync';
 import { useProfile } from '@/features/profile';
 import { RunCelebration } from '@/features/progress';
 import { useFinishedRunStore } from '@/features/run-tracking';
@@ -91,6 +92,18 @@ export default function FinishedRunScreen() {
       }}
       primaryAction={<Button label="Compartilhar" icon="share-social" onPress={share} />}
     >
+      <RunHeartRate
+        run={{
+          clientId: finished.localId,
+          title: finished.title,
+          startedAt: summary.startedAt,
+          endedAt: summary.endedAt,
+          distanceM: summary.distanceM,
+          caloriesKcal: summary.caloriesKcal,
+        }}
+        allowed={healthConsent}
+        birthDate={profile?.birthDate ?? null}
+      />
       {activeWorkout?.forPain && healthConsent ? (
         <WorkoutCheckIn userId={userId} workoutId={activeWorkout.id} runId={finished.runId} />
       ) : null}

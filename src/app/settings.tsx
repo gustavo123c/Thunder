@@ -8,6 +8,7 @@ import { HealthDisclaimer } from '@/components/ui/HealthDisclaimer';
 import { showToast } from '@/components/ui/Toast';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useAuth, useDeleteAccount, useSignOut, useUserId } from '@/features/auth';
+import { HealthIntegrationRow, useHealthSyncConsent } from '@/features/health-sync';
 import { DataExportRow } from '@/features/privacy';
 import { useHealthConsent, useProfile } from '@/features/profile';
 import { ReminderSettings, useDeleteAllWorkouts, useRecentWorkouts } from '@/features/workouts';
@@ -96,6 +97,7 @@ export default function SettingsScreen() {
   const { data: profile } = useProfile(userId);
   const consent = useHealthConsent(userId);
   const healthAllowed = Boolean(profile?.healthConsentAt);
+  useHealthSyncConsent(profile ? healthAllowed : undefined);
   const version = Constants.expoConfig?.version ?? '—';
 
   function confirmSignOut() {
@@ -199,6 +201,7 @@ export default function SettingsScreen() {
               label="Questionário de saúde"
               onPress={() => router.push('/anamnese')}
             />
+            <HealthIntegrationRow />
             <Row
               icon="close-circle-outline"
               label="Revogar e apagar dados de saúde"

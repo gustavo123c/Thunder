@@ -444,3 +444,9 @@ export function formatReminderBody(title: string, minutes: number, others = 0): 
   if (others <= 0) return base;
   return `${base} e mais ${others} ${others === 1 ? 'treino' : 'treinos'}`;
 }
+
+/** Heart rate: "152 bpm"; a dash when unknown. */
+export function formatBpm(bpm: number | null | undefined): string {
+  if (bpm == null || !Number.isFinite(bpm) || bpm <= 0) return PLACEHOLDER;
+  return `${Math.round(bpm)} bpm`;
+}

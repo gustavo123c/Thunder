@@ -6,7 +6,6 @@ import Svg, { Circle, Polyline } from 'react-native-svg';
 
 import { projectToBox } from '@/domain/geo/geojson';
 import { hasRecordedDistance } from '@/domain/metrics/recorded-distance';
-import { FINAL_FRAME, truncatePolyline, type VideoFrame } from '@/domain/share/route-video';
 import { formatDecimal, formatDuration, formatPaceTrack, formatRunStamp } from '@/lib/format';
 
 import type { ShareCardData } from '../share-card.store';
@@ -21,8 +20,6 @@ type ShareCardProps = {
   theme: ShareTheme;
   /** Background photo for the photo theme. */
   photoUri?: string | null;
-  /** Animation state for the route video; the still card is the final frame. */
-  frame?: VideoFrame;
 };
 
 const SHADOW: TextStyle = {
@@ -42,7 +39,7 @@ const ROUTE_BOX = {
  * is a third of the final pixels. Fixed colors: it must look the same in any app theme.
  */
 export const ShareCard = forwardRef<ShareCardHandle, ShareCardProps>(function ShareCard(
-  { card, format, theme, photoUri, frame = FINAL_FRAME },
+  { card, format, theme, photoUri },
   ref,
 ) {
   const size = CARD_SIZE[format];
@@ -118,12 +115,7 @@ export const ShareCard = forwardRef<ShareCardHandle, ShareCardProps>(function Sh
 
         {story && showRoute ? (
           <View style={{ alignItems: 'center' }}>
-            <RouteLine
-              route={card.route}
-              box={routeBox}
-              color={theme.accent}
-              progress={frame.route}
-            />
+            <RouteLine route={card.route} box={routeBox} color={theme.accent} />
           </View>
         ) : null}
 
@@ -170,7 +162,7 @@ export const ShareCard = forwardRef<ShareCardHandle, ShareCardProps>(function Sh
                     shadow,
                   ]}
                 >
-                  {formatDecimal(recorded ? (card.distanceM / 1000) * frame.distance : 0, 2)}
+                  {formatDecimal(recorded ? card.distanceM / 1000 : 0, 2)}
                 </Text>
                 <Text className="font-mono" style={[{ fontSize: 22, color: theme.text }, shadow]}>
                   km
@@ -178,12 +170,7 @@ export const ShareCard = forwardRef<ShareCardHandle, ShareCardProps>(function Sh
               </View>
             </View>
             {!story && showRoute ? (
-              <RouteLine
-                route={card.route}
-                box={routeBox}
-                color={theme.accent}
-                progress={frame.route}
-              />
+              <RouteLine route={card.route} box={routeBox} color={theme.accent} />
             ) : null}
           </View>
 
@@ -197,17 +184,8 @@ export const ShareCard = forwardRef<ShareCardHandle, ShareCardProps>(function Sh
                 theme.id === 'light' ? 'rgba(18,18,18,0.12)' : 'rgba(255,255,255,0.3)',
             }}
           >
-            <Stat
-              label="Tempo"
-              value={formatDuration(Math.round(card.movingTimeS * frame.time))}
-              theme={theme}
-            />
-            <Stat
-              label="Pace médio"
-              value={`${formatPaceTrack(pace)} /km`}
-              theme={theme}
-              opacity={frame.pace}
-            />
+            <Stat label="Tempo" value={formatDuration(card.movingTimeS)} theme={theme} />
+            <Stat label="Pace médio" value={`${formatPaceTrack(pace)} /km`} theme={theme} />
           </View>
         </View>
       </View>
@@ -278,20 +256,10 @@ function Wordmark({ theme }: { theme: ShareTheme }) {
   );
 }
 
-function Stat({
-  label,
-  value,
-  theme,
-  opacity = 1,
-}: {
-  label: string;
-  value: string;
-  theme: ShareTheme;
-  opacity?: number;
-}) {
+function Stat({ label, value, theme }: { label: string; value: string; theme: ShareTheme }) {
   const shadow = theme.shadow ? SHADOW : undefined;
   return (
-    <View style={{ gap: 2, opacity }}>
+    <View style={{ gap: 2 }}>
       <Text
         className="font-mono"
         style={[{ fontSize: 24, letterSpacing: -0.5, color: theme.text }, TABULAR, shadow]}
@@ -312,16 +280,12 @@ function RouteLine({
   route,
   box,
   color,
-  progress,
 }: {
   route: ShareCardData['route'];
   box: { width: number; height: number };
   color: string;
-  /** Share of the route drawn (route video); 1 draws it all. */
-  progress: number;
 }) {
-  const projected = useMemo(() => projectToBox(route, box.width, box.height, 8), [route, box]);
-  const points = progress >= 1 ? projected : truncatePolyline(projected, progress);
+  const points = useMemo(() => projectToBox(route, box.width, box.height, 8), [route, box]);
   const first = points[0];
   const last = points[points.length - 1];
   return (

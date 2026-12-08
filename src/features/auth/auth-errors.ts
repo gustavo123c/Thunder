@@ -29,6 +29,7 @@ export const MESSAGES_BY_CODE: Record<string, string> = {
   otp_expired: WRONG_CODE,
   otp_disabled: 'Códigos por e-mail estão desativados no momento.',
   bad_jwt: SESSION_ENDED,
+  invalid_jwt: SESSION_ENDED,
   session_expired: SESSION_ENDED,
   session_not_found: SESSION_ENDED,
   refresh_token_not_found: SESSION_ENDED,

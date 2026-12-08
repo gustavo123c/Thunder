@@ -174,4 +174,18 @@ describe('scrubBreadcrumb', () => {
       data: { from: '/people', to: '/user/123', params: FILTERED },
     });
   });
+
+  it('never keeps the e-mail carried to the auth code screens', () => {
+    const crumb = scrubBreadcrumb({
+      category: 'navigation',
+      message: 'Navigated to /verify-email?email=ana@thunder.app',
+      data: {
+        from: '/sign-up',
+        to: '/verify-email?email=ana%40thunder.app',
+        params: { email: 'ana@thunder.app' },
+        route: { name: 'verify-email', params: { email: 'ana@thunder.app' } },
+      },
+    });
+    expect(JSON.stringify(crumb)).not.toMatch(/ana(@|%40)thunder/);
+  });
 });

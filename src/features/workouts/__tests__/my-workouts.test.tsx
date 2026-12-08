@@ -32,7 +32,7 @@ let n = 0;
 const id = () => `n${++n}`;
 let queryClient: QueryClient;
 
-async function renderBuilder(showPlan = false) {
+async function renderBuilder() {
   queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false, gcTime: Infinity },
@@ -47,7 +47,6 @@ async function renderBuilder(showPlan = false) {
         goal="improve_pace"
         pains={[]}
         recentPaceSPerKm={330}
-        showPlan={showPlan}
       />
     </QueryClientProvider>,
   );
@@ -75,6 +74,7 @@ it('lists my workouts and starts one with its own steps', async () => {
     ]);
   const user = await renderBuilder();
 
+  await user.press(screen.getByTestId('training-tab-mine'));
   await user.press(await screen.findByTestId(`my-workout-${workout.id}`));
   expect(screen.getByText('Fartlek do parque')).toBeOnTheScreen();
   expect(screen.getByText(/Repetir 8×/)).toBeOnTheScreen();
@@ -125,7 +125,7 @@ it('runs an edited plan session as written', async () => {
       createdAt: '2026-12-01T10:00:00Z',
     },
   ]);
-  const user = await renderBuilder(true);
+  const user = await renderBuilder();
 
   await user.press(await screen.findByTestId('plan-session'));
   expect(screen.getByText('Do seu plano')).toBeOnTheScreen();

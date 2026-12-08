@@ -105,6 +105,10 @@ function RootNavigator() {
           options={{ headerShown: true, title: 'Retrospectiva', headerBackTitle: 'Histórico' }}
         />
         <Stack.Screen
+          name="checkup"
+          options={{ headerShown: true, title: 'Check-up', headerBackTitle: 'Treino' }}
+        />
+        <Stack.Screen
           name="pain-history"
           options={{ headerShown: true, title: 'Histórico de dores', headerBackTitle: 'Treino' }}
         />

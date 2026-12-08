@@ -3,7 +3,7 @@ import { render, screen, userEvent, waitFor } from '@testing-library/react-nativ
 import { router } from 'expo-router';
 import { Alert, type AlertButton } from 'react-native';
 
-import { PainHistoryView, PainMapSection } from '@/features/health';
+import { PainHistoryView, PainMapSection, PainStatusRow } from '@/features/health';
 import {
   fetchOpenPains,
   fetchPainHistory,
@@ -80,12 +80,16 @@ describe('WorkoutBuilder', () => {
       <WorkoutBuilder userId="u1" defaultLevel="beginner" pains={[]} recentPaceSPerKm={390} />,
     );
 
-    expect(screen.getByText(/Ritmo de referência 6'30" \/km/)).toBeOnTheScreen();
+    await user.press(screen.getByTestId('training-tab-build'));
     await user.press(screen.getByRole('radio', { name: 'Tiros' }));
     await user.press(screen.getByRole('radio', { name: '30 min' }));
     await user.press(screen.getByRole('button', { name: 'Gerar treino' }));
 
     expect(await screen.findByTestId('workout-plan')).toBeOnTheScreen();
+    // The context line moved from the top of the tab to the sheet.
+    expect(screen.getByTestId('workout-context')).toHaveTextContent(
+      /Ritmo de referência 6'30" \/km/,
+    );
     expect(screen.getAllByText('Tiros de 200 m').length).toBeGreaterThan(0);
     expect(screen.getByText('Aquecimento')).toBeOnTheScreen();
     expect(screen.getByText('Desaquecimento')).toBeOnTheScreen();
@@ -128,12 +132,15 @@ describe('WorkoutBuilder', () => {
       />,
     );
 
-    expect(screen.getByText('Treinos para você')).toBeOnTheScreen();
-    expect(screen.getByTestId('suggestion-intervals')).toBeOnTheScreen();
+    // The first suggestion is the highlight; the others are listed once (no repeat).
+    expect(await screen.findByText('Sugestão para hoje')).toBeOnTheScreen();
+    expect(screen.getAllByTestId('suggestion-intervals')).toHaveLength(1);
     expect(screen.getByTestId('suggestion-hills')).toBeOnTheScreen();
 
     await user.press(screen.getByTestId('suggestion-tempo'));
     expect(await screen.findByTestId('workout-plan')).toBeOnTheScreen();
+    // The one-line reason of the list is shown in full on the sheet.
+    expect(screen.getByTestId('workout-reason')).toHaveTextContent(/limiar/i);
     expect(saveWorkout).toHaveBeenCalledWith(
       'u1',
       expect.objectContaining({ type: 'tempo', durationMin: 45, level: 'intermediate' }),
@@ -161,8 +168,10 @@ describe('WorkoutBuilder', () => {
       <WorkoutBuilder userId="u1" defaultLevel="beginner" pains={[]} recentPaceSPerKm={null} />,
     );
 
-    await user.press(await screen.findByRole('button', { name: /Treinos gerados · 1/ }));
-    await user.press(screen.getByRole('button', { name: 'Apagar treino Rodagem leve' }));
+    // No trash icon on the rows: a long press asks to delete.
+    await user.press(screen.getByTestId('training-tab-mine'));
+    expect(screen.queryByRole('button', { name: /^Apagar treino/ })).not.toBeOnTheScreen();
+    await user.longPress(await screen.findByTestId('recent-workout-w-old'));
     const [title, message, buttons] = alert.mock.calls[0] ?? [];
     expect(title).toBe('Apagar este treino?');
     expect(message).toBe('Essa ação não pode ser desfeita.');
@@ -205,11 +214,10 @@ describe('WorkoutBuilder', () => {
         goal="improve_pace"
         pains={[]}
         recentPaceSPerKm={330}
-        showPlan
       />,
     );
 
-    expect(await screen.findByText(/semana 1 de 6/)).toBeOnTheScreen();
+    expect(await screen.findByText('Hoje')).toBeOnTheScreen();
     await user.press(screen.getByTestId('plan-session'));
     expect(await screen.findByTestId('workout-plan')).toBeOnTheScreen();
     expect(saveWorkout).toHaveBeenCalledWith(
@@ -227,6 +235,7 @@ describe('WorkoutBuilder', () => {
     await renderWithQuery(
       <WorkoutBuilder userId="u1" defaultLevel="intermediate" pains={[]} recentPaceSPerKm={360} />,
     );
+    await user.press(screen.getByTestId('training-tab-build'));
     await user.press(screen.getByRole('radio', { name: 'Longão' }));
     expect(screen.getByRole('radio', { name: '60 min' })).toBeChecked();
   });
@@ -241,8 +250,11 @@ describe('WorkoutBuilder', () => {
       />,
     );
 
-    expect(screen.getByText(/poupando joelho esquerdo/)).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByTestId('training-tab-build'));
     await userEvent.setup().press(screen.getByRole('button', { name: 'Gerar treino' }));
+    expect(await screen.findByTestId('workout-context')).toHaveTextContent(
+      /poupando o joelho esquerdo/,
+    );
 
     // One compact pill on the sheet; the full list opens on tap.
     const pill = await screen.findByRole('button', { name: /Adaptado · −40% de volume/ });
@@ -262,6 +274,7 @@ describe('WorkoutBuilder', () => {
         recentPaceSPerKm={null}
       />,
     );
+    await userEvent.setup().press(screen.getByTestId('training-tab-build'));
     await userEvent.setup().press(screen.getByRole('button', { name: 'Gerar treino' }));
 
     expect(await screen.findByText('Recuperação: sem corrida hoje')).toBeOnTheScreen();
@@ -279,6 +292,7 @@ describe('WorkoutBuilder — new options', () => {
     await renderWithQuery(
       <WorkoutBuilder userId="u1" defaultLevel="intermediate" pains={[]} recentPaceSPerKm={360} />,
     );
+    await user.press(screen.getByTestId('training-tab-build'));
     await user.press(screen.getByRole('radio', { name: 'Outro' }));
     expect(screen.getByRole('button', { name: 'Gerar treino' })).toBeDisabled();
 
@@ -300,6 +314,10 @@ describe('WorkoutBuilder — new options', () => {
     await renderWithQuery(
       <WorkoutBuilder userId="u1" defaultLevel="intermediate" pains={[]} recentPaceSPerKm={330} />,
     );
+    // The level comes from the profile; "Alterar" opens the three options.
+    await user.press(screen.getByTestId('training-tab-build'));
+    expect(screen.queryByRole('radio', { name: 'Avançado' })).not.toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Nível: Intermediário. Alterar' }));
     await user.press(screen.getByRole('radio', { name: 'Avançado' }));
     await user.press(screen.getByRole('radio', { name: '60 min' }));
     await user.press(screen.getByRole('button', { name: 'Gerar treino' }));
@@ -334,14 +352,26 @@ describe('WorkoutBuilder — new options', () => {
         pains={[{ region: 'knee', side: 'left', intensity: 3 }]}
         recentPaceSPerKm={360}
         recurring={[{ region: 'knee', side: 'left', count: 3, lastAt: '', maxIntensity: 3 }]}
+        status={(returning) => (
+          <PainStatusRow
+            consented
+            pains={[{ region: 'knee', side: 'left' }]}
+            returning={returning}
+            onRepeat={returning?.onRepeat}
+            onCheckup={jest.fn()}
+            onGrant={jest.fn()}
+          />
+        )}
       />,
     );
 
-    expect(
-      await screen.findByText(/Essa dor em joelho esquerdo voltou \(3 vezes/),
-    ).toBeOnTheScreen();
-    expect(screen.getByText(/você disse: ajudou muito/)).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Repetir esse treino' }));
+    // One line replaces the big "dor recorrente" card.
+    await waitFor(() =>
+      expect(screen.getByTestId('pain-status')).toHaveTextContent(
+        /Joelho esquerdo voltou 3× em 30 dias\s*·\s*Repetir treino adaptado/,
+      ),
+    );
+    await user.press(screen.getByTestId('pain-status'));
     expect(screen.getByTestId('workout-plan')).toBeOnTheScreen();
     expect(saveWorkout).not.toHaveBeenCalled();
   });
@@ -373,8 +403,12 @@ describe('WorkoutBuilder — new options', () => {
         recentPaceSPerKm={360}
       />,
     );
-    expect(await screen.findByText(/desconforto no último treino/)).toBeOnTheScreen();
+    await user.press(screen.getByTestId('training-tab-build'));
+    await waitFor(() => expect(fetchRecentWorkouts).toHaveBeenCalled());
     await user.press(screen.getByRole('button', { name: 'Gerar treino' }));
+    expect(await screen.findByTestId('workout-context')).toHaveTextContent(
+      /desconforto no último treino/,
+    );
     await user.press(await screen.findByRole('button', { name: /Adaptado/ }));
     expect(screen.getByText(/desconforto após o último treino/)).toBeOnTheScreen();
   });

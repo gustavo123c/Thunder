@@ -21,6 +21,8 @@ import {
   formatDuration,
   formatPace,
   formatRegion,
+  formatRelativeDay,
+  formatTrainingTime,
   formatRegionIn,
   formatPaceValue,
   formatPaceDelta,
@@ -389,5 +391,25 @@ describe('formatRegion', () => {
     expect(formatRegion('wrist', 'left')).toBe('o punho e a mão esquerdos');
     expect(formatRegion('groin', 'center')).toBe('a virilha e os adutores');
     expect(formatRegionIn('calf', 'left')).toBe('na panturrilha esquerda');
+  });
+});
+
+describe('formatRelativeDay', () => {
+  const today = new Date(2026, 11, 8, 21, 30); // Tuesday evening
+  it('says "amanhã" for the next calendar day', () => {
+    expect(formatRelativeDay(new Date(2026, 11, 9), today)).toBe('amanhã');
+  });
+  it('names the weekday otherwise', () => {
+    expect(formatRelativeDay(new Date(2026, 11, 10), today)).toBe('quinta');
+    expect(formatRelativeDay(new Date(2026, 11, 13), today)).toBe('domingo');
+  });
+});
+
+describe('formatTrainingTime', () => {
+  it('uses minutes under an hour and h + mm above', () => {
+    expect(formatTrainingTime(45)).toBe('45 min');
+    expect(formatTrainingTime(60)).toBe('1h');
+    expect(formatTrainingTime(135)).toBe('2h15');
+    expect(formatTrainingTime(125)).toBe('2h05');
   });
 });

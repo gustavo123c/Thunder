@@ -1,53 +1,24 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import {
-  BackHandler,
-  KeyboardAvoidingView,
-  Pressable,
-  ScrollView,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { router } from 'expo-router';
+import { useMemo } from 'react';
+import { KeyboardAvoidingView } from 'react-native';
 
-import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { recurringPains } from '@/domain/health/pain-history';
 import { recentAveragePace } from '@/domain/insights/activity';
 import { useUserId } from '@/features/auth';
-import { PainMapSection, useAnamnese, useOpenPains, usePainHistory } from '@/features/health';
+import { AnamnesePrompt, PainStatusRow, useOpenPains, usePainHistory } from '@/features/health';
 import { useHealthConsent, useProfile } from '@/features/profile';
 import { useActivity } from '@/features/progress';
-import { useThemeColors } from '@/theme/theme';
-import { type TrainingStep, TrainingStepper, WorkoutBuilder } from '@/features/workouts';
+import { WorkoutBuilder } from '@/features/workouts';
 
+/** Treino: opens straight on today's workout; the body check-up is its own screen. */
 export default function TrainingScreen() {
   const userId = useUserId();
   const { data: profile } = useProfile(userId);
   const pains = useOpenPains(userId);
   const painHistory = usePainHistory(userId);
   const activity = useActivity(userId);
-  const anamnese = useAnamnese(userId);
-  const theme = useThemeColors();
   const consent = useHealthConsent(userId);
-  const [step, setStep] = useState<TrainingStep>('body');
-  const [anamneseDismissed, setAnamneseDismissed] = useState(false);
-  const { height: windowHeight } = useWindowDimensions();
-  // Leaves room for the stepper, title, tab bar and the "continue" button on one screen.
-  const bodyHeight = Math.round(Math.min(400, Math.max(260, windowHeight * 0.4)));
-
-  // Android back button / gesture: from the workout step, go back to the check-up first.
-  useFocusEffect(
-    useCallback(() => {
-      if (step !== 'workout') return undefined;
-      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-        setStep('body');
-        return true;
-      });
-      return () => subscription.remove();
-    }, [step]),
-  );
 
   const recurring = useMemo(
     () => (painHistory.data ? recurringPains(painHistory.data, new Date()) : []),
@@ -61,106 +32,35 @@ export default function TrainingScreen() {
 
   if (!profile) return null;
 
-  const painCount = pains.data?.length ?? 0;
-
-  // Without health data consent there is no body check-up: straight to the workout.
-  if (!profile.healthConsentAt) {
-    return (
-      <Screen>
-        <WorkoutBuilder
-          userId={userId}
-          defaultLevel={profile.level ?? 'beginner'}
-          pains={[]}
-          recentPaceSPerKm={recentPace}
-          goal={profile.mainGoal}
-          showPlan
-          header={
-            <View className="flex-row items-center gap-3 rounded-2xl bg-ink-800 py-3 pl-4 pr-3">
-              <Ionicons name="body-outline" size={18} color={theme.ink[300]} />
-              <View className="flex-1">
-                <Text className="text-sm font-semibold text-ink-100">
-                  Treinos adaptados a dores desligados
-                </Text>
-                <Text className="text-xs text-ink-400">
-                  Autorize o uso de dados de saúde para marcar dores e ajustar a carga.
-                </Text>
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Autorizar uso de dados de saúde"
-                disabled={consent.pending}
-                onPress={consent.askToGrant}
-                hitSlop={8}
-                className="rounded-full bg-bolt-500 px-3 py-1.5 active:opacity-80"
-              >
-                <Text className="text-xs font-bold text-onbolt">Ativar</Text>
-              </Pressable>
-            </View>
-          }
-        />
-      </Screen>
-    );
-  }
+  // Without health data consent there are no pains: workouts are not adapted.
+  const consented = Boolean(profile.healthConsentAt);
+  const openPains = consented ? (pains.data ?? []) : [];
 
   return (
     <Screen>
-      <View className="pb-2 pt-3">
-        <TrainingStepper step={step} onChange={setStep} />
-      </View>
       <KeyboardAvoidingView className="flex-1">
-        {/* Both steps stay mounted (hidden) so switching keeps the generated workout. */}
-        <ScrollView
-          className={step === 'body' ? 'flex-1' : 'hidden'}
-          contentContainerClassName="gap-8 pb-12 pt-6"
-          showsVerticalScrollIndicator={false}
-        >
-          <PainMapSection userId={userId} sex={profile.sex} bodyHeight={bodyHeight} />
-          <Button
-            label={painCount > 0 ? 'Continuar para o treino' : 'Estou sem dores · continuar'}
-            icon="arrow-forward"
-            onPress={() => setStep('workout')}
-          />
-        </ScrollView>
-        <View className={step === 'workout' ? 'flex-1' : 'hidden'}>
-          <WorkoutBuilder
-            userId={userId}
-            defaultLevel={profile.level ?? 'beginner'}
-            pains={pains.data ?? []}
-            recentPaceSPerKm={recentPace}
-            goal={profile.mainGoal}
-            showPlan
-            recurring={recurring}
-            onEditPains={() => setStep('body')}
-            header={
-              anamnese.data === null && !anamneseDismissed ? (
-                <View className="flex-row items-center gap-3 rounded-2xl bg-ink-800 py-3 pl-4 pr-2">
-                  <Ionicons name="medical-outline" size={18} color={theme.ink[300]} />
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => router.push('/anamnese')}
-                    className="flex-1 active:opacity-70"
-                  >
-                    <Text className="text-sm font-semibold text-ink-100">
-                      Questionário de saúde
-                    </Text>
-                    <Text className="text-xs text-ink-400">
-                      Deixa os treinos mais seguros para você.
-                    </Text>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Agora não"
-                    hitSlop={8}
-                    onPress={() => setAnamneseDismissed(true)}
-                    className="h-8 w-8 items-center justify-center rounded-full active:bg-ink-700"
-                  >
-                    <Ionicons name="close" size={16} color={theme.ink[400]} />
-                  </Pressable>
-                </View>
-              ) : null
-            }
-          />
-        </View>
+        <WorkoutBuilder
+          userId={userId}
+          defaultLevel={profile.level ?? 'beginner'}
+          pains={openPains}
+          recentPaceSPerKm={recentPace}
+          goal={profile.mainGoal}
+          recurring={consented ? recurring : []}
+          status={(returning) => (
+            <>
+              <PainStatusRow
+                consented={consented}
+                pains={openPains}
+                returning={returning}
+                onRepeat={returning?.onRepeat}
+                onCheckup={() => router.push('/checkup')}
+                onGrant={consent.askToGrant}
+                granting={consent.pending}
+              />
+              {consented ? <AnamnesePrompt userId={userId} /> : null}
+            </>
+          )}
+        />
       </KeyboardAvoidingView>
     </Screen>
   );

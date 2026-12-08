@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { Divider } from '@/components/ui/Divider';
 import { Label } from '@/components/ui/Typography';
 import {
   dayOffset,
@@ -47,8 +48,9 @@ export function PlanCard({
       <Pressable
         accessibilityRole="button"
         onPress={() => router.push('/plans')}
-        className="flex-row items-center gap-3 border-y border-hairline py-4 active:opacity-60"
+        className="flex-row items-center gap-3 py-4 active:opacity-60"
       >
+        <Divider edge="top" />
         <View className="flex-1 gap-0.5">
           <Text className="text-base font-semibold text-ink-50">Criar um plano até sua meta</Text>
           <Text className="text-sm text-ink-400">
@@ -56,6 +58,7 @@ export function PlanCard({
           </Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color={theme.ink[400]} />
+        <Divider edge="bottom" />
       </Pressable>
     );
   }
@@ -88,8 +91,9 @@ export function PlanCard({
           disabled={busy}
           onPress={() => onStartSession(session)}
           testID="plan-session"
-          className="flex-row items-center gap-3 border-y border-hairline py-4 active:opacity-60"
+          className="flex-row items-center gap-3 py-4 active:opacity-60"
         >
+          <Divider edge="top" />
           <View className="flex-1 gap-0.5">
             <Text className="text-xs text-ink-400">
               {isToday ? 'Hoje' : formatPlanDay(sessionDate(saved.startDate, session.dayOffset))}
@@ -103,13 +107,18 @@ export function PlanCard({
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={theme.ink[400]} />
+          <Divider edge="bottom" />
         </Pressable>
       ) : (
-        <Text className="border-y border-hairline py-4 text-sm text-ink-400">
-          {over
-            ? 'Você chegou ao fim do plano. Crie um novo quando quiser.'
-            : 'Treinos da semana concluídos. O próximo aparece na semana que vem.'}
-        </Text>
+        <View className="py-4">
+          <Divider edge="top" />
+          <Text className="text-sm text-ink-400">
+            {over
+              ? 'Você chegou ao fim do plano. Crie um novo quando quiser.'
+              : 'Treinos da semana concluídos. O próximo aparece na semana que vem.'}
+          </Text>
+          <Divider edge="bottom" />
+        </View>
       )}
     </View>
   );

@@ -503,3 +503,24 @@ export function formatRegionsIn(
 ): string {
   return formatList(regions.map((r) => formatRegionIn(r.region, r.side)));
 }
+
+const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+/** "quinta", or "amanhã" for the day after `today` (local calendar days). */
+export function formatRelativeDay(date: Date, today: Date): string {
+  const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+  const sameDay =
+    date.getFullYear() === tomorrow.getFullYear() &&
+    date.getMonth() === tomorrow.getMonth() &&
+    date.getDate() === tomorrow.getDate();
+  return sameDay ? 'amanhã' : WEEKDAYS[date.getDay()]!;
+}
+
+/** "2h15", "45 min" (training volume). */
+export function formatTrainingTime(minutes: number): string {
+  const rounded = Math.max(0, Math.round(minutes));
+  if (rounded < 60) return `${rounded} min`;
+  const h = Math.floor(rounded / 60);
+  const m = rounded % 60;
+  return m === 0 ? `${h}h` : `${h}h${pad2(m)}`;
+}

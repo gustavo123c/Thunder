@@ -4,6 +4,13 @@ name: Editor de treino → salvar
 ---
 - runFlow: ../subflows/ensure-signed-in.yaml
 - tapOn: 'Treino'
+# "Criar treino" lives in the "Meus treinos" tab of the training screen.
+- scrollUntilVisible:
+    element:
+      id: 'training-tab-mine'
+    direction: DOWN
+- tapOn:
+    id: 'training-tab-mine'
 - scrollUntilVisible:
     element:
       id: 'create-workout'

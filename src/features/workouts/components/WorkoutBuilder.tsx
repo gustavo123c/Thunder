@@ -1,208 +1,71 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { randomUUID } from 'expo-crypto';
 import { router } from 'expo-router';
 import { type ReactNode, useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, ScrollView, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { Button } from '@/components/ui/Button';
-import { PressableScale } from '@/components/ui/PressableScale';
-import { Reveal } from '@/components/ui/Reveal';
-import { showToast } from '@/components/ui/Toast';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
-import { TextField } from '@/components/ui/TextField';
-import { Label } from '@/components/ui/Typography';
-import { describeRegion, type PainEntry } from '@/domain/health/body-regions';
+import { showToast } from '@/components/ui/Toast';
+import type { BodyRegion, BodySide, PainEntry } from '@/domain/health/body-regions';
 import type { Recurrence } from '@/domain/health/pain-history';
 import { expandWorkout } from '@/domain/run-session/workout-steps';
-import { CUSTOM_GOAL_MAX_LENGTH } from '@/domain/training/custom-goal';
 import { type GoalSuggestion, suggestionsForGoal } from '@/domain/training/goal-suggestions';
-import type { PlanSession } from '@/domain/training/training-plan';
-import {
-  RUN_WORKOUT_TYPES,
-  type RunWorkoutType,
-  type TrainingLevel,
-  WORKOUT_DURATIONS,
-  type WorkoutDuration,
-  type WorkoutPlan,
+import { planToday } from '@/domain/training/plan-today';
+import { dayOffset, type PlanSession } from '@/domain/training/training-plan';
+import type {
+  RunWorkoutType,
+  TrainingLevel,
+  WorkoutDuration,
+  WorkoutPlan,
 } from '@/domain/training/workout-generator';
-import {
-  cloneWorkout,
-  DEFAULT_BASE_PACE,
-  estimateWorkout,
-  type Workout,
-  workoutFromPlan,
-} from '@/domain/training/workout-model';
+import { cloneWorkout, type Workout, workoutFromPlan } from '@/domain/training/workout-model';
 import type { RunnerGoal } from '@/domain/types/profile';
-import { formatPace, formatRunDate, formatWorkoutEstimate } from '@/lib/format';
-import { useThemeColors } from '@/theme/theme';
+import { formatList, formatPace, formatRegion } from '@/lib/format';
+import { duration as motionDuration } from '@/theme/motion';
 
 import { useActiveWorkoutStore } from '../active-workout.store';
+import type { SavedPlan } from '../api/plans.api';
 import type { SavedWorkout } from '../api/workouts.api';
 import { findReturningPain, recentDiscomfortRegions } from '../feedback';
-import type { SavedWorkoutEntry } from '../api/saved-workouts.api';
 import { useSavedWorkoutActions, useSavedWorkouts } from '../hooks/useSavedWorkouts';
+import { usePlan } from '../hooks/usePlan';
 import { useStartCustomWorkout } from '../hooks/useStartCustomWorkout';
 import { useDeleteWorkout, useGenerateWorkout, useRecentWorkouts } from '../hooks/useWorkouts';
 import { CustomWorkoutView, type WorkoutAction } from './CustomWorkoutView';
-import { PlanCard } from './PlanCard';
-import { WorkoutPlanView } from './WorkoutPlanView';
-
-type IconName = keyof typeof Ionicons.glyphMap;
-type SessionChoice = RunWorkoutType | 'custom';
-
-const SESSIONS: Record<SessionChoice, { label: string; hint: string; icon: IconName }> = {
-  intervals: { label: 'Tiros', hint: 'Curtos e fortes, com descanso', icon: 'flash' },
-  fartlek: { label: 'Fartlek', hint: 'Alterna forte e leve', icon: 'shuffle' },
-  tempo: { label: 'Limiar', hint: 'Confortavelmente forte', icon: 'speedometer' },
-  hills: { label: 'Subidas', hint: 'Força e potência', icon: 'trending-up' },
-  progressive: { label: 'Progressivo', hint: 'Começa leve, termina forte', icon: 'stats-chart' },
-  easy: { label: 'Rodagem', hint: 'Leve e contínuo', icon: 'walk' },
-  long: { label: 'Longão', hint: 'Resistência em ritmo lento', icon: 'infinite' },
-  recovery: { label: 'Regenerativo', hint: 'Soltar a musculatura', icon: 'leaf' },
-  custom: { label: 'Outro', hint: 'Descreva seu objetivo', icon: 'create-outline' },
-};
-
-const SESSION_CHOICES: readonly SessionChoice[] = [...RUN_WORKOUT_TYPES, 'custom'];
-
-const LEVEL_OPTIONS = [
-  { value: 'beginner', label: 'Iniciante' },
-  { value: 'intermediate', label: 'Intermediário' },
-  { value: 'advanced', label: 'Avançado' },
-] as const satisfies readonly { value: TrainingLevel; label: string }[];
-
-const DURATION_OPTIONS = WORKOUT_DURATIONS.filter((d) => d <= 90).map((d) => ({
-  value: d,
-  label: `${d} min`,
-}));
-
-/** A long run needs time; shorter options become an easy run in the generator. */
-const LONG_RUN_MIN: WorkoutDuration = 60;
-
-const FEEDBACK_LABEL = {
-  helped: 'ajudou muito',
-  neutral: 'neutro',
-  discomfort: 'ainda com desconforto',
-} as const;
-
-function SessionCard({
-  type,
-  selected,
-  onPress,
-}: {
-  type: SessionChoice;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  const theme = useThemeColors();
-  const copy = SESSIONS[type];
-  return (
-    <PressableScale
-      haptics="selection"
-      scaleTo={0.985}
-      accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
-      accessibilityLabel={copy.label}
-      accessibilityHint={copy.hint}
-      onPress={onPress}
-      className="flex-row items-center gap-3 border-b border-hairline py-3.5 active:opacity-60"
-    >
-      <View className="flex-1 gap-0.5">
-        <Text
-          className={`text-base ${selected ? 'font-semibold text-ink-50' : 'text-ink-100'}`}
-          numberOfLines={1}
-        >
-          {copy.label}
-        </Text>
-        <Text className="text-[13px] text-ink-400" numberOfLines={1}>
-          {copy.hint}
-        </Text>
-      </View>
-      {selected ? <Ionicons name="checkmark" size={20} color={theme.accent} /> : null}
-    </PressableScale>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <View className="gap-2.5">
-      <Label>{title}</Label>
-      {children}
-    </View>
-  );
-}
-
-function DisclosureRow({
-  label,
-  icon,
-  open,
-  onPress,
-  className = '',
-}: {
-  label: string;
-  icon: IconName;
-  open: boolean;
-  onPress: () => void;
-  className?: string;
-}) {
-  const theme = useThemeColors();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ expanded: open }}
-      onPress={onPress}
-      className={`flex-row items-center gap-3 py-2 active:opacity-60 ${className}`}
-    >
-      <Ionicons name={icon} size={18} color={theme.ink[400]} />
-      <Text className="flex-1 text-[15px] font-medium text-ink-200">{label}</Text>
-      <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={theme.ink[400]} />
-    </Pressable>
-  );
-}
-
-/** "Essa dor voltou": offers to repeat the last workout generated for it, or adjust. */
-function ReturningPainCard({
-  recurrence,
-  previous,
-  onRepeat,
-}: {
-  recurrence: Recurrence;
-  previous: SavedWorkout;
-  onRepeat: () => void;
-}) {
-  const theme = useThemeColors();
-  const where = describeRegion(recurrence.region, recurrence.side).toLowerCase();
-  return (
-    <View className="gap-3 rounded-2xl bg-ink-800 p-4">
-      <View className="flex-row items-center gap-2">
-        <Ionicons name="repeat" size={16} color={theme.accent} />
-        <Text className="font-mono-medium text-[11px] uppercase tracking-[1.5px] text-accent">
-          Dor recorrente
-        </Text>
-      </View>
-      <Text className="text-sm leading-5 text-ink-100">
-        Essa dor em {where} voltou ({recurrence.count} vezes em 30 dias). Último treino adaptado:{' '}
-        <Text className="font-bold text-ink-50">{previous.plan.title}</Text>
-        {previous.feedback ? ` — você disse: ${FEEDBACK_LABEL[previous.feedback]}.` : '.'}
-      </Text>
-      <View className="flex-row gap-2">
-        <View className="flex-1">
-          <Button
-            label="Repetir esse treino"
-            icon="refresh"
-            variant="secondary"
-            onPress={onRepeat}
-          />
-        </View>
-      </View>
-      <Text className="text-xs text-ink-400">Ou ajuste as opções abaixo e gere um novo.</Text>
-    </View>
-  );
-}
+import { BuildTab } from './training/BuildTab';
+import { GeneratedWorkoutSheet } from './training/GeneratedWorkoutSheet';
+import { MyWorkoutsTab } from './training/MyWorkoutsTab';
+import { type SessionChoice } from './training/session-copy';
+import { SuggestionsTab } from './training/SuggestionsTab';
+import { TodayHero } from './training/TodayHero';
 
 type CurrentWorkout = { id: string; plan: WorkoutPlan; planSessionKey?: string };
 /** A workout written step by step: one of "Meus treinos" or a plan session with steps. */
 type CustomWorkout =
   { source: 'saved'; id: string } | { source: 'plan'; workout: Workout; planSessionKey: string };
+
+/** A recurring pain that already had an adapted workout, with the way to repeat it. */
+export type ReturningPain = {
+  region: BodyRegion;
+  side: BodySide;
+  count: number;
+  onRepeat: () => void;
+};
+
+type TrainingTab = 'suggestions' | 'build' | 'mine';
+
+const TABS = [
+  { value: 'suggestions', label: 'Sugestões' },
+  { value: 'build', label: 'Montar' },
+  { value: 'mine', label: 'Meus treinos' },
+] as const satisfies readonly { value: TrainingTab; label: string }[];
+
+/** Highlighted when the profile has no goal to suggest from. */
+const DEFAULT_SUGGESTION: GoalSuggestion = {
+  type: 'easy',
+  durationMin: 30,
+  reason: 'Corrida leve e contínua, a base de qualquer meta.',
+};
 
 const newId = () => randomUUID();
 
@@ -215,15 +78,17 @@ type WorkoutBuilderProps = {
   goal?: RunnerGoal | null;
   /** Pains reported repeatedly in the last 30 days (from the pain history). */
   recurring?: readonly Recurrence[];
-  /** Goes back to the body check-up step. */
-  onEditPains?: () => void;
-  /** Shown above the builder (e.g. the health questionnaire card), never on the workout sheet. */
-  header?: ReactNode;
-  /** Shows "Seu plano" (the multi-week plan) above the suggestions. */
-  showPlan?: boolean;
+  /**
+   * The status lines above the highlight (pains, questionnaire), composed by the screen.
+   * Receives the recurring pain that can repeat its adapted workout, if any.
+   */
+  status?: (returning: ReturningPain | null) => ReactNode;
 };
 
-/** Step 2 of the training tab: workout settings → structured workout sheet. */
+/**
+ * The training tab: status lines, today's highlight (plan session or suggestion) and three
+ * tabs (Sugestões · Montar · Meus treinos); a chosen workout opens its sheet in place.
+ */
 export function WorkoutBuilder({
   userId,
   defaultLevel,
@@ -231,9 +96,7 @@ export function WorkoutBuilder({
   recentPaceSPerKm,
   goal = null,
   recurring = [],
-  onEditPains,
-  header = null,
-  showPlan = false,
+  status,
 }: WorkoutBuilderProps) {
   const [type, setType] = useState<SessionChoice>('intervals');
   const [customGoal, setCustomGoal] = useState('');
@@ -241,8 +104,10 @@ export function WorkoutBuilder({
   const [duration, setDuration] = useState<WorkoutDuration>(30);
   const [current, setCurrent] = useState<CurrentWorkout | null>(null);
   const [custom, setCustom] = useState<CustomWorkout | null>(null);
-  const [customOpen, setCustomOpen] = useState(false);
-  const [savedOpen, setSavedOpen] = useState(false);
+  const [tab, setTab] = useState<TrainingTab>('suggestions');
+  // UI only: the full reason of a picked suggestion and whether the sheet came from "Recentes".
+  const [currentReason, setCurrentReason] = useState<string | null>(null);
+  const [fromRecent, setFromRecent] = useState(false);
   const generate = useGenerateWorkout(userId);
   const recent = useRecentWorkouts(userId);
   const remove = useDeleteWorkout(userId);
@@ -250,6 +115,7 @@ export function WorkoutBuilder({
   const startCustom = useStartCustomWorkout();
   const mine = useSavedWorkouts(userId);
   const mineActions = useSavedWorkoutActions(userId);
+  const activePlan = usePlan(userId);
 
   const saved = useMemo(() => recent.data ?? [], [recent.data]);
 
@@ -263,8 +129,6 @@ export function WorkoutBuilder({
   );
 
   const suggestions = useMemo(() => (goal ? suggestionsForGoal(goal, level) : []), [goal, level]);
-
-  const customMissing = type === 'custom' && customGoal.trim().length < 3;
 
   function handleSuggestion(suggestion: GoalSuggestion) {
     setType(suggestion.type);
@@ -324,6 +188,31 @@ export function WorkoutBuilder({
     if (!workout) return;
     mineActions.save(workout, false);
     showToast('Salvo em Meus treinos');
+  }
+
+  function openSheet(workout: CurrentWorkout, options: { reason?: string; recent?: boolean } = {}) {
+    setCurrentReason(options.reason ?? null);
+    setFromRecent(options.recent ?? false);
+    setCurrent(workout);
+  }
+
+  function confirmDeleteGenerated(workout: SavedWorkout) {
+    Alert.alert('Apagar este treino?', 'Essa ação não pode ser desfeita.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Apagar',
+        style: 'destructive',
+        onPress: () =>
+          remove.mutate(workout.id, {
+            onSuccess: () => {
+              if (current?.id === workout.id) setCurrent(null);
+              showToast('Treino apagado');
+            },
+            onError: () =>
+              Alert.alert('Não foi possível apagar', 'Verifique sua conexão e tente de novo.'),
+          }),
+      },
+    ]);
   }
 
   if (custom) {
@@ -397,401 +286,146 @@ export function WorkoutBuilder({
   }
 
   if (current) {
-    const canStart = current.plan.sessionType !== 'rest';
+    const recentEntry = fromRecent ? saved.find((w) => w.id === current.id) : undefined;
     return (
-      <View className="flex-1">
-        <ScrollView
-          className="flex-1"
-          contentContainerClassName={`gap-4 pt-4 ${canStart ? 'pb-28' : 'pb-12'}`}
-          showsVerticalScrollIndicator={false}
-        >
-          <View className="flex-row justify-between">
-            {canStart ? (
-              <Pressable
-                accessibilityRole="button"
-                testID="save-generated"
-                hitSlop={8}
-                onPress={() => saveGenerated(current.plan)}
-                className="active:opacity-60"
-              >
-                <Text className="text-[15px] font-semibold text-accent">
-                  Salvar em Meus treinos
-                </Text>
-              </Pressable>
-            ) : (
-              <View />
-            )}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Montar outro treino"
-              hitSlop={8}
-              onPress={() => setCurrent(null)}
-              className="active:opacity-60"
-            >
-              <Text className="text-[15px] font-semibold text-accent">Montar outro treino</Text>
-            </Pressable>
-          </View>
-          <WorkoutPlanView plan={current.plan} withPain={pains.length > 0} />
-        </ScrollView>
-        {canStart ? (
-          // Sticky: the start button stays above the tab bar while the sheet scrolls.
-          <View className="absolute bottom-0 left-0 right-0 bg-ink-900 pb-4 pt-3">
-            <Button label="Iniciar este treino" icon="play" onPress={() => handleStart(current)} />
-          </View>
-        ) : null}
-      </View>
+      <GeneratedWorkoutSheet
+        plan={current.plan}
+        withPain={pains.length > 0}
+        reason={currentReason}
+        context={workoutContext(recentPaceSPerKm, pains, discomfortRegions.length > 0)}
+        onSave={() => saveGenerated(current.plan)}
+        onBack={() => setCurrent(null)}
+        onStart={() => handleStart(current)}
+        onDelete={recentEntry ? () => confirmDeleteGenerated(recentEntry) : undefined}
+      />
     );
   }
 
-  const hasSuggestions = suggestions.length > 0;
-  const showCustom = !hasSuggestions || customOpen;
-  const context = [
-    recentPaceSPerKm
-      ? `Ritmo de referência ${formatPace(recentPaceSPerKm)}`
-      : 'Ritmos por esforço percebido',
-    pains.length > 0
-      ? `poupando ${pains.map((p) => describeRegion(p.region, p.side).toLowerCase()).join(', ')}`
-      : null,
-    discomfortRegions.length > 0 ? 'desconforto no último treino, carga menor' : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const planActive = Boolean(activePlan.data);
+  const hero = suggestions[0] ?? DEFAULT_SUGGESTION;
+  // Alternatives never repeat the highlight: today's plan session type, or the first suggestion.
+  const heroType = planActive ? planSessionType(activePlan.data) : hero.type;
+  const alternatives = suggestions.filter((s) => s.type !== heroType);
 
   return (
     <ScrollView
       className="flex-1"
-      contentContainerClassName="gap-6 pb-12 pt-6"
+      contentContainerClassName="gap-7 pb-12 pt-3"
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
-      {header}
-      <View className="gap-1.5">
-        <Text accessibilityRole="header" className="font-display text-[22px] text-ink-50">
-          {hasSuggestions ? 'Treinos para você' : 'Monte seu treino de corrida'}
-        </Text>
-        <Text className="text-sm leading-5 text-ink-400">
-          {context}
-          {onEditPains ? (
-            <Text
-              accessibilityRole="button"
-              onPress={onEditPains}
-              className="font-semibold text-accent"
-            >
-              {'  '}Revisar dores
-            </Text>
-          ) : null}
-        </Text>
-      </View>
-
-      {returning ? (
-        <ReturningPainCard
-          recurrence={returning.recurrence}
-          previous={returning.previous}
-          onRepeat={() => setCurrent({ id: returning.previous.id, plan: returning.previous.plan })}
-        />
-      ) : null}
-
-      {showPlan ? (
-        <PlanCard
-          userId={userId}
-          onStartSession={handlePlanSession}
-          busy={generate.isPending}
-          basePace={recentPaceSPerKm}
-        />
-      ) : null}
-
-      {hasSuggestions ? (
+      {status ? (
         <View>
-          {showPlan ? <Label>Ou escolha um treino</Label> : null}
-          <View className="border-t border-hairline" />
-          {suggestions.map((suggestion, index) => (
-            <Reveal key={suggestion.type} index={index}>
-              <SuggestionCard
-                suggestion={suggestion}
-                disabled={generate.isPending}
-                onPress={() => handleSuggestion(suggestion)}
-              />
-            </Reveal>
-          ))}
-          <DisclosureRow
-            label="Montar do meu jeito"
-            icon="options-outline"
-            open={customOpen}
-            onPress={() => setCustomOpen((v) => !v)}
-            className="mt-2"
-          />
+          {status(
+            returning
+              ? {
+                  region: returning.recurrence.region,
+                  side: returning.recurrence.side,
+                  count: returning.recurrence.count,
+                  onRepeat: () =>
+                    openSheet({ id: returning.previous.id, plan: returning.previous.plan }),
+                }
+              : null,
+          )}
         </View>
       ) : null}
 
-      {showCustom ? (
-        <View className="gap-6">
-          <Section title="Tipo de treino">
-            <View accessibilityRole="radiogroup" className="border-t border-hairline">
-              {SESSION_CHOICES.map((t) => (
-                <SessionCard
-                  key={t}
-                  type={t}
-                  selected={t === type}
-                  onPress={() => {
-                    setType(t);
-                    if (t === 'long' && duration < LONG_RUN_MIN) setDuration(LONG_RUN_MIN);
-                  }}
-                />
-              ))}
-            </View>
-            {type === 'custom' ? (
-              <View className="gap-1.5">
-                <TextField
-                  label="O que você busca?"
-                  value={customGoal}
-                  onChangeText={setCustomGoal}
-                  placeholder="Ex.: preparação para 10 km em 45 min"
-                  maxLength={CUSTOM_GOAL_MAX_LENGTH}
-                  returnKeyType="done"
-                />
-                <Text className="text-xs leading-4 text-ink-400">
-                  Entendemos palavras como tiros, fartlek, limiar, subida, longão, regenerativo e
-                  metas como “5 km em 25 min”.
-                </Text>
-              </View>
-            ) : null}
-          </Section>
-
-          <Section title="Nível">
-            <SegmentedControl
-              accessibilityLabel="Nível"
-              options={LEVEL_OPTIONS}
-              value={level}
-              onChange={setLevel}
-            />
-            {level === 'advanced' ? (
-              <Text className="text-xs leading-4 text-ink-400">
-                Inclui tiros de VO2máx, tempo run e zonas de frequência cardíaca (Z1–Z5).
-              </Text>
-            ) : null}
-          </Section>
-
-          <Section title="Tempo disponível">
-            <SegmentedControl
-              accessibilityLabel="Tempo disponível"
-              options={DURATION_OPTIONS}
-              value={duration}
-              onChange={setDuration}
-            />
-            {type === 'long' && duration < 45 ? (
-              <Text className="text-xs text-ink-400">
-                Com menos de 45 min, o longão vira uma rodagem leve.
-              </Text>
-            ) : null}
-          </Section>
-
-          <Button
-            label="Gerar treino"
-            icon="flash"
-            onPress={() => handleGenerate()}
-            loading={generate.isPending}
-            disabled={customMissing}
-          />
-          {customMissing ? (
-            <Text className="-mt-4 text-center text-xs text-ink-400">
-              Descreva seu objetivo para gerar o treino.
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
-
-      <MyWorkouts
-        entries={mine.data ?? []}
+      <TodayHero
+        userId={userId}
         basePace={recentPaceSPerKm}
-        onOpen={(entry) => setCustom({ source: 'saved', id: entry.id })}
+        busy={generate.isPending}
+        suggestion={hero}
+        onStartSession={handlePlanSession}
+        onStartSuggestion={(suggestion) => {
+          setCurrentReason(suggestion.reason);
+          handleSuggestion(suggestion);
+        }}
       />
 
-      {saved.length > 0 ? (
-        <DisclosureRow
-          label={`Treinos gerados · ${saved.length}`}
-          icon="document-text-outline"
-          open={savedOpen}
-          onPress={() => setSavedOpen((v) => !v)}
+      <View className="gap-5">
+        <SegmentedControl
+          variant="underline"
+          role="tab"
+          accessibilityLabel="Treinos"
+          testIDPrefix="training-tab"
+          options={TABS}
+          value={tab}
+          onChange={setTab}
         />
-      ) : null}
-      {saved.length > 0 && savedOpen ? (
-        <View className="-mt-3 border-t border-hairline">
-          {saved.map((workout) => (
-            <View
-              key={workout.id}
-              className="flex-row items-center gap-1 border-b border-hairline py-1.5"
-            >
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Abrir treino ${workout.plan.title}`}
-                onPress={() => setCurrent({ id: workout.id, plan: workout.plan })}
-                className="flex-1 flex-row items-center gap-3 py-2 active:opacity-70"
-              >
-                <View className="flex-1 gap-0.5">
-                  <Text className="font-bold text-ink-50">{workout.plan.title}</Text>
-                  <Text className="text-xs text-ink-400">
-                    {workout.plan.totalMinutes} min · {formatRunDate(workout.createdAt)}
-                    {workout.feedback ? ` · ${FEEDBACK_LABEL[workout.feedback]}` : ''}
-                  </Text>
-                </View>
-              </Pressable>
-              <TrashButton
-                label={`Apagar treino ${workout.plan.title}`}
-                disabled={remove.isPending}
-                onPress={() =>
-                  Alert.alert('Apagar este treino?', 'Essa ação não pode ser desfeita.', [
-                    { text: 'Cancelar', style: 'cancel' },
-                    {
-                      text: 'Apagar',
-                      style: 'destructive',
-                      onPress: () =>
-                        remove.mutate(workout.id, {
-                          onSuccess: () => showToast('Treino apagado'),
-                          onError: () =>
-                            Alert.alert(
-                              'Não foi possível apagar',
-                              'Verifique sua conexão e tente de novo.',
-                            ),
-                        }),
-                    },
-                  ])
-                }
-              />
-            </View>
-          ))}
-        </View>
-      ) : null}
+        <Animated.View key={tab} entering={FadeIn.duration(motionDuration.fast)}>
+          {tab === 'suggestions' ? (
+            <SuggestionsTab
+              key={planActive ? 'plan' : 'free'}
+              suggestions={alternatives}
+              planActive={planActive}
+              disabled={generate.isPending}
+              onPick={(suggestion) => {
+                setCurrentReason(suggestion.reason);
+                handleSuggestion(suggestion);
+              }}
+            />
+          ) : null}
+          {tab === 'build' ? (
+            <BuildTab
+              type={type}
+              onTypeChange={setType}
+              customGoal={customGoal}
+              onCustomGoalChange={setCustomGoal}
+              level={level}
+              onLevelChange={setLevel}
+              duration={duration}
+              onDurationChange={setDuration}
+              generating={generate.isPending}
+              onGenerate={() => {
+                setCurrentReason(null);
+                handleGenerate();
+              }}
+            />
+          ) : null}
+          {tab === 'mine' ? (
+            <MyWorkoutsTab
+              saved={mine.data ?? []}
+              recent={saved}
+              basePace={recentPaceSPerKm}
+              onOpenSaved={(entry) => setCustom({ source: 'saved', id: entry.id })}
+              onOpenRecent={(workout) =>
+                openSheet({ id: workout.id, plan: workout.plan }, { recent: true })
+              }
+              onDeleteRecent={confirmDeleteGenerated}
+            />
+          ) : null}
+        </Animated.View>
+      </View>
     </ScrollView>
   );
 }
 
-/** "Meus treinos": workouts the runner wrote or saved, favorites first. */
-function MyWorkouts({
-  entries,
-  basePace,
-  onOpen,
-}: {
-  entries: readonly SavedWorkoutEntry[];
-  basePace: number | null;
-  onOpen: (entry: SavedWorkoutEntry) => void;
-}) {
-  const theme = useThemeColors();
-  return (
-    <View className="gap-2">
-      <View className="flex-row items-baseline justify-between">
-        <Label>Meus treinos</Label>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Criar treino"
-          testID="create-workout"
-          hitSlop={8}
-          onPress={() => router.push('/workout/edit')}
-          className="active:opacity-60"
-        >
-          <Text className="text-sm font-semibold text-accent">Criar treino</Text>
-        </Pressable>
-      </View>
-      {entries.length === 0 ? (
-        <Text className="border-y border-hairline py-4 text-sm text-ink-400">
-          Monte um treino por etapas ou salve um treino gerado para repetir quando quiser.
-        </Text>
-      ) : (
-        <View className="border-t border-hairline">
-          {entries.map((entry) => (
-            <Pressable
-              key={entry.id}
-              accessibilityRole="button"
-              accessibilityLabel={`${entry.workout.title}${entry.favorite ? ', favorito' : ''}`}
-              testID={`my-workout-${entry.id}`}
-              onPress={() => onOpen(entry)}
-              className="flex-row items-center gap-3 border-b border-hairline py-3.5 active:opacity-60"
-            >
-              <View className="flex-1 gap-0.5">
-                <Text numberOfLines={1} className="text-base font-semibold text-ink-50">
-                  {entry.workout.title}
-                </Text>
-                <Text
-                  className="text-[13px] text-ink-400"
-                  style={{ fontVariant: ['tabular-nums'] }}
-                >
-                  {formatWorkoutEstimate(
-                    estimateWorkout(entry.workout, basePace ?? DEFAULT_BASE_PACE),
-                  )}
-                </Text>
-              </View>
-              {entry.favorite ? <Ionicons name="star" size={16} color={theme.accent} /> : null}
-              <Ionicons name="chevron-forward" size={18} color={theme.ink[400]} />
-            </Pressable>
-          ))}
-        </View>
-      )}
-    </View>
-  );
+/** "Ritmo de referência 5'30" /km · poupando o joelho esquerdo · …" (shown on the sheet). */
+function workoutContext(
+  recentPaceSPerKm: number | null,
+  pains: readonly PainEntry[],
+  discomfort: boolean,
+): string {
+  return [
+    recentPaceSPerKm
+      ? `Ritmo de referência ${formatPace(recentPaceSPerKm)}`
+      : 'Ritmos por esforço percebido',
+    pains.length > 0
+      ? `poupando ${formatList(pains.map((p) => formatRegion(p.region, p.side)))}`
+      : null,
+    discomfort ? 'desconforto no último treino, carga menor' : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
-function SuggestionCard({
-  suggestion,
-  disabled,
-  onPress,
-}: {
-  suggestion: GoalSuggestion;
-  disabled: boolean;
-  onPress: () => void;
-}) {
-  const session = SESSIONS[suggestion.type];
-  return (
-    <PressableScale
-      scaleTo={0.985}
-      accessibilityRole="button"
-      accessibilityLabel={`${session.label}, ${suggestion.durationMin} minutos. ${suggestion.reason}`}
-      accessibilityHint="Gera este treino"
-      disabled={disabled}
-      onPress={onPress}
-      testID={`suggestion-${suggestion.type}`}
-      className="flex-row items-center gap-4 border-b border-hairline py-5 active:opacity-60"
-    >
-      <View className="flex-1 gap-1">
-        <View className="flex-row items-baseline gap-2">
-          <Text className="text-lg font-semibold text-ink-50">{session.label}</Text>
-          <Text
-            className="font-mono text-sm text-ink-400"
-            style={{ fontVariant: ['tabular-nums'] }}
-          >
-            {suggestion.durationMin} min
-          </Text>
-        </View>
-        <Text className="text-sm leading-5 text-ink-400">{suggestion.reason}</Text>
-      </View>
-      <ChevronIcon />
-    </PressableScale>
+/** Type of the plan session the highlight shows (today's or the next), if any. */
+function planSessionType(saved: SavedPlan | null | undefined): RunWorkoutType | null {
+  if (!saved) return null;
+  const state = planToday(
+    saved.plan,
+    dayOffset(saved.startDate, new Date()),
+    new Set(saved.completed),
   );
-}
-
-function TrashButton({
-  label,
-  disabled,
-  onPress,
-}: {
-  label: string;
-  disabled: boolean;
-  onPress: () => void;
-}) {
-  const theme = useThemeColors();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={10}
-      disabled={disabled}
-      onPress={onPress}
-      className="h-9 w-9 items-center justify-center rounded-full active:bg-ink-700"
-    >
-      <Ionicons name="trash-outline" size={18} color={theme.ink[400]} />
-    </Pressable>
-  );
-}
-
-function ChevronIcon() {
-  const theme = useThemeColors();
-  return <Ionicons name="chevron-forward" size={18} color={theme.ink[400]} />;
+  return state.kind === 'today' || state.kind === 'next' ? state.session.type : null;
 }

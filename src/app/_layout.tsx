@@ -11,8 +11,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ErrorState } from '@/components/ui/ErrorState';
 import { ToastHost } from '@/components/ui/Toast';
-import { AuthProvider, useSignOut } from '@/features/auth';
-import { cancelWorkoutReminders } from '@/features/workouts';
+import { AuthProvider, useAuth, useSignOut } from '@/features/auth';
+import { cancelWorkoutReminders, clearWorkoutDeviceState } from '@/features/workouts';
 import { queryClient } from '@/lib/query-client';
 import { modalTransition, stackTransition, summaryTransition } from '@/navigation/transitions';
 import { useAppGate } from '@/navigation/useAppGate';
@@ -29,15 +29,30 @@ initMapbox();
 
 function RootNavigator() {
   const { gate, profileQuery, termsQuery } = useAppGate();
+  const { restoreStalled, retryRestore, signOutLocally } = useAuth();
   const signOut = useSignOut();
   const reduceMotion = useReduceMotion();
   const modal = modalTransition(reduceMotion);
 
   useEffect(() => {
-    if (gate !== 'loading') SplashScreen.hide();
-    // Reminders belong to the account's plan: none after signing out.
-    if (gate === 'signed_out') void cancelWorkoutReminders();
-  }, [gate]);
+    if (gate !== 'loading' || restoreStalled) SplashScreen.hide();
+    if (gate === 'signed_out') {
+      // Reminders and the started workout belong to the account: none after signing out.
+      void cancelWorkoutReminders();
+      clearWorkoutDeviceState();
+    }
+  }, [gate, restoreStalled]);
+
+  if (gate === 'loading' && restoreStalled) {
+    return (
+      <ErrorState
+        title="Não conseguimos abrir sua sessão"
+        description="Verifique sua conexão e tente de novo. Se preferir, entre de novo com seu e-mail."
+        primaryAction={{ label: 'Tentar de novo', onPress: retryRestore }}
+        secondaryAction={{ label: 'Entrar de novo', onPress: signOutLocally }}
+      />
+    );
+  }
 
   if (gate === 'loading') return null; // splash screen stays visible
 

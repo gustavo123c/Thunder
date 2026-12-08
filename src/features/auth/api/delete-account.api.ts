@@ -1,6 +1,8 @@
 import { BUCKETS, listUserFiles, removeFiles } from '@/services/storage/storage';
 import { supabase } from '@/services/supabase/client';
 
+import { useAuthSessionStore } from '../store/auth-session.store';
+
 const CHUNK = 100;
 
 /**
@@ -20,5 +22,6 @@ export async function deleteAccount(userId: string): Promise<void> {
   if (error) throw error;
 
   // The user no longer exists on the server: just drop the local session.
+  useAuthSessionStore.getState().markUserSignOut();
   await supabase.auth.signOut({ scope: 'local' });
 }

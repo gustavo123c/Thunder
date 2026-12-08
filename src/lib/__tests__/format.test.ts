@@ -1,6 +1,5 @@
 import {
   formatBpm,
-  formatLockScreen,
   formatStepGoal,
   formatStepRemaining,
   formatStepSummary,
@@ -351,53 +350,5 @@ describe('formatBpm', () => {
     expect(formatBpm(151.6)).toBe('152 bpm');
     expect(formatBpm(null)).toBe('--');
     expect(formatBpm(0)).toBe('--');
-  });
-});
-
-describe('formatLockScreen', () => {
-  const tiro = {
-    kind: 'work' as const,
-    name: 'Tiro',
-    rep: { index: 3, count: 6 },
-    target: '4\'30" /km',
-    goal: { type: 'distance' as const, meters: 400 },
-    estimateS: 100,
-  };
-
-  it('shows the step, what is left of it and the pace during a workout', () => {
-    expect(
-      formatLockScreen({
-        step: {
-          step: tiro,
-          remaining: { type: 'distance', meters: 152 },
-          overallFraction: 0.42,
-          done: false,
-        },
-        distanceM: 3204,
-        activeTimeS: 1104,
-        paceSPerKm: 275,
-        paused: false,
-      }),
-    ).toEqual({
-      title: 'Tiro 3 de 6 · faltam 152 m',
-      subtitle: '4\'30" /km · Ritmo 4\'35" /km · 3,20 km',
-      progress: 0.42,
-    });
-  });
-
-  it('shows distance, time and pace on a free run, and the pause', () => {
-    expect(
-      formatLockScreen({
-        step: null,
-        distanceM: 3204,
-        activeTimeS: 1104,
-        paceSPerKm: 310,
-        paused: true,
-      }),
-    ).toEqual({
-      title: 'Pausado · Corrida · 3,20 km',
-      subtitle: '18:24 · Ritmo 5\'10" /km',
-      progress: null,
-    });
   });
 });

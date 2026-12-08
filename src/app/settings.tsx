@@ -11,7 +11,6 @@ import { useAuth, useDeleteAccount, useSignOut, useUserId } from '@/features/aut
 import { HealthIntegrationRow, useHealthSyncConsent } from '@/features/health-sync';
 import { DataExportRow } from '@/features/privacy';
 import { useHealthConsent, useProfile } from '@/features/profile';
-import { LockScreenSetting } from '@/features/run-tracking';
 import { ReminderSettings, useDeleteAllWorkouts, useRecentWorkouts } from '@/features/workouts';
 import { useThemePreference } from '@/theme/AppThemeProvider';
 import { type ThemePreference, useThemeColors } from '@/theme/theme';
@@ -221,7 +220,6 @@ export default function SettingsScreen() {
 
       <Section title="Treinos">
         <ReminderSettings />
-        <LockScreenSetting />
         <Row
           icon="trash-outline"
           label="Apagar todos os treinos salvos"

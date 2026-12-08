@@ -27,13 +27,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "blockedPermissions": ["android.permission.CAMERA", "android.permission.RECORD_AUDIO"],
-      "permissions": [
-        "android.permission.health.READ_HEART_RATE",
-        "android.permission.health.WRITE_EXERCISE",
-        "android.permission.health.WRITE_DISTANCE",
-        "android.permission.health.WRITE_ACTIVE_CALORIES_BURNED"
-      ]
+      "blockedPermissions": ["android.permission.CAMERA", "android.permission.RECORD_AUDIO"]
     },
     "web": {
       "bundler": "metro",
@@ -87,23 +81,6 @@
         {
           "ios": ["instagram-stories", "instagram"],
           "android": ["com.instagram.android"]
-        }
-      ],
-      [
-        "@kingstinct/react-native-healthkit",
-        {
-          "NSHealthShareUsageDescription": "O Thunder lê a frequência cardíaca registrada pelo seu relógio durante as corridas para mostrar a média e as zonas no resumo.",
-          "NSHealthUpdateUsageDescription": "O Thunder salva suas corridas no app Saúde como treinos de corrida, com distância e calorias.",
-          "background": false
-        }
-      ],
-      "react-native-health-connect",
-      [
-        "expo-build-properties",
-        {
-          "android": {
-            "minSdkVersion": 26
-          }
         }
       ]
     ],

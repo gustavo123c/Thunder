@@ -1,5 +1,4 @@
 import {
-  formatBpm,
   formatStepGoal,
   formatStepRemaining,
   formatStepSummary,
@@ -342,13 +341,5 @@ describe('workout editor formatting', () => {
         ],
       }),
     ).toBe('Repita 3 vezes: corra 1 km e recupere 1:30.');
-  });
-});
-
-describe('formatBpm', () => {
-  it('rounds and marks unknown values', () => {
-    expect(formatBpm(151.6)).toBe('152 bpm');
-    expect(formatBpm(null)).toBe('--');
-    expect(formatBpm(0)).toBe('--');
   });
 });

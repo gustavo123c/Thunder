@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 
 import { ShareComposer } from '../components/ShareComposer';
 import type { ShareCardData } from '../share-card.store';
@@ -145,5 +145,70 @@ describe('Instagram Stories on Android', () => {
     delete process.env.EXPO_PUBLIC_FACEBOOK_APP_ID;
     const { canOpenInstagramStories } = load();
     expect(canOpenInstagramStories(false)).toBe(false);
+  });
+});
+
+describe('Instagram Stories on iOS', () => {
+  const original = Platform.OS;
+  const mockShareSingle = jest.fn(async (_options: unknown) => ({ success: true }));
+
+  beforeEach(() => {
+    Object.defineProperty(Platform, 'OS', { value: 'ios', configurable: true });
+    process.env.EXPO_PUBLIC_FACEBOOK_APP_ID = '1234567890';
+    jest.doMock('react-native-share', () => ({
+      __esModule: true,
+      default: { shareSingle: (options: unknown) => mockShareSingle(options) },
+    }));
+    jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true);
+  });
+
+  afterEach(() => {
+    Object.defineProperty(Platform, 'OS', { value: original, configurable: true });
+    delete process.env.EXPO_PUBLIC_FACEBOOK_APP_ID;
+    jest.dontMock('react-native-share');
+  });
+
+  function load(): typeof import('../services/share-image') {
+    let mod: typeof import('../services/share-image') | undefined;
+    jest.isolateModules(() => {
+      mod = jest.requireActual('../services/share-image');
+    });
+    return mod!;
+  }
+
+  it('puts the image on the Stories background through the pasteboard', async () => {
+    const { canOpenInstagramStories, shareToInstagram } = load();
+    expect(canOpenInstagramStories(false)).toBe(true);
+    await expect(shareToInstagram('file:///cache/card.jpg', false)).resolves.toBe('instagram');
+    expect(Linking.canOpenURL).toHaveBeenCalledWith('instagram-stories://share');
+    expect(mockShareSingle).toHaveBeenCalledWith({
+      social: 'instagramstories',
+      appId: '1234567890',
+      backgroundImage: 'file:///cache/card.jpg',
+    });
+    expect(mockShare).not.toHaveBeenCalled();
+  });
+
+  it('sends the transparent card as a sticker', async () => {
+    const { canOpenInstagramStories, shareToInstagram } = load();
+    expect(canOpenInstagramStories(true)).toBe(true);
+    await shareToInstagram('file:///cache/card.png', true);
+    expect(mockShareSingle).toHaveBeenCalledWith(
+      expect.objectContaining({ stickerImage: 'file:///cache/card.png' }),
+    );
+  });
+
+  it('falls back to the share sheet when Instagram is not installed', async () => {
+    jest.mocked(Linking.canOpenURL).mockResolvedValue(false);
+    const { shareToInstagram } = load();
+    await expect(shareToInstagram('file:///cache/card.jpg', false)).resolves.toBe('sheet');
+    expect(mockShareSingle).not.toHaveBeenCalled();
+    expect(mockShare).toHaveBeenCalled();
+  });
+
+  it('falls back when the native share fails', async () => {
+    mockShareSingle.mockRejectedValueOnce(new Error('cancelled'));
+    const { shareToInstagram } = load();
+    await expect(shareToInstagram('file:///cache/card.jpg', false)).resolves.toBe('sheet');
   });
 });

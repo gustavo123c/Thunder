@@ -75,7 +75,14 @@
           "microphonePermission": false
         }
       ],
-      "@sentry/react-native"
+      "@sentry/react-native",
+      [
+        "react-native-share",
+        {
+          "ios": ["instagram-stories", "instagram"],
+          "android": ["com.instagram.android"]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

@@ -2,10 +2,14 @@
   "expo": {
     "name": "Thunder",
     "slug": "thunder",
+    "owner": "thunderia",
     "scheme": "thunder",
     "version": "0.1.0",
     "runtimeVersion": {
       "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/138194e3-3ddc-41c1-9f68-c9c6ce543513"
     },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -76,6 +80,11 @@
     "experiments": {
       "typedRoutes": true
     },
-    "backgroundColor": "#090C10"
+    "backgroundColor": "#090C10",
+    "extra": {
+      "eas": {
+        "projectId": "138194e3-3ddc-41c1-9f68-c9c6ce543513"
+      }
+    }
   }
 }

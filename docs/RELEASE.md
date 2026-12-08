@@ -32,9 +32,9 @@
    | `SENTRY_AUTH_TOKEN`      | **secret**   | Token com `project:releases` / `project:write`, só para upload |
 
    ```bash
-   npx eas-cli@latest env:create --environment production --visibility plaintext \
+   npx eas-cli@latest env:set --environment production --visibility plaintext \
      --name EXPO_PUBLIC_SENTRY_DSN --value "https://...@o0.ingest.sentry.io/0"
-   npx eas-cli@latest env:create --environment production --visibility secret \
+   npx eas-cli@latest env:set --environment production --visibility secret \
      --name SENTRY_AUTH_TOKEN --value "sntrys_..."
    ```
 

@@ -15,11 +15,11 @@ npx eas-cli@latest login
 npx eas-cli@latest init          # liga o projeto à sua conta Expo (grava o projectId no app.json)
 
 # repita para development, preview e production
-npx eas-cli@latest env:create --environment preview --visibility plaintext \
+npx eas-cli@latest env:set --environment preview --visibility plaintext \
   --name EXPO_PUBLIC_SUPABASE_URL --value "https://SEU-PROJETO.supabase.co"
-npx eas-cli@latest env:create --environment preview --visibility plaintext \
+npx eas-cli@latest env:set --environment preview --visibility plaintext \
   --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "SUA_CHAVE_ANON"
-npx eas-cli@latest env:create --environment preview --visibility plaintext \
+npx eas-cli@latest env:set --environment preview --visibility plaintext \
   --name EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN --value "pk...."
 ```
 

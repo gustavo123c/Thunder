@@ -50,11 +50,16 @@ export function Button({
 }: ButtonProps) {
   const theme = useThemeColors();
   const isDisabled = disabled || loading;
+  // `flex-1` sizes the button in its row, so it goes on the animated wrapper only. On the inner
+  // Pressable it would set flexBasis 0, which on iOS/Android (Yoga) overrides h-14 and collapses
+  // the button to zero height (the onboarding "Continuar" vanished; the web kept it visible).
+  const fills = /(^|\s)flex-1(\s|$)/.test(className);
+  const innerClassName = className.replace(/(^|\s)flex-1(?=\s|$)/g, ' ').trim();
 
   return (
     <PressableScale
       // Layout classes that size the button in its row belong to the animated wrapper.
-      containerStyle={className.includes('flex-1') ? { flex: 1 } : undefined}
+      containerStyle={fills ? { flex: 1 } : undefined}
       haptics={variant === 'primary' ? 'light' : undefined}
       accessibilityRole="button"
       testID={testID}
@@ -62,7 +67,7 @@ export function Button({
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
       onPress={onPress}
-      className={`h-14 flex-row items-center justify-center gap-2 rounded-full px-6 ${containerByVariant[variant]} ${isDisabled ? 'opacity-40' : ''} ${className}`}
+      className={`h-14 flex-row items-center justify-center gap-2 rounded-full px-6 ${containerByVariant[variant]} ${isDisabled ? 'opacity-40' : ''} ${innerClassName}`}
     >
       {loading ? (
         <ActivityIndicator color={variant === 'primary' ? colors.onBolt : theme.accent} />

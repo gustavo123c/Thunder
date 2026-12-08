@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native';
 
+import { Button } from '@/components/ui/Button';
 import { Label } from '@/components/ui/Typography';
 import { SESSION_GUIDE } from '@/domain/training/session-guide';
 import { type RunWorkoutType, SESSION_TITLES } from '@/domain/training/workout-generator';
@@ -16,16 +17,32 @@ type SessionGuideSheetProps = {
    * followed by the standard guide when the session type is known.
    */
   workout?: Workout | null;
+  /** One action shown above the explanation (e.g. "Marcar como feito" on the plan). */
+  action?: { label: string; onPress: () => void; testID?: string; loading?: boolean } | null;
   onClose: () => void;
 };
 
 /** Beginner explanation of a session type: what it is, how to do it, why, and a tip. */
-export function SessionGuideSheet({ type, workout = null, onClose }: SessionGuideSheetProps) {
+export function SessionGuideSheet({
+  type,
+  workout = null,
+  action = null,
+  onClose,
+}: SessionGuideSheetProps) {
   const guide = type ? SESSION_GUIDE[type] : null;
   const summary = workout ? formatWorkoutDescription(workout) : '';
   const title = workout?.title ?? (type ? SESSION_TITLES[type] : '');
   return (
     <InfoSheet visible={type !== null || workout !== null} title={title} onClose={onClose}>
+      {action ? (
+        <Button
+          label={action.label}
+          variant="secondary"
+          testID={action.testID}
+          loading={action.loading}
+          onPress={action.onPress}
+        />
+      ) : null}
       {summary ? (
         <View testID="workout-summary" className="gap-1.5">
           <Label>Seu treino</Label>

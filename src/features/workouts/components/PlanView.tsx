@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQueryClient } from '@tanstack/react-query';
 import { router, Stack } from 'expo-router';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -10,7 +11,6 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { showToast } from '@/components/ui/Toast';
 import { LaneProgress } from '@/components/ui/Lanes';
 import { TextField } from '@/components/ui/TextField';
-import { Label } from '@/components/ui/Typography';
 import {
   addSession,
   duplicateSession,
@@ -31,12 +31,15 @@ import {
 } from '@/domain/training/training-plan';
 import type { RunWorkoutType } from '@/domain/training/workout-generator';
 import { type Workout, WORKOUT_LIMITS } from '@/domain/training/workout-model';
-import { formatPlanDay } from '@/lib/format';
+import { planToday } from '@/domain/training/plan-today';
+import { formatPlanDay, formatTrainingTime } from '@/lib/format';
+import { duration as motionDuration } from '@/theme/motion';
 import { useThemeColors } from '@/theme/theme';
 
 import { setCompletedSessions } from '../api/plans.api';
 import { sessionMinutes, sessionTitle } from '../plan-session';
 import { useActivatePlan, useDeletePlan, useEditPlan, usePlanById } from '../hooks/usePlan';
+import { PLAN_EDIT_HINT_TIMES, usePlanEditHintStore } from '../store/plan-edit-hint.store';
 import { DraggableList, ROW_HEIGHT } from './plan/DraggableList';
 import { AddSessionSheet, SessionSheet } from './plan/SessionSheets';
 import { SessionGuideSheet } from './SessionGuideSheet';
@@ -59,8 +62,9 @@ type PlanViewProps = {
 };
 
 /**
- * The whole plan, week by week. Tap a session to mark it done; in edit mode sessions can be
- * dragged, moved to another day, duplicated, removed, added or rewritten step by step.
+ * The whole plan, week by week: the current week open, the others collapsed to one line, and the
+ * session to do next marked. Tap a session to read about it or mark it done; in edit mode sessions
+ * can be dragged, moved to another day, duplicated, removed, added or rewritten step by step.
  */
 export function PlanView({ userId, planId, goalTitle, basePace = null }: PlanViewProps) {
   const theme = useThemeColors();
@@ -73,9 +77,15 @@ export function PlanView({ userId, planId, goalTitle, basePace = null }: PlanVie
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [guide, setGuide] = useState<{ type: RunWorkoutType; workout: Workout | null } | null>(
-    null,
-  );
+  const [guide, setGuide] = useState<{
+    key: string;
+    type: RunWorkoutType;
+    workout: Workout | null;
+  } | null>(null);
+  const [openWeeks, setOpenWeeks] = useState<ReadonlySet<number> | null>(null);
+  const hintSeen = usePlanEditHintStore((s) => s.seen);
+  const markHintSeen = usePlanEditHintStore((s) => s.markSeen);
+  const [showEditHint, setShowEditHint] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [addingTo, setAddingTo] = useState<number | null>(null);
   const [nameDraft, setNameDraft] = useState<string | null>(null);
@@ -114,6 +124,36 @@ export function PlanView({ userId, planId, goalTitle, basePace = null }: PlanVie
   const done = new Set(current.completed.filter((k) => allKeys.has(k)));
   const changed = isPlanChanged(current.plan, current.original);
   const selectedSession = selected ? findSession(current.plan, selected) : null;
+  const totalWeeks = current.plan.weeks.length;
+  // The current week starts open; the others show a one-line summary until tapped.
+  const visibleWeek = Math.min(Math.max(currentWeek, 1), totalWeeks);
+  const openWeeksNow = openWeeks ?? new Set([visibleWeek]);
+  const todayState = planToday(current.plan, offset, done);
+  const highlight =
+    todayState.kind === 'today'
+      ? { key: todayState.session.key, label: 'Hoje' }
+      : todayState.kind === 'next'
+        ? { key: todayState.session.key, label: 'Próximo' }
+        : todayState.kind === 'rest'
+          ? { key: todayState.next.key, label: 'Próximo' }
+          : null;
+
+  function toggleWeek(week: number) {
+    const next = new Set(openWeeksNow);
+    if (next.has(week)) next.delete(week);
+    else next.add(week);
+    setOpenWeeks(next);
+  }
+
+  function openSession(session: PlanSession) {
+    setGuide({ key: session.key, type: session.type, workout: session.workout ?? null });
+  }
+
+  function startEditing() {
+    setShowEditHint(hintSeen < PLAN_EDIT_HINT_TIMES);
+    markHintSeen();
+    setEditing(true);
+  }
 
   function save(next: TrainingPlan) {
     edit(current.id, { plan: next });
@@ -263,7 +303,7 @@ export function PlanView({ userId, planId, goalTitle, basePace = null }: PlanVie
               accessibilityRole="button"
               testID="plan-edit-toggle"
               hitSlop={8}
-              onPress={() => setEditing(true)}
+              onPress={startEditing}
               className="min-h-[44px] justify-center active:opacity-60"
             >
               <Text className="text-[15px] font-semibold text-accent">Editar</Text>
@@ -287,72 +327,92 @@ export function PlanView({ userId, planId, goalTitle, basePace = null }: PlanVie
             />
           </View>
         )}
-        {editing ? (
-          <Text className="text-[13px] leading-5 text-ink-400">
-            Toque em um treino para mudar o dia, duplicar, remover ou editar as etapas. Arraste pela
-            alça para trocar a ordem na semana.
+        {editing && showEditHint ? (
+          <Text testID="plan-edit-hint" numberOfLines={1} className="text-[13px] text-ink-400">
+            Toque num treino para mudar; arraste a alça para reordenar.
           </Text>
         ) : null}
       </View>
 
-      {current.plan.weeks.map((week, index) => (
-        <Reveal key={week.week} index={index}>
-          <View className="gap-1">
-            <Label className={week.week === currentWeek ? 'text-accent' : undefined}>
-              {`Semana ${week.week}${WEEK_KIND[week.kind]}${week.week === currentWeek ? ' · atual' : ''}`}
-            </Label>
-            <View>
-              <Divider edge="top" />
-              <DraggableList
-                items={week.sessions}
-                keyOf={(s) => s.key}
-                enabled={editing}
-                labelOf={(s) =>
-                  `${sessionTitle(s)}, ${formatPlanDay(sessionDate(current.startDate, s.dayOffset))}`
-                }
-                onDragging={setDragging}
-                onReorder={(from, to) => save(reorderWeek(current.plan, week.week, from, to))}
-                renderRow={(session) => (
-                  <SessionRow
-                    session={session}
-                    date={sessionDate(current.startDate, session.dayOffset)}
-                    done={done.has(session.key)}
-                    minutes={sessionMinutes(session, basePace)}
-                    editing={editing}
-                    onPress={() => (editing ? setSelected(session.key) : void toggle(session.key))}
-                    onGuide={() =>
-                      setGuide({ type: session.type, workout: session.workout ?? null })
-                    }
-                  />
-                )}
+      {current.plan.weeks.map((week, index) => {
+        const weekDone = week.sessions.length > 0 && week.sessions.every((s) => done.has(s.key));
+        const open = openWeeksNow.has(week.week);
+        const isCurrent = week.week === currentWeek;
+        return (
+          <Reveal key={week.week} index={index}>
+            <View className="gap-1">
+              <WeekHeader
+                week={week.week}
+                kindLabel={WEEK_KIND[week.kind]}
+                current={isCurrent}
+                done={weekDone}
+                open={open}
+                sessions={week.sessions.length}
+                minutes={week.sessions.reduce((sum, s) => sum + sessionMinutes(s, basePace), 0)}
+                onPress={() => toggleWeek(week.week)}
               />
-              {week.sessions.length === 0 ? (
-                <Text className="border-b border-hairline py-4 text-[14px] text-ink-400">
-                  Semana sem treinos.
-                </Text>
+              {open ? (
+                <Animated.View
+                  entering={FadeIn.duration(motionDuration.fast)}
+                  exiting={FadeOut.duration(motionDuration.fast)}
+                >
+                  <View>
+                    <Divider edge="top" />
+                    <DraggableList
+                      items={week.sessions}
+                      keyOf={(s) => s.key}
+                      enabled={editing}
+                      labelOf={(s) =>
+                        `${sessionTitle(s)}, ${formatPlanDay(sessionDate(current.startDate, s.dayOffset))}`
+                      }
+                      onDragging={setDragging}
+                      onReorder={(from, to) => save(reorderWeek(current.plan, week.week, from, to))}
+                      renderRow={(session) => (
+                        <SessionRow
+                          session={session}
+                          date={sessionDate(current.startDate, session.dayOffset)}
+                          done={done.has(session.key)}
+                          highlight={highlight?.key === session.key ? highlight.label : null}
+                          minutes={sessionMinutes(session, basePace)}
+                          editing={editing}
+                          onPress={() =>
+                            editing ? setSelected(session.key) : openSession(session)
+                          }
+                          onGuide={() => openSession(session)}
+                        />
+                      )}
+                    />
+                    {week.sessions.length === 0 ? (
+                      <View className="py-4">
+                        <Text className="text-[14px] text-ink-400">Semana sem treinos.</Text>
+                        <Divider edge="bottom" />
+                      </View>
+                    ) : null}
+                  </View>
+                  {editing ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Adicionar treino à semana ${week.week}`}
+                      testID={`add-session-${week.week}`}
+                      onPress={() => setAddingTo(week.week)}
+                      className="min-h-[44px] flex-row items-center gap-1 self-start active:opacity-60"
+                    >
+                      <Ionicons name="add" size={16} color={theme.ink[400]} />
+                      <Text className="text-[14px] text-ink-400">Adicionar treino</Text>
+                    </Pressable>
+                  ) : null}
+                </Animated.View>
               ) : null}
             </View>
-            {editing ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Adicionar treino à semana ${week.week}`}
-                testID={`add-session-${week.week}`}
-                onPress={() => setAddingTo(week.week)}
-                className="min-h-[44px] flex-row items-center gap-1.5 self-start active:opacity-60"
-              >
-                <Ionicons name="add-circle-outline" size={18} color={theme.accent} />
-                <Text className="text-[15px] font-semibold text-accent">Adicionar treino</Text>
-              </Pressable>
-            ) : null}
-          </View>
-        </Reveal>
-      ))}
+          </Reveal>
+        );
+      })}
 
       <View className="gap-4">
         <Text className="text-xs leading-5 text-ink-400">
           Os treinos sem a marca “Editado” são montados no dia, com as dores marcadas no Check-up e
-          o seu ritmo recente. Uma sessão é marcada como feita quando você termina a corrida dela;
-          toque para marcar ou desmarcar, ou na seta para entender o treino.
+          o seu ritmo recente. Um treino fica feito quando você termina a corrida dele; toque nele
+          para entender ou marcar à mão.
         </Text>
         {changed ? (
           <Pressable
@@ -386,6 +446,20 @@ export function PlanView({ userId, planId, goalTitle, basePace = null }: PlanVie
       <SessionGuideSheet
         type={guide?.type ?? null}
         workout={guide?.workout ?? null}
+        action={
+          guide
+            ? {
+                label: done.has(guide.key) ? 'Desmarcar como feito' : 'Marcar como feito',
+                testID: 'session-toggle-done',
+                loading: saving,
+                onPress: () => {
+                  const key = guide.key;
+                  setGuide(null);
+                  void toggle(key);
+                },
+              }
+            : null
+        }
         onClose={() => setGuide(null)}
       />
       <SessionSheet
@@ -447,10 +521,56 @@ export function PlanView({ userId, planId, goalTitle, basePace = null }: PlanVie
   );
 }
 
+function WeekHeader({
+  week,
+  kindLabel,
+  current,
+  done,
+  open,
+  sessions,
+  minutes,
+  onPress,
+}: {
+  week: number;
+  kindLabel: string;
+  current: boolean;
+  done: boolean;
+  open: boolean;
+  sessions: number;
+  minutes: number;
+  onPress: () => void;
+}) {
+  const theme = useThemeColors();
+  const summary = `${sessions} ${sessions === 1 ? 'treino' : 'treinos'} · ${formatTrainingTime(minutes)}`;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ expanded: open }}
+      accessibilityLabel={`Semana ${week}${kindLabel}${current ? ', atual' : ''}${done ? ', concluída' : ''}. ${summary}`}
+      testID={`week-${week}`}
+      onPress={onPress}
+      className="min-h-[44px] flex-row items-center gap-2 active:opacity-60"
+    >
+      <Text
+        numberOfLines={1}
+        className={`flex-1 font-mono-medium text-[11px] uppercase tracking-[0.8px] ${
+          current ? 'text-ink-50' : 'text-ink-400'
+        }`}
+      >
+        {`Semana ${week}${kindLabel}${current ? ' · atual' : ''}`}
+        {open ? '' : <Text className="text-ink-400">{` · ${summary}`}</Text>}
+      </Text>
+      {done ? <Ionicons name="checkmark-circle" size={16} color={theme.accent} /> : null}
+      <Ionicons name={open ? 'chevron-up' : 'chevron-forward'} size={15} color={theme.ink[400]} />
+    </Pressable>
+  );
+}
+
 function SessionRow({
   session,
   date,
   done,
+  highlight,
   minutes,
   editing,
   onPress,
@@ -459,6 +579,8 @@ function SessionRow({
   session: PlanSession;
   date: Date;
   done: boolean;
+  /** "Hoje" or "Próximo" for the session to do next. */
+  highlight: string | null;
   minutes: number;
   editing: boolean;
   onPress: () => void;
@@ -469,21 +591,38 @@ function SessionRow({
   // Edited by the runner wins over an accepted adjustment.
   const badge = session.edited ? 'Editado' : session.adjusted ? 'Ajustado' : null;
   return (
-    <View className="flex-row items-center" style={{ height: ROW_HEIGHT - 1 }}>
+    <View
+      testID={highlight ? 'plan-next-session' : undefined}
+      className={`flex-row items-center ${highlight ? 'pl-3' : ''}`}
+      style={{ height: ROW_HEIGHT - 1 }}
+    >
+      {highlight ? (
+        <View className="absolute bottom-3 left-0 top-3 w-[3px] rounded-full bg-bolt-500" />
+      ) : null}
       <Pressable
-        accessibilityRole={editing ? 'button' : 'checkbox'}
-        accessibilityState={editing ? undefined : { checked: done }}
-        accessibilityLabel={`${title}, ${minutes} minutos${badge ? `, ${badge.toLowerCase()}` : ''}`}
-        accessibilityHint={editing ? 'Abre as opções deste treino' : undefined}
+        accessibilityRole="button"
+        accessibilityLabel={`${title}, ${minutes} minutos${done ? ', feito' : ''}${
+          highlight ? `, ${highlight.toLowerCase()}` : ''
+        }${badge ? `, ${badge.toLowerCase()}` : ''}`}
+        accessibilityHint={
+          editing ? 'Abre as opções deste treino' : 'Explica o treino e permite marcar como feito'
+        }
         testID={`session-${session.key}`}
         onPress={onPress}
         className="h-full flex-1 flex-row items-center gap-3 active:opacity-60"
       >
-        <Text className="w-[84px] text-[13px] text-ink-400">{formatPlanDay(date)}</Text>
+        <View className="w-[84px]">
+          {highlight ? (
+            <Text className="font-mono-medium text-[10px] uppercase tracking-[1px] text-accent">
+              {highlight}
+            </Text>
+          ) : null}
+          <Text className="text-[13px] text-ink-400">{formatPlanDay(date)}</Text>
+        </View>
         <View className="flex-1">
           <Text
             numberOfLines={1}
-            className={`text-[15px] ${done ? 'text-ink-400 line-through' : 'text-ink-50'}`}
+            className={`text-[15px] ${done ? 'text-ink-400' : 'text-ink-50'}`}
           >
             {title}
             <Text className="text-ink-400"> · {minutes} min</Text>
@@ -497,13 +636,14 @@ function SessionRow({
             </Text>
           ) : null}
         </View>
-        {editing ? null : (
+        {done && !editing ? (
           <Ionicons
-            name={done ? 'checkmark-circle' : 'ellipse-outline'}
-            size={20}
-            color={done ? theme.accent : theme.ink[500]}
+            testID={`done-${session.key}`}
+            name="checkmark-circle"
+            size={18}
+            color={theme.accent}
           />
-        )}
+        ) : null}
       </Pressable>
       {editing ? null : (
         <Pressable

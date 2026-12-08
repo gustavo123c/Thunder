@@ -8,6 +8,7 @@ import { workoutFromTemplate } from '@/domain/training/workout-model';
 
 import { fetchPlans, setCompletedSessions, updatePlan } from '../api/plans.api';
 import { PlanView } from '../components/PlanView';
+import { PLAN_EDIT_HINT_TIMES, usePlanEditHintStore } from '../store/plan-edit-hint.store';
 import { useTrainingOutbox } from '../store/training-outbox.store';
 
 jest.mock('expo-router', () => ({
@@ -224,5 +225,125 @@ describe('editing the plan', () => {
     expect(screen.getByText(/faça 6 tiros de 400 m/)).toBeTruthy();
     // The standard explanation of the session type follows.
     expect(screen.getByText(SESSION_GUIDE.intervals.what)).toBeTruthy();
+  });
+});
+
+describe('reading the plan', () => {
+  /** Local yyyy-mm-dd, `days` before today. */
+  function daysAgo(days: number) {
+    const d = new Date();
+    d.setDate(d.getDate() - days);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  // Started a week ago: week 1 is done, today is the first session of week 2.
+  beforeEach(() => {
+    jest.mocked(fetchPlans).mockResolvedValue([
+      {
+        id: 'p1',
+        name: 'Rumo aos 5 km',
+        goal: 'complete_5k',
+        isActive: true,
+        original: null,
+        createdAt: '2026-12-01T10:00:00Z',
+        startDate: daysAgo(7),
+        completed: ['1-1', '1-2'],
+        plan: {
+          weeks: [
+            {
+              week: 1,
+              kind: 'build',
+              sessions: [
+                { key: '1-1', dayOffset: 0, type: 'easy', durationMin: 30 },
+                { key: '1-2', dayOffset: 2, type: 'fartlek', durationMin: 30 },
+              ],
+            },
+            {
+              week: 2,
+              kind: 'build',
+              sessions: [
+                { key: '2-1', dayOffset: 7, type: 'easy', durationMin: 30 },
+                { key: '2-2', dayOffset: 9, type: 'long', durationMin: 45 },
+              ],
+            },
+            {
+              week: 3,
+              kind: 'recovery',
+              sessions: [{ key: '3-1', dayOffset: 14, type: 'easy', durationMin: 30 }],
+            },
+          ],
+        },
+      },
+    ] as unknown as Awaited<ReturnType<typeof fetchPlans>>);
+    usePlanEditHintStore.setState({ seen: 0 });
+  });
+
+  async function show() {
+    await render(
+      <QueryClientProvider client={queryClient}>
+        <PlanView userId="u1" goalTitle="Correr 5 km" />
+      </QueryClientProvider>,
+    );
+    await screen.findByTestId('week-2');
+    return userEvent.setup();
+  }
+
+  it('opens only the current week and sums up the others', async () => {
+    const user = await show();
+
+    expect(screen.getByTestId('session-2-1')).toBeTruthy();
+    expect(screen.queryByTestId('session-1-1')).toBeNull();
+    expect(screen.queryByTestId('session-3-1')).toBeNull();
+    expect(screen.getByTestId('week-1')).toHaveTextContent(/2 treinos\s*·\s*1h/);
+    expect(screen.getByTestId('week-3')).toHaveTextContent(/1 treino\s*·\s*30 min/);
+    expect(screen.getByTestId('week-1').props.accessibilityLabel).toMatch(/concluída/);
+    expect(screen.getByTestId('week-2').props.accessibilityLabel).not.toMatch(/concluída/);
+
+    await user.press(screen.getByTestId('week-1'));
+    expect(await screen.findByTestId('session-1-1')).toBeTruthy();
+    // Done sessions carry one ✓, no strike-through.
+    expect(screen.getByTestId('done-1-1')).toBeTruthy();
+    expect(screen.queryByTestId('done-2-1')).toBeNull();
+
+    await user.press(screen.getByTestId('week-2'));
+    await waitFor(() => expect(screen.queryByTestId('session-2-1')).toBeNull());
+  });
+
+  it('marks the session to do next', async () => {
+    await show();
+    const next = screen.getByTestId('plan-next-session');
+    expect(next).toHaveTextContent(/Hoje/);
+    expect(screen.getByTestId('session-2-1').props.accessibilityLabel).toMatch(/hoje/);
+    expect(screen.getAllByTestId('plan-next-session')).toHaveLength(1);
+  });
+
+  it('marks a session done from its sheet', async () => {
+    const user = await show();
+
+    await user.press(screen.getByTestId('session-2-1'));
+    expect(await screen.findByTestId('session-guide')).toBeTruthy();
+    await user.press(screen.getByTestId('session-toggle-done'));
+
+    await waitFor(() =>
+      expect(setCompletedSessions).toHaveBeenCalledWith('p1', ['1-1', '1-2', '2-1']),
+    );
+    await waitFor(() => expect(screen.queryByTestId('session-guide')).toBeNull());
+  });
+
+  it('shows the edit tip only the first times', async () => {
+    const user = await show();
+    await user.press(screen.getByTestId('plan-edit-toggle'));
+    expect(screen.getByTestId('plan-edit-hint')).toBeTruthy();
+    expect(usePlanEditHintStore.getState().seen).toBe(1);
+    // Edit mode: a grey "Adicionar treino" link under the open week.
+    expect(screen.getByTestId('add-session-2')).toBeTruthy();
+  });
+
+  it('hides the edit tip once it was seen enough', async () => {
+    usePlanEditHintStore.setState({ seen: PLAN_EDIT_HINT_TIMES });
+    const user = await show();
+    await user.press(screen.getByTestId('plan-edit-toggle'));
+    expect(screen.queryByTestId('plan-edit-hint')).toBeNull();
   });
 });

@@ -11,6 +11,7 @@ import Animated, {
 
 import { useReduceMotion } from '@/theme/motion';
 import { useThemeColors } from '@/theme/theme';
+import { Divider } from '@/components/ui/Divider';
 
 type SkeletonProps = {
   width?: DimensionValue;
@@ -64,7 +65,7 @@ export function RunListSkeleton({ rows = 4 }: { rows?: number }) {
   return (
     <View accessibilityLabel="Carregando corridas">
       {Array.from({ length: rows }, (_, i) => (
-        <View key={i} className="flex-row gap-4 border-b border-hairline py-5">
+        <View key={i} className="flex-row gap-4 py-5">
           <View className="flex-1 gap-2.5">
             <Skeleton width="35%" height={10} radius={5} />
             <Skeleton width="65%" height={16} radius={6} />
@@ -75,6 +76,7 @@ export function RunListSkeleton({ rows = 4 }: { rows?: number }) {
             </View>
           </View>
           <Skeleton width={56} height={56} radius={12} />
+          <Divider edge="bottom" />
         </View>
       ))}
     </View>

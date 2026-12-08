@@ -80,7 +80,7 @@ describe('WorkoutBuilder', () => {
       <WorkoutBuilder userId="u1" defaultLevel="beginner" pains={[]} recentPaceSPerKm={390} />,
     );
 
-    expect(screen.getByText(/Ritmo de referência 6:30 \/km/)).toBeOnTheScreen();
+    expect(screen.getByText(/Ritmo de referência 6'30" \/km/)).toBeOnTheScreen();
     await user.press(screen.getByRole('radio', { name: 'Tiros' }));
     await user.press(screen.getByRole('radio', { name: '30 min' }));
     await user.press(screen.getByRole('button', { name: 'Gerar treino' }));
@@ -94,7 +94,7 @@ describe('WorkoutBuilder', () => {
     // 6:30 /km - 55 s = 5:35 /km → 200 m in ≈ 1:05
     expect(screen.queryByText(/por tiro/)).not.toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Detalhes: Tiros de 200 m' }));
-    expect(screen.getByText(/5:35 \/km · ≈ 1:05 por tiro/)).toBeOnTheScreen();
+    expect(screen.getByText(/5'35" \/km · ≈ 1:05 por tiro/)).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Fechar' }));
     expect(screen.getAllByLabelText('Aviso importante sobre sua saúde').length).toBeGreaterThan(0);
     expect(saveWorkout).toHaveBeenCalledWith(
@@ -482,7 +482,7 @@ describe('pain history', () => {
     await user.press(await screen.findByRole('button', { name: 'Escolher pela lista' }));
     await user.press(screen.getByRole('button', { name: 'Joelho direito' }));
     expect(
-      await screen.findByText(/Essa dor em joelho direito voltou — você já a relatou 2 vezes/),
+      await screen.findByText(/Essa dor no joelho direito voltou — você já a relatou 2 vezes/),
     ).toBeOnTheScreen();
   });
 

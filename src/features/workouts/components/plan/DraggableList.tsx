@@ -8,6 +8,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { Divider } from '@/components/ui/Divider';
 import { haptic } from '@/components/ui/PressableScale';
 import { duration as motionDuration, useReduceMotion } from '@/theme/motion';
 import { useThemeColors } from '@/theme/theme';
@@ -178,7 +179,7 @@ function DraggableRow({
   return (
     <Animated.View style={[style, held ? { elevation: 6 } : null]}>
       <View
-        className={`flex-row items-center ${held ? 'rounded-xl bg-ink-800' : 'border-b border-hairline'}`}
+        className={`flex-row items-center ${held ? 'rounded-xl bg-ink-800' : ''}`}
         style={[
           { height: ROW_HEIGHT },
           held
@@ -209,6 +210,7 @@ function DraggableRow({
             <Ionicons name="reorder-three" size={24} color={theme.ink[400]} />
           </View>
         ) : null}
+        {held ? null : <Divider edge="bottom" />}
       </View>
     </Animated.View>
   );

@@ -15,6 +15,7 @@ import { colors } from '@/theme/tokens';
 
 import { InfoSheet } from '../components/InfoSheet';
 import { useReminderSettings } from '../store/reminder-settings.store';
+import { Divider } from '@/components/ui/Divider';
 
 const sameTime = (a: ReminderTime, b: ReminderTime) => a.hour === b.hour && a.minute === b.minute;
 
@@ -107,7 +108,7 @@ export function ReminderSettings() {
 
   return (
     <>
-      <View className="flex-row items-center gap-3 border-b border-hairline py-3">
+      <View className="flex-row items-center gap-3 py-3">
         <Ionicons name="notifications-outline" size={20} color={theme.ink[300]} />
         <View className="flex-1">
           <Text className="text-base text-ink-50">Lembrete de treino</Text>
@@ -125,6 +126,7 @@ export function ReminderSettings() {
           onValueChange={(next) => void toggle(next)}
           trackColor={{ true: colors.brand, false: theme.ink[600] }}
         />
+        <Divider edge="bottom" />
       </View>
       {enabled ? (
         <Pressable
@@ -132,7 +134,7 @@ export function ReminderSettings() {
           accessibilityRole="button"
           accessibilityLabel={`Horário do lembrete, ${formatClockTime(time)}`}
           onPress={() => setPicking(true)}
-          className="flex-row items-center gap-3 border-b border-hairline py-3.5 active:opacity-60"
+          className="flex-row items-center gap-3 py-3.5 active:opacity-60"
         >
           <Ionicons name="time-outline" size={20} color={theme.ink[300]} />
           <Text className="flex-1 text-base text-ink-50">Horário</Text>
@@ -143,6 +145,7 @@ export function ReminderSettings() {
             {formatClockTime(time)}
           </Text>
           <Ionicons name="chevron-forward" size={18} color={theme.ink[500]} />
+          <Divider edge="bottom" />
         </Pressable>
       ) : null}
       <TimeSheet

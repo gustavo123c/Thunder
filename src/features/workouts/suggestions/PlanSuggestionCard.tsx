@@ -3,7 +3,6 @@ import { Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { showToast } from '@/components/ui/Toast';
 import { Label } from '@/components/ui/Typography';
-import { describeRegion } from '@/domain/health/body-regions';
 import type {
   AdjustmentReason,
   SessionChange,
@@ -11,9 +10,10 @@ import type {
 } from '@/domain/training/plan-adjustment';
 import { sessionDate } from '@/domain/training/training-plan';
 import { SESSION_TITLES } from '@/domain/training/workout-generator';
-import { formatPlanDay } from '@/lib/format';
+import { formatPlanDay, formatRegionsIn } from '@/lib/format';
 
 import { type PlanSuggestionInput, usePlanSuggestion } from './usePlanSuggestion';
+import { Divider } from '@/components/ui/Divider';
 
 function reasonText(reason: AdjustmentReason): string {
   switch (reason.kind) {
@@ -23,7 +23,7 @@ function reasonText(reason: AdjustmentReason): string {
       return 'Seus últimos treinos pareceram pesados.';
     case 'pain':
       return reason.pains.length > 0
-        ? `Você marcou dor: ${reason.pains.map((p) => describeRegion(p.region, p.side).toLowerCase()).join(', ')}.`
+        ? `Você marcou dor ${formatRegionsIn(reason.pains)}.`
         : 'Um treino recente terminou com dor.';
   }
 }
@@ -40,7 +40,7 @@ function ChangeRow({ change, startDate }: { change: SessionChange; startDate: st
       testID={`suggestion-change-${change.key}`}
       accessible
       accessibilityLabel={`${from}: ${sessionText(before)}, passa para ${sessionText(after)}${moved ? `, em ${to}` : ''}`}
-      className="flex-row gap-3 border-b border-hairline py-3"
+      className="flex-row gap-3 py-3"
     >
       <Text className="w-[84px] text-[13px] text-ink-400">{from}</Text>
       <View className="flex-1 gap-0.5">
@@ -50,6 +50,7 @@ function ChangeRow({ change, startDate }: { change: SessionChange; startDate: st
           {moved ? <Text className="text-ink-400"> · {to}</Text> : null}
         </Text>
       </View>
+      <Divider edge="bottom" />
     </View>
   );
 }
@@ -75,7 +76,8 @@ export function PlanSuggestionCard({ userId, ...input }: { userId: string } & Pl
           </Text>
         ))}
       </View>
-      <View className="border-t border-hairline">
+      <View>
+        <Divider edge="top" />
         {adjustment.changes.map((change) => (
           <ChangeRow key={change.key} change={change} startDate={startDate} />
         ))}

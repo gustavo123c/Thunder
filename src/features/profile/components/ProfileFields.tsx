@@ -7,6 +7,7 @@ import { RUNNER_GOALS, RUNNER_LEVELS } from '@/domain/types/profile';
 import type { SetProfileField } from '../hooks/useProfileFormState';
 import { GOAL_COPY, LEVEL_COPY } from '../labels';
 import { needsTargetPace, type ProfileFormErrors, type ProfileFormValues } from '../profile-form';
+import { Divider } from '@/components/ui/Divider';
 
 const SEX_OPTIONS = [
   { value: 'male', label: 'Masculino' },
@@ -53,7 +54,8 @@ export function IdentityFields({ values, errors, setField }: FieldsProps) {
 
 export function LevelFields({ values, errors, setField }: FieldsProps) {
   return (
-    <View accessibilityRole="radiogroup" className="border-t border-hairline">
+    <View accessibilityRole="radiogroup">
+      <Divider edge="top" />
       {RUNNER_LEVELS.map((level) => (
         <OptionCard
           key={level}
@@ -122,7 +124,8 @@ export function BodyFields({ values, errors, setField }: FieldsProps) {
 export function GoalFields({ values, errors, setField }: FieldsProps) {
   return (
     <View className="gap-3">
-      <View accessibilityRole="radiogroup" className="border-t border-hairline">
+      <View accessibilityRole="radiogroup">
+        <Divider edge="top" />
         {RUNNER_GOALS.map((goal) => (
           <OptionCard
             key={goal}

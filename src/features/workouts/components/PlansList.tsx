@@ -12,6 +12,7 @@ import { useThemeColors } from '@/theme/theme';
 
 import type { SavedPlan } from '../api/plans.api';
 import { useActivatePlan, usePlans } from '../hooks/usePlan';
+import { Divider } from '@/components/ui/Divider';
 
 type PlansListProps = {
   userId: string;
@@ -53,13 +54,14 @@ export function PlansList({ userId, goalTitle }: PlansListProps) {
         ) : (plans.data ?? []).length === 0 ? (
           <Text className="py-2 text-[15px] text-ink-400">Você ainda não tem um plano.</Text>
         ) : (
-          <View className="border-t border-hairline">
+          <View>
+            <Divider edge="top" />
             {(plans.data ?? []).map((plan) => {
               const keys = new Set(plan.plan.weeks.flatMap((w) => w.sessions.map((s) => s.key)));
               const done = plan.completed.filter((k) => keys.has(k)).length;
               const name = planName(plan, goalTitle);
               return (
-                <View key={plan.id} className="flex-row items-center border-b border-hairline">
+                <View key={plan.id} className="flex-row items-center">
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`${name}${plan.isActive ? ', plano ativo' : ''}`}
@@ -99,6 +101,7 @@ export function PlansList({ userId, goalTitle }: PlansListProps) {
                       <Text className="text-[15px] font-semibold text-accent">Usar</Text>
                     </Pressable>
                   )}
+                  <Divider edge="bottom" />
                 </View>
               );
             })}
@@ -108,7 +111,8 @@ export function PlansList({ userId, goalTitle }: PlansListProps) {
 
       <View className="gap-2">
         <Label>Novo plano</Label>
-        <View className="border-t border-hairline">
+        <View>
+          <Divider edge="top" />
           <NewPlanRow
             title="Gerar para a minha meta"
             hint="Semanas com progressão e descanso, montadas por regras."
@@ -144,7 +148,7 @@ function NewPlanRow({
       accessibilityRole="button"
       accessibilityHint={hint}
       onPress={onPress}
-      className="flex-row items-center gap-3 border-b border-hairline py-4 active:opacity-60"
+      className="flex-row items-center gap-3 py-4 active:opacity-60"
     >
       <Ionicons name={icon} size={20} color={theme.ink[100]} />
       <View className="flex-1 gap-0.5">
@@ -152,6 +156,7 @@ function NewPlanRow({
         <Text className="text-[13px] text-ink-400">{hint}</Text>
       </View>
       <Ionicons name="chevron-forward" size={18} color={theme.ink[400]} />
+      <Divider edge="bottom" />
     </Pressable>
   );
 }

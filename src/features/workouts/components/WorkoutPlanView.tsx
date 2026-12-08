@@ -11,6 +11,7 @@ import { useThemeColors } from '@/theme/theme';
 
 import { InfoSheet } from './InfoSheet';
 import { SessionGuideSheet } from './SessionGuideSheet';
+import { Divider } from '@/components/ui/Divider';
 
 function itemMeta(item: WorkoutItem): string {
   const parts: string[] = [];
@@ -252,7 +253,7 @@ function TimelineStep({
 function ItemDetail({ item }: { item: WorkoutItem }) {
   const meta = itemMeta(item);
   return (
-    <View className="gap-1 border-b border-hairline pb-4">
+    <View className="gap-1 pb-4">
       <View className="flex-row items-baseline justify-between gap-2">
         <Text className="flex-1 text-base font-semibold text-ink-50">{item.name}</Text>
         {meta ? (
@@ -266,6 +267,7 @@ function ItemDetail({ item }: { item: WorkoutItem }) {
       </View>
       <Text className="text-sm leading-5 text-ink-300">{item.detail}</Text>
       {item.target ? <Text className="text-sm text-ink-100">{item.target}</Text> : null}
+      <Divider edge="bottom" />
     </View>
   );
 }

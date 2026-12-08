@@ -10,6 +10,7 @@ import { useThemeColors } from '@/theme/theme';
 import { useMyGroups } from '../hooks/useGroups';
 import { useFeed } from '../hooks/useSocial';
 import { FeedRunCard } from './FeedRunCard';
+import { Divider } from '@/components/ui/Divider';
 
 const PREVIEW_COUNT = 2;
 
@@ -43,7 +44,8 @@ export function CommunityPreview({ viewerId }: { viewerId: string }) {
         <RunListSkeleton rows={1} />
       ) : items.length > 0 ? (
         items.map((item, index) => (
-          <View key={item.id} className={index > 0 ? 'border-t border-hairline' : ''}>
+          <View key={item.id} className={index > 0 ? '' : ''}>
+            <Divider edge="top" />
             <FeedRunCard item={item} viewerId={viewerId} />
           </View>
         ))
@@ -66,8 +68,9 @@ export function CommunityPreview({ viewerId }: { viewerId: string }) {
       <Pressable
         accessibilityRole="button"
         onPress={() => router.push({ pathname: '/community', params: { tab: 'groups' } })}
-        className="flex-row items-center gap-3 border-t border-hairline py-4 active:opacity-60"
+        className="flex-row items-center gap-3 py-4 active:opacity-60"
       >
+        <Divider edge="top" />
         <Ionicons name="people-outline" size={20} color={theme.ink[300]} />
         <View className="flex-1 gap-0.5">
           <Text className="text-base font-semibold text-ink-50">Grupos</Text>

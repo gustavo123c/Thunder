@@ -16,6 +16,7 @@ import { computePersonalRecords } from '@/domain/insights/records';
 import { confirmDeleteRun } from '../confirm-delete';
 import { groupRunsByMonth } from '../group-by-month';
 import { useDeleteRun, useUserRuns } from '../hooks/useRuns';
+import { Divider } from '@/components/ui/Divider';
 
 type RunHistoryListProps = {
   userId: string;
@@ -89,7 +90,7 @@ export function RunHistoryList({
       renderSectionHeader={({ section }) => (
         <View
           accessibilityRole="header"
-          className="flex-row items-baseline justify-between border-b border-hairline pb-2 pt-8"
+          className="flex-row items-baseline justify-between pb-2 pt-8"
         >
           <Text className="font-mono-medium text-[11px] uppercase tracking-[0.8px] text-ink-400">
             {section.title}
@@ -98,6 +99,7 @@ export function RunHistoryList({
             {section.data.length} {section.data.length === 1 ? 'corrida' : 'corridas'} ·{' '}
             {formatDistanceKm(section.totalDistanceM)}
           </Text>
+          <Divider edge="bottom" />
         </View>
       )}
       ListEmptyComponent={

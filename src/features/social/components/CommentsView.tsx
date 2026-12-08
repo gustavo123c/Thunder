@@ -23,6 +23,7 @@ import { colors } from '@/theme/tokens';
 import { MAX_COMMENT_LENGTH } from '../api/social.api';
 import { useAddComment, useComments, useDeleteComment } from '../hooks/useSocial';
 import { displayName } from './AuthorRow';
+import { Divider } from '@/components/ui/Divider';
 
 export function CommentsView({ runId, viewerId }: { runId: string; viewerId: string }) {
   const theme = useThemeColors();
@@ -111,10 +112,8 @@ export function CommentsView({ runId, viewerId }: { runId: string; viewerId: str
         />
       )}
 
-      <SafeAreaView
-        edges={['bottom']}
-        className="gap-2 border-t border-hairline bg-ink-800 px-4 pt-3"
-      >
+      <SafeAreaView edges={['bottom']} className="gap-2 bg-ink-800 px-4 pt-3">
+        <Divider edge="top" />
         <FormMessage
           message={addComment.isError ? 'Não foi possível enviar. Tente novamente.' : null}
         />

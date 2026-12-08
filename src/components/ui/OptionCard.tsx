@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { PressableScale } from '@/components/ui/PressableScale';
 
 import { useThemeColors } from '@/theme/theme';
+import { Divider } from '@/components/ui/Divider';
 
 type OptionCardProps = {
   title: string;
@@ -23,7 +24,7 @@ export function OptionCard({ title, description, selected, onPress }: OptionCard
       accessibilityState={{ checked: selected }}
       accessibilityLabel={description ? `${title}. ${description}` : title}
       onPress={onPress}
-      className="flex-row items-center gap-3 border-b border-hairline py-4 active:opacity-60"
+      className="flex-row items-center gap-3 py-4 active:opacity-60"
     >
       <View className="flex-1 gap-0.5">
         <Text className={`text-base ${selected ? 'font-semibold text-ink-50' : 'text-ink-100'}`}>
@@ -36,6 +37,7 @@ export function OptionCard({ title, description, selected, onPress }: OptionCard
       ) : (
         <Ionicons name="ellipse-outline" size={22} color={theme.ink[500]} />
       )}
+      <Divider edge="bottom" />
     </PressableScale>
   );
 }

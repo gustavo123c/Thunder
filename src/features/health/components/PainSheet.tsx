@@ -17,6 +17,7 @@ import { useThemeColors } from '@/theme/theme';
 
 import type { PainLog } from '../api/pain.api';
 import { PAIN_COLORS } from './BodyMap';
+import { formatRegionIn } from '@/lib/format';
 
 type PainSheetProps = {
   target: { region: BodyRegion; side: BodySide } | null;
@@ -73,10 +74,9 @@ export function PainSheet({
               >
                 <Ionicons name="repeat" size={18} color={theme.accent} />
                 <Text className="flex-1 text-sm leading-5 text-ink-100">
-                  Essa dor em {describeRegion(target.region, target.side).toLowerCase()} voltou —
-                  você já a relatou {returningCount} {returningCount === 1 ? 'vez' : 'vezes'} nos
-                  últimos 30 dias. No treino, você pode repetir o treino de recuperação anterior ou
-                  gerar um novo.
+                  Essa dor {formatRegionIn(target.region, target.side)} voltou — você já a relatou{' '}
+                  {returningCount} {returningCount === 1 ? 'vez' : 'vezes'} nos últimos 30 dias. No
+                  treino, você pode repetir o treino de recuperação anterior ou gerar um novo.
                 </Text>
               </View>
             ) : null}

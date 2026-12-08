@@ -14,6 +14,7 @@ import { ReminderSettings, useDeleteAllWorkouts, useRecentWorkouts } from '@/fea
 import { useThemePreference } from '@/theme/AppThemeProvider';
 import { type ThemePreference, useThemeColors } from '@/theme/theme';
 import { colors } from '@/theme/tokens';
+import { Divider } from '@/components/ui/Divider';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -21,7 +22,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       <Text className="font-mono-medium text-[11px] uppercase tracking-[0.8px] text-ink-400">
         {title}
       </Text>
-      <View className="border-t border-hairline">{children}</View>
+      <View>
+        <Divider edge="top" />
+        {children}
+      </View>
     </View>
   );
 }
@@ -46,7 +50,7 @@ function Row({
       accessibilityLabel={label}
       disabled={!onPress}
       onPress={onPress}
-      className="flex-row items-center gap-3 border-b border-hairline py-3.5 active:opacity-60"
+      className="flex-row items-center gap-3 py-3.5 active:opacity-60"
     >
       <Ionicons name={icon} size={20} color={destructive ? colors.danger : theme.ink[300]} />
       <Text className={`flex-1 text-base ${destructive ? 'text-danger' : 'text-ink-50'}`}>
@@ -56,6 +60,7 @@ function Row({
       {onPress && !destructive ? (
         <Ionicons name="chevron-forward" size={18} color={theme.ink[500]} />
       ) : null}
+      <Divider edge="bottom" />
     </Pressable>
   );
 }
@@ -69,7 +74,7 @@ const APPEARANCE_OPTIONS = [
 function AppearancePicker() {
   const { preference, setPreference } = useThemePreference();
   return (
-    <View className="gap-2 border-b border-hairline py-3">
+    <View className="gap-2 py-3">
       <SegmentedControl
         accessibilityLabel="Aparência"
         options={APPEARANCE_OPTIONS}
@@ -81,6 +86,7 @@ function AppearancePicker() {
           ? 'Segue o modo claro ou escuro do seu celular.'
           : 'Salvo neste aparelho.'}
       </Text>
+      <Divider edge="bottom" />
     </View>
   );
 }
@@ -240,8 +246,9 @@ export default function SettingsScreen() {
       </Section>
 
       <Section title="Saúde">
-        <View className="border-b border-hairline py-3">
+        <View className="py-3">
           <HealthDisclaimer variant="full" />
+          <Divider edge="bottom" />
         </View>
       </Section>
 
@@ -252,7 +259,7 @@ export default function SettingsScreen() {
           label="Termos de Uso"
           onPress={() => router.push('/terms')}
         />
-        <View className="gap-2 border-b border-hairline py-3">
+        <View className="gap-2 py-3">
           <Text className="font-mono-medium text-xs uppercase tracking-wider text-ink-400">
             Créditos e licenças
           </Text>
@@ -263,6 +270,7 @@ export default function SettingsScreen() {
           <Text className="text-sm leading-5 text-ink-300">
             Mapas: © Mapbox, © OpenStreetMap. Ícones: Ionicons (licença MIT).
           </Text>
+          <Divider edge="bottom" />
         </View>
       </Section>
     </ScrollView>

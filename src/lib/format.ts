@@ -1,3 +1,9 @@
+import {
+  type BodyRegion,
+  type BodySide,
+  describeRegion,
+  REGION_INFO,
+} from '@/domain/health/body-regions';
 import type { RunStep, StepGoal } from '@/domain/run-session/workout-steps';
 import {
   isRepeat,
@@ -44,9 +50,9 @@ export function formatPaceValue(secondsPerKm: number | null | undefined): string
   return `${m}:${pad2(s)}`;
 }
 
-/** Pace in seconds per km → "5:30 /km". */
+/** Pace in seconds per km → `5'30" /km` (the app's pace style, see `formatPaceTrack`). */
 export function formatPace(secondsPerKm: number | null | undefined): string {
-  return `${formatPaceValue(secondsPerKm)} /km`;
+  return `${formatPaceTrack(secondsPerKm)} /km`;
 }
 
 /** 72.5 → "72,5 kg". */
@@ -443,4 +449,57 @@ export function formatReminderBody(title: string, minutes: number, others = 0): 
   const base = `Hoje: ${title} · ${minutes} min`;
   if (others <= 0) return base;
   return `${base} e mais ${others} ${others === 1 ? 'treino' : 'treinos'}`;
+}
+
+/** Lowercases only the first letter: keeps proper nouns ("tendão de Aquiles"). */
+function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+/** Compound regions whose second noun takes its own article. */
+const COMPOUND_REGION: Partial<Record<BodyRegion, [string, string]>> = {
+  wrist: ['punho e mão', 'punho e a mão'],
+  groin: ['virilha e adutores', 'virilha e os adutores'],
+};
+
+/**
+ * Region with its article: "o joelho direito", "a panturrilha esquerda" (`the`) or with the
+ * contraction of "em": "no joelho direito", "na panturrilha esquerda" (`in`).
+ */
+export function formatRegion(
+  region: BodyRegion,
+  side: BodySide,
+  form: 'the' | 'in' = 'the',
+): string {
+  const feminine = REGION_INFO[region].gender === 'feminine';
+  let name = lowerFirst(describeRegion(region, side));
+  const compound = COMPOUND_REGION[region];
+  if (compound) {
+    const [plain, withArticle] = compound;
+    const second =
+      form === 'in'
+        ? withArticle.replace(' e a ', ' e na ').replace(' e os ', ' e nos ')
+        : withArticle;
+    name = name.replace(plain, second);
+  }
+  const article = form === 'in' ? (feminine ? 'na' : 'no') : feminine ? 'a' : 'o';
+  return `${article} ${name}`;
+}
+
+/** "no joelho direito" — the region after "em". */
+export function formatRegionIn(region: BodyRegion, side: BodySide): string {
+  return formatRegion(region, side, 'in');
+}
+
+/** "a, b e c" (pt-BR list). */
+export function formatList(items: readonly string[]): string {
+  if (items.length <= 1) return items[0] ?? '';
+  return `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}`;
+}
+
+/** "no joelho direito e na panturrilha esquerda". */
+export function formatRegionsIn(
+  regions: readonly { region: BodyRegion; side: BodySide }[],
+): string {
+  return formatList(regions.map((r) => formatRegionIn(r.region, r.side)));
 }

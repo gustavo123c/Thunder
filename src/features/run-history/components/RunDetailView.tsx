@@ -24,6 +24,7 @@ import { useDeleteRun, useRunDetail, useUpdateRun } from '../hooks/useRuns';
 import { VISIBILITY_COPY } from '../visibility';
 import { InsightsCard } from './InsightsCard';
 import { SplitsList } from './SplitsList';
+import { Divider } from '@/components/ui/Divider';
 
 type RunDetailViewProps = {
   runId: string;
@@ -195,7 +196,8 @@ export function RunDetailView({ runId, viewerId, renderSocial, renderMedia }: Ru
         </Reveal>
 
         <Reveal index={1}>
-          <View className="flex-row justify-between border-y border-hairline py-5">
+          <View className="flex-row justify-between py-5">
+            <Divider edge="top" />
             <StatBlock align="left" label="Distância" value={formatDistanceKm(detail.distanceM)} />
             <StatBlock
               align="left"
@@ -203,6 +205,7 @@ export function RunDetailView({ runId, viewerId, renderSocial, renderMedia }: Ru
               value={formatPaceTrack(detail.avgPaceSPerKm)}
               unit="/km"
             />
+            <Divider edge="bottom" />
           </View>
         </Reveal>
 

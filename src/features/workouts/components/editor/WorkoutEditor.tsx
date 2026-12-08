@@ -42,6 +42,7 @@ import { ISSUE_COPY, TEMPLATE_COPY } from '../../workout-copy';
 import { InfoSheet } from '../InfoSheet';
 import { Chip } from './Chip';
 import { StepEditor } from './StepEditor';
+import { Divider } from '@/components/ui/Divider';
 
 const newId = () => randomUUID();
 
@@ -210,7 +211,8 @@ export function WorkoutEditor({
 
         <View className="gap-2">
           <Label>Etapas</Label>
-          <View className="border-t border-hairline">
+          <View>
+            <Divider edge="top" />
             {workout.nodes.map((node) =>
               isRepeat(node) ? (
                 <RepeatRow
@@ -367,7 +369,7 @@ function StepRow({
       testID={`step-${step.id}`}
       onPress={onPress}
       className={`min-h-[56px] flex-row items-center gap-3 py-3 active:opacity-60 ${
-        nested ? '' : 'border-b border-hairline'
+        nested ? '' : ''
       }`}
     >
       <KindBar step={step} />
@@ -383,6 +385,7 @@ function StepRow({
         ))}
       </View>
       <Ionicons name="chevron-forward" size={18} color={theme.ink[400]} />
+      <Divider edge="bottom" />
     </Pressable>
   );
 }
@@ -404,7 +407,7 @@ function RepeatRow({
 }) {
   const theme = useThemeColors();
   return (
-    <View testID={`repeat-${block.id}`} className="border-b border-hairline py-3">
+    <View testID={`repeat-${block.id}`} className="py-3">
       <View className="flex-row items-center gap-3">
         <Pressable
           accessibilityRole="button"
@@ -435,6 +438,7 @@ function RepeatRow({
           {error}
         </Text>
       ))}
+      <Divider edge="bottom" />
     </View>
   );
 }
@@ -500,7 +504,8 @@ function NodeActions({
   removeLabel: string;
 }) {
   return (
-    <View className="flex-row flex-wrap gap-x-6 gap-y-2 border-t border-hairline pt-4">
+    <View className="flex-row flex-wrap gap-x-6 gap-y-2 pt-4">
+      <Divider edge="top" />
       {moves.up ? <ActionLink label="Subir" icon="arrow-up" onPress={() => onMove(-1)} /> : null}
       {moves.down ? (
         <ActionLink label="Descer" icon="arrow-down" onPress={() => onMove(1)} />

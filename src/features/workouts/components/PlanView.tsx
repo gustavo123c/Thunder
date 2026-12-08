@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -40,6 +40,7 @@ import { useActivatePlan, useDeletePlan, useEditPlan, usePlanById } from '../hoo
 import { DraggableList, ROW_HEIGHT } from './plan/DraggableList';
 import { AddSessionSheet, SessionSheet } from './plan/SessionSheets';
 import { SessionGuideSheet } from './SessionGuideSheet';
+import { Divider } from '@/components/ui/Divider';
 
 const WEEK_KIND: Record<PlanWeekKind, string> = {
   build: '',
@@ -134,6 +135,11 @@ export function PlanView({ userId, planId, goalTitle, basePace = null }: PlanVie
     }
   }
 
+  function finishEditing() {
+    commitName();
+    setEditing(false);
+  }
+
   function commitName() {
     if (nameDraft === null) return;
     const trimmed = nameDraft.trim();
@@ -216,43 +222,54 @@ export function PlanView({ userId, planId, goalTitle, basePace = null }: PlanVie
       scrollEnabled={!dragging}
       keyboardShouldPersistTaps="handled"
     >
+      {/* While editing, "Concluir" lives in the screen header and the name field is full width. */}
+      <Stack.Screen
+        options={{
+          headerRight: editing
+            ? () => (
+                <Pressable
+                  accessibilityRole="button"
+                  testID="plan-edit-toggle"
+                  hitSlop={8}
+                  onPress={finishEditing}
+                  className="min-h-[44px] justify-center active:opacity-60"
+                >
+                  <Text className="text-[17px] font-semibold text-accent">Concluir</Text>
+                </Pressable>
+              )
+            : undefined,
+        }}
+      />
       <View className="gap-3">
-        <View className="flex-row items-start gap-4">
-          <View className="flex-1">
-            {editing ? (
-              <TextField
-                label="Nome do plano"
-                value={nameDraft ?? name}
-                onChangeText={setNameDraft}
-                onBlur={commitName}
-                onSubmitEditing={commitName}
-                maxLength={WORKOUT_LIMITS.title.max}
-                returnKeyType="done"
-              />
-            ) : (
-              <Text
-                accessibilityRole="header"
-                className="font-display text-[26px] leading-[31px] tracking-[-0.5px] text-ink-50"
-              >
-                {name}
-              </Text>
-            )}
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            testID="plan-edit-toggle"
-            hitSlop={8}
-            onPress={() => {
-              commitName();
-              setEditing((v) => !v);
-            }}
-            className="min-h-[44px] justify-center active:opacity-60"
-          >
-            <Text className="text-[15px] font-semibold text-accent">
-              {editing ? 'Concluir' : 'Editar'}
+        {editing ? (
+          <TextField
+            label="Nome do plano"
+            value={nameDraft ?? name}
+            onChangeText={setNameDraft}
+            onBlur={commitName}
+            onSubmitEditing={commitName}
+            maxLength={WORKOUT_LIMITS.title.max}
+            returnKeyType="done"
+          />
+        ) : (
+          <View className="flex-row items-center gap-4">
+            <Text
+              accessibilityRole="header"
+              className="flex-1 font-display text-[26px] leading-[31px] tracking-[-0.5px] text-ink-50"
+            >
+              {name}
             </Text>
-          </Pressable>
-        </View>
+            <Pressable
+              accessibilityRole="button"
+              testID="plan-edit-toggle"
+              hitSlop={8}
+              onPress={() => setEditing(true)}
+              className="min-h-[44px] justify-center active:opacity-60"
+            >
+              <Text className="text-[15px] font-semibold text-accent">Editar</Text>
+            </Pressable>
+          </View>
+        )}
         <Text className="text-sm text-ink-400">
           {current.plan.weeks.length} semanas · {done.size} de {total} treinos feitos
         </Text>
@@ -284,7 +301,8 @@ export function PlanView({ userId, planId, goalTitle, basePace = null }: PlanVie
             <Label className={week.week === currentWeek ? 'text-accent' : undefined}>
               {`Semana ${week.week}${WEEK_KIND[week.kind]}${week.week === currentWeek ? ' · atual' : ''}`}
             </Label>
-            <View className="border-t border-hairline">
+            <View>
+              <Divider edge="top" />
               <DraggableList
                 items={week.sessions}
                 keyOf={(s) => s.key}

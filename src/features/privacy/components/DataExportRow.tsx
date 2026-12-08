@@ -5,6 +5,7 @@ import { showToast } from '@/components/ui/Toast';
 import { useThemeColors } from '@/theme/theme';
 
 import { useDataExport } from '../hooks/useDataExport';
+import { Divider } from '@/components/ui/Divider';
 
 /** Settings → Privacidade: "Exportar meus dados" (LGPD portability). */
 export function DataExportRow({ userId }: { userId: string | null | undefined }) {
@@ -36,7 +37,7 @@ export function DataExportRow({ userId }: { userId: string | null | undefined })
   }
 
   return (
-    <View className="border-b border-hairline py-3.5">
+    <View className="py-3.5">
       <Pressable
         testID="data-export"
         accessibilityRole="button"
@@ -66,6 +67,7 @@ export function DataExportRow({ userId }: { userId: string | null | undefined })
         Um arquivo .zip com suas corridas em GPX e seus dados em JSON (perfil, planos e treinos;
         dores e questionário só se você autorizou o uso de dados de saúde). Gerado neste aparelho.
       </Text>
+      <Divider edge="bottom" />
     </View>
   );
 }

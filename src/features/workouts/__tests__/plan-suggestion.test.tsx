@@ -136,7 +136,7 @@ describe('PlanSuggestionCard', () => {
     await view.unmount();
 
     await render(<PlanSuggestionCard userId="u1" pains={[knee]} healthAllowed />, { wrapper });
-    expect(await screen.findByText('Você marcou dor: joelho esquerdo.')).toBeTruthy();
+    expect(await screen.findByText('Você marcou dor no joelho esquerdo.')).toBeTruthy();
     expect(fetchRecentFeedback).toHaveBeenCalledWith('u1', expect.any(String));
     // Pain: the intervals session becomes an easy run.
     expect(screen.getByText('Rodagem · 45 min')).toBeTruthy();

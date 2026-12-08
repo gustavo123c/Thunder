@@ -20,6 +20,8 @@ import {
   formatDistanceKm,
   formatDuration,
   formatPace,
+  formatRegion,
+  formatRegionIn,
   formatPaceValue,
   formatPaceDelta,
   formatPaceTrack,
@@ -31,6 +33,7 @@ import {
   spokenPace,
   spokenText,
 } from '../format';
+import { BODY_REGIONS, type BodyRegion, REGION_INFO } from '@/domain/health/body-regions';
 import type { RunStep } from '@/domain/run-session/workout-steps';
 import { workoutFromTemplate } from '@/domain/training/workout-model';
 
@@ -55,19 +58,19 @@ describe('formatDuration', () => {
 });
 
 describe('formatPace', () => {
-  it('formats seconds per km as m:ss', () => {
-    expect(formatPace(330)).toBe('5:30 /km');
-    expect(formatPace(305.4)).toBe('5:05 /km');
+  it(`formats seconds per km in the app's m'ss" style`, () => {
+    expect(formatPace(330)).toBe(`5'30" /km`);
+    expect(formatPace(305.4)).toBe(`5'05" /km`);
   });
 
-  it('rounds up to the next minute without producing :60', () => {
-    expect(formatPace(359.6)).toBe('6:00 /km');
+  it('rounds up to the next minute without producing 60 seconds', () => {
+    expect(formatPace(359.6)).toBe(`6'00" /km`);
   });
 
   it('returns a placeholder when pace is unknown', () => {
-    expect(formatPace(null)).toBe('-- /km');
-    expect(formatPace(0)).toBe('-- /km');
-    expect(formatPace(Number.POSITIVE_INFINITY)).toBe('-- /km');
+    expect(formatPace(null)).toBe(`--'-- /km`);
+    expect(formatPace(0)).toBe(`--'-- /km`);
+    expect(formatPace(Number.POSITIVE_INFINITY)).toBe(`--'-- /km`);
   });
 });
 
@@ -341,5 +344,50 @@ describe('workout editor formatting', () => {
         ],
       }),
     ).toBe('Repita 3 vezes: corra 1 km e recupere 1:30.');
+  });
+});
+
+describe('formatRegion', () => {
+  // Every region, on its right side when bilateral: "em" + article must agree with the noun.
+  const EXPECTED_IN: Record<BodyRegion, string> = {
+    neck: 'no pescoço',
+    trapezius: 'no trapézio',
+    shoulder: 'no ombro direito',
+    upper_back: 'na parte superior das costas',
+    chest: 'no peito',
+    biceps: 'no bíceps direito',
+    triceps: 'no tríceps direito',
+    elbow: 'no cotovelo direito',
+    forearm: 'no antebraço direito',
+    wrist: 'no punho e na mão direitos',
+    lower_back: 'na lombar',
+    abdomen: 'no abdômen',
+    obliques: 'no oblíquo direito',
+    hip: 'no quadril direito',
+    glute: 'no glúteo direito',
+    groin: 'na virilha e nos adutores',
+    quadriceps: 'na coxa direita (frente)',
+    hamstring: 'no posterior da coxa direito',
+    it_band: 'na banda iliotibial direita',
+    knee: 'no joelho direito',
+    shin: 'na canela direita',
+    calf: 'na panturrilha direita',
+    ankle: 'no tornozelo direito',
+    achilles: 'no tendão de Aquiles direito',
+    foot: 'no pé direito',
+  };
+
+  it.each(BODY_REGIONS.map((region) => [region]))('%s takes the right contraction', (region) => {
+    const side = REGION_INFO[region].bilateral ? 'right' : 'center';
+    expect(formatRegionIn(region, side)).toBe(EXPECTED_IN[region]);
+  });
+
+  it('uses the plain article and the left side', () => {
+    expect(formatRegion('knee', 'left')).toBe('o joelho esquerdo');
+    expect(formatRegion('calf', 'left')).toBe('a panturrilha esquerda');
+    expect(formatRegion('hip', 'center')).toBe('o quadril');
+    expect(formatRegion('wrist', 'left')).toBe('o punho e a mão esquerdos');
+    expect(formatRegion('groin', 'center')).toBe('a virilha e os adutores');
+    expect(formatRegionIn('calf', 'left')).toBe('na panturrilha esquerda');
   });
 });

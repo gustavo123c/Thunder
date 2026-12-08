@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { useThemeColors } from '@/theme/theme';
 
 import { type HelpArticle, searchHelp } from '../help-content';
+import { Divider } from '@/components/ui/Divider';
 
 function Article({
   article,
@@ -19,7 +20,8 @@ function Article({
 }) {
   const theme = useThemeColors();
   return (
-    <View className="border-t border-hairline">
+    <View>
+      <Divider edge="top" />
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}

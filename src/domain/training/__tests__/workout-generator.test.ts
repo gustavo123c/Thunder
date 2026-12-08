@@ -68,7 +68,7 @@ describe('generateWorkout', () => {
     expect(item.sets).toBeGreaterThanOrEqual(4);
     expect(item.detail).toMatch(/Recupere 1:30 caminhando/);
     // 5:30 - 55 s = 4:35 /km → 200 m in ≈ 0:55
-    expect(item.target).toBe('4:35 /km · ≈ 0:55 por tiro (forte)');
+    expect(item.target).toBe(`4'35" /km · ≈ 0:55 por tiro (forte)`);
   });
 
   it('uses 400 m reps for short intermediate sessions and 1 km reps for long ones', () => {
@@ -79,7 +79,7 @@ describe('generateWorkout', () => {
   it('builds a fartlek with strong and easy stretches', () => {
     const item = main(generateWorkout({ ...base, type: 'fartlek' })).items[0]!;
     expect(item.reps).toBe('2 min forte + 1 min leve');
-    expect(item.target).toMatch(/^Forte: 5:00 \/km .* · leve: 6:10 \/km/);
+    expect(item.target).toMatch(/^Forte: 5'00" \/km .* · leve: 6'10" \/km/);
   });
 
   it('turns a short long run into an easy run', () => {
@@ -184,7 +184,7 @@ describe('advanced level', () => {
     expect(plan.title).toBe('Tiros de 1 km (VO2máx)');
     expect(item).toMatchObject({ reps: '1 km', restS: 150 });
     // 5:30 - 40 s = 4:50 /km
-    expect(item.target).toBe('4:50 /km · ≈ 4:50 por tiro (forte) · Z5');
+    expect(item.target).toBe(`4'50" /km · ≈ 4:50 por tiro (forte) · Z5`);
     expect(plan.safetyNotes.join(' ')).toMatch(/Zonas de frequência cardíaca/);
   });
 
@@ -219,9 +219,9 @@ describe('custom goal ("Outro")', () => {
       customGoal: 'Preparação para 10 km em 45 min',
     });
     expect(plan.sessionType).toBe('tempo');
-    expect(plan.adaptations.join(' ')).toMatch(/Pace de prova: 4:30 \/km \(10 km\)/);
+    expect(plan.adaptations.join(' ')).toMatch(/Pace de prova: 4'30" \/km \(10 km\)/);
     // Threshold target = race pace.
-    expect(main(plan).items[0]!.target).toMatch(/^4:30 \/km/);
+    expect(main(plan).items[0]!.target).toMatch(/^4'30" \/km/);
   });
 
   it('explains when the text is not understood', () => {

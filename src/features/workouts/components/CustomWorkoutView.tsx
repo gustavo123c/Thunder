@@ -19,6 +19,7 @@ import {
 } from '@/lib/format';
 import { useThemeColors } from '@/theme/theme';
 import { colors } from '@/theme/tokens';
+import { Divider } from '@/components/ui/Divider';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 export type WorkoutAction = {
@@ -89,10 +90,11 @@ export function CustomWorkoutView({
 
         <View className="gap-2">
           <Label>Etapas</Label>
-          <View className="border-t border-hairline">
+          <View>
+            <Divider edge="top" />
             {workout.nodes.map((node) =>
               isRepeat(node) ? (
-                <View key={node.id} className="border-b border-hairline py-3">
+                <View key={node.id} className="py-3">
                   <View className="flex-row items-center gap-2 pb-1">
                     <Ionicons name="repeat" size={16} color={colors.brand} />
                     <Text className="text-[15px] font-semibold text-ink-50">
@@ -104,10 +106,12 @@ export function CustomWorkoutView({
                       <StepLine key={step.id} step={step} />
                     ))}
                   </View>
+                  <Divider edge="bottom" />
                 </View>
               ) : (
-                <View key={node.id} className="border-b border-hairline">
+                <View key={node.id}>
                   <StepLine step={node} />
+                  <Divider edge="bottom" />
                 </View>
               ),
             )}

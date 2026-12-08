@@ -20,6 +20,7 @@ import { colors } from '@/theme/tokens';
 
 import { saveRunFeedback } from '../api/run-feedback.api';
 import { newWorkoutId, saveWorkout } from '../api/workouts.api';
+import { Divider } from '@/components/ui/Divider';
 
 const ISSUES: FeedbackIssue[] = [
   'breath',
@@ -94,8 +95,9 @@ function PainPicker({ painRegions, onAdd, onRemove }: PainPickerProps) {
       <SheetModal visible={pickRegion !== null} onClose={() => setPickRegion(null)}>
         <SafeAreaView
           edges={['bottom']}
-          className="gap-4 rounded-t-[28px] border-t border-hairline bg-ink-800 px-5 pb-4 pt-5"
+          className="gap-4 rounded-t-[28px] bg-ink-800 px-5 pb-4 pt-5"
         >
+          <Divider edge="top" />
           <Text className="font-display text-lg text-ink-50">Intensidade da dor</Text>
           {(['mild', 'moderate', 'severe'] as const).map((level) => (
             <Pressable
@@ -228,10 +230,8 @@ export function PostWorkoutFeedback({
 
   return (
     <SheetModal visible={visible} onClose={onClose} maxHeight="85%">
-      <SafeAreaView
-        edges={['bottom']}
-        className="shrink rounded-t-[28px] border-t border-hairline bg-ink-900"
-      >
+      <SafeAreaView edges={['bottom']} className="shrink rounded-t-[28px] bg-ink-900">
+        <Divider edge="top" />
         <View className="-mb-1 mt-3 h-1 w-10 self-center rounded-full bg-ink-600" />
         <ScrollView
           contentContainerClassName="gap-6 px-5 pb-6 pt-5"

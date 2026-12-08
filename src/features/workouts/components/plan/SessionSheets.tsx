@@ -19,6 +19,7 @@ import { colors } from '@/theme/tokens';
 
 import { Chip } from '../editor/Chip';
 import { InfoSheet } from '../InfoSheet';
+import { Divider } from '@/components/ui/Divider';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -41,12 +42,13 @@ function SheetAction({
       accessibilityRole="button"
       testID={testID}
       onPress={onPress}
-      className="min-h-[52px] flex-row items-center gap-3 border-b border-hairline active:opacity-60"
+      className="min-h-[52px] flex-row items-center gap-3 active:opacity-60"
     >
       <Ionicons name={icon} size={20} color={danger ? colors.danger : theme.ink[100]} />
       <Text className={`flex-1 text-[16px] ${danger ? 'text-danger' : 'text-ink-50'}`}>
         {label}
       </Text>
+      <Divider edge="bottom" />
     </Pressable>
   );
 }
@@ -181,7 +183,8 @@ export function SessionSheet({
             <Button label="Cancelar" variant="ghost" onPress={() => setMoving(null)} />
           </View>
         ) : (
-          <View className="border-t border-hairline">
+          <View>
+            <Divider edge="top" />
             <SheetAction
               label="Editar treino"
               icon="create-outline"

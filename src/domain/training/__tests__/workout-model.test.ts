@@ -216,6 +216,7 @@ describe('workoutFromPlan', () => {
 describe('parseTarget', () => {
   it('reads paces and efforts written by the generator', () => {
     expect(parseTarget('4:30 /km · ≈ 1:48 por tiro')).toEqual({ type: 'pace', secPerKm: 270 });
+    expect(parseTarget(`4'30" /km · ≈ 1:48 por tiro`)).toEqual({ type: 'pace', secPerKm: 270 });
     expect(parseTarget('forte — difícil falar (8–9/10)')).toEqual({ type: 'effort', level: 8 });
     expect(parseTarget('Z2')).toBeNull();
     expect(parseTarget(undefined)).toBeNull();

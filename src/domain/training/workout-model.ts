@@ -268,10 +268,13 @@ const STEP_KIND_OF: Record<RunStep['kind'], WorkoutStepKind> = {
   cooldown: 'cooldown',
 };
 
-/** "4:30 /km" → pace, "7/10" or "8–9/10" → effort; null for anything else. */
+/**
+ * `4'30" /km` (or the older "4:30 /km" in saved workouts) → pace, "7/10" or "8–9/10" →
+ * effort; null for anything else.
+ */
 export function parseTarget(text: string | undefined): StepTarget | null {
   if (!text) return null;
-  const pace = /(\d{1,2}):(\d{2})\s*\/km/.exec(text);
+  const pace = /(\d{1,2})[:'](\d{2})"?\s*\/km/.exec(text);
   if (pace) return { type: 'pace', secPerKm: Number(pace[1]) * 60 + Number(pace[2]) };
   const effort = /(\d{1,2})(?:\s*[–-]\s*\d{1,2})?\s*\/\s*10/.exec(text);
   if (effort) {

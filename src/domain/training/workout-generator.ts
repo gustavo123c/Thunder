@@ -55,7 +55,7 @@ export type WorkoutItem = {
   sets?: number;
   reps?: string; // "400 m", "1 min forte + 2 min leve"
   restS?: number;
-  /** "4:30 /km · ≈ 1:48 por tiro" or an effort description. */
+  /** `4'30" /km · ≈ 1:48 por tiro` or an effort description. */
   target?: string;
 };
 
@@ -157,9 +157,10 @@ const INTENSITY_ZONE: Record<Intensity, Zone> = {
   hard: 'rep400',
 };
 
+/** Pace in the app's style (`4'30"`, as `lib/format#formatPaceTrack`), nearest 5 s. */
 function formatPace(seconds: number): string {
   const rounded = Math.round(seconds / 5) * 5; // nearest 5 s
-  return `${Math.floor(rounded / 60)}:${String(rounded % 60).padStart(2, '0')}`;
+  return `${Math.floor(rounded / 60)}'${String(rounded % 60).padStart(2, '0')}"`;
 }
 
 function formatClock(seconds: number): string {
@@ -204,7 +205,7 @@ function paceFor(zone: Zone, ctx: Context): number {
   return (ctx.recentPace ?? DEFAULT_PACE[ctx.level]) + ZONE_OFFSET[capped(zone, ctx)];
 }
 
-/** "4:30 /km (forte)" or the effort description when there's no recent pace. */
+/** `4'30" /km (forte)` or the effort description when there's no recent pace. */
 function target(zone: Zone, ctx: Context, repDistanceM?: number): string {
   const effective = capped(zone, ctx);
   const intensity = ZONE_INTENSITY[effective];

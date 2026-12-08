@@ -18,6 +18,7 @@ import { colors } from '@/theme/tokens';
 import { useAcceptTerms } from '../hooks/useTerms';
 import { TERMS_CHECKS } from '../terms-content';
 import { TermsView } from './TermsView';
+import { Divider } from '@/components/ui/Divider';
 
 /** Mandatory acceptance: the rest of the app stays locked until it is recorded. */
 export function AcceptTerms({ userId, onSignOut }: { userId: string; onSignOut: () => void }) {
@@ -117,7 +118,8 @@ export function AcceptTerms({ userId, onSignOut }: { userId: string; onSignOut: 
               checked={checked.terms}
               onToggle={() => toggle('terms')}
             />
-            <View className="gap-1.5 border-t border-hairline pt-3">
+            <View className="gap-1.5 pt-3">
+              <Divider edge="top" />
               <Text className="font-mono-medium text-[11px] uppercase tracking-[1.5px] text-ink-400">
                 Opcional
               </Text>

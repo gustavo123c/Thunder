@@ -12,6 +12,11 @@ import { useTrainingOutbox } from '../store/training-outbox.store';
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
+  // Renders the header button inline so tests can press it.
+  Stack: {
+    Screen: ({ options }: { options?: { headerRight?: () => unknown } }) =>
+      options?.headerRight?.() ?? null,
+  },
 }));
 jest.mock('@/services/supabase/client', () => ({ supabase: {} }));
 jest.mock('../api/plans.api', () => ({

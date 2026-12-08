@@ -6,6 +6,11 @@ export {
 export { PostWorkoutFeedback } from './components/PostWorkoutFeedback';
 export { type ReturningPain, WorkoutBuilder } from './components/WorkoutBuilder';
 export { WorkoutCheckIn } from './components/WorkoutCheckIn';
+export { TodayHero } from './components/training/TodayHero';
+export { SuggestionsTab } from './components/training/SuggestionsTab';
+export { BuildTab } from './components/training/BuildTab';
+export { MyWorkoutsTab } from './components/training/MyWorkoutsTab';
+export { GeneratedWorkoutSheet } from './components/training/GeneratedWorkoutSheet';
 export { useDeleteAllWorkouts, useRecentWorkouts } from './hooks/useWorkouts';
 export { CreatePlanForm } from './components/CreatePlanForm';
 export { PlanView } from './components/PlanView';

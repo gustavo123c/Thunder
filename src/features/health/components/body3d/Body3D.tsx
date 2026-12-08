@@ -39,6 +39,7 @@ import {
   touchPoint,
   zoneFromHits,
 } from './pick';
+import { type MeshPoints, zoneEdgeWeights } from './zone-blend';
 
 // three's GLTFLoader decodes the .glb JSON chunk with TextDecoder.
 installTextDecoder();
@@ -63,7 +64,33 @@ type CameraState = { zoom: number; focus: number };
 
 type Picker = (x: number, y: number, width: number, height: number) => ZoneRef | null;
 
-type Palette = { body: string; zone: string };
+type Palette = { body: string };
+
+/** One material look for the whole body, zones included: no seams between them. */
+const BODY_MATERIAL = { roughness: 0.75, metalness: 0 } as const;
+/**
+ * How far a zone turns orange under the finger and once chosen, and how much brighter it gets
+ * (a vertex color above 1 lights the zone up like the emissive glow did, but keeps the soft edge).
+ */
+const PRESSED = { mix: 0.6, glow: 1.35 };
+const SELECTED = { mix: 0.45, glow: 1.25 };
+
+/** Edge weights per loaded model (meshes in traversal order), computed once. */
+const edgeWeightCache = new WeakMap<THREE.Group, Map<number, Float32Array>>();
+
+/** World-space positions and triangles of a mesh, for the zone edge weights. */
+function worldPoints(mesh: THREE.Mesh): MeshPoints {
+  const attribute = mesh.geometry.getAttribute('position');
+  const positions = new Float32Array(attribute.count * 3);
+  const point = new THREE.Vector3();
+  for (let i = 0; i < attribute.count; i++) {
+    point.fromBufferAttribute(attribute, i).applyMatrix4(mesh.matrixWorld);
+    positions[i * 3] = point.x;
+    positions[i * 3 + 1] = point.y;
+    positions[i * 3 + 2] = point.z;
+  }
+  return { positions, index: mesh.geometry.index?.array ?? null };
+}
 
 /** Pain color for a zone; a "center" pain of a bilateral region paints both sides. */
 function zoneColor(pains: readonly PainLog[], name: string): string | null {
@@ -93,15 +120,37 @@ function Model({
 }) {
   const group = useRef<THREE.Group>(null);
 
-  // Own copy with one material per zone, so recoloring doesn't touch the cached model.
+  // Own copy with one material per zone, so recoloring doesn't touch the cached model. Every
+  // mesh gets the same material settings, so a zone without pain is exactly the body.
   const scene = useMemo(() => {
     const copy = source.clone(true);
+    copy.updateMatrixWorld(true);
+    const meshes: THREE.Mesh[] = [];
     copy.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return;
       const source = node.material as THREE.Material;
       node.userData.zone = source.name.startsWith('zone_') ? source.name : undefined;
-      node.material = new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0 });
+      node.material = new THREE.MeshStandardMaterial(BODY_MATERIAL);
+      meshes.push(node);
     });
+    // Zones fade into the body over a couple of centimeters instead of a stepped border.
+    let blend = edgeWeightCache.get(source);
+    if (!blend) {
+      const points = meshes.map((mesh) => worldPoints(mesh));
+      const zones = meshes.flatMap((mesh, i) => (mesh.userData.zone ? [i] : []));
+      blend = zoneEdgeWeights(points, zones);
+      edgeWeightCache.set(source, blend);
+    }
+    for (const [i, weights] of blend) {
+      const mesh = meshes[i]!;
+      mesh.userData.weights = weights;
+      mesh.geometry = mesh.geometry.clone();
+      mesh.geometry.setAttribute(
+        'color',
+        new THREE.BufferAttribute(new Float32Array(weights.length * 3), 3),
+      );
+      (mesh.material as THREE.MeshStandardMaterial).vertexColors = true;
+    }
     const box = new THREE.Box3().setFromObject(copy);
     const center = box.getCenter(new THREE.Vector3());
     copy.position.set(-center.x, -box.min.y, -center.z); // feet on the floor, spin in place
@@ -111,16 +160,34 @@ function Model({
   useEffect(() => {
     const selectedName = selected ? zoneName(selected) : null;
     const pressedName = pressed ? zoneName(pressed) : null;
+    const body = new THREE.Color(palette.body);
+    const brand = new THREE.Color(colors.brand);
+    const paint = new THREE.Color();
+    const mixed = new THREE.Color();
     scene.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return;
       const material = node.material as THREE.MeshStandardMaterial;
       const name = node.userData.zone as string | undefined;
-      const pain = name ? zoneColor(pains, name) : null;
-      material.color.set(pain ?? (name ? palette.zone : palette.body));
-      const isSelected = name !== undefined && name === selectedName;
-      const isPressed = name !== undefined && name === pressedName;
-      material.emissive.set(isSelected || isPressed ? colors.brand : '#000000');
-      material.emissiveIntensity = isSelected ? 0.45 : isPressed ? 0.6 : 0;
+      const weights = node.userData.weights as Float32Array | undefined;
+      if (!name || !weights) {
+        material.color.copy(body);
+        return;
+      }
+      // Vertex colors carry the paint; the material stays white so they show as they are.
+      material.color.set('#ffffff');
+      const pain = zoneColor(pains, name);
+      paint.set(pain ?? palette.body);
+      const lit = name === pressedName ? PRESSED : name === selectedName ? SELECTED : null;
+      if (lit) paint.lerp(brand, lit.mix).multiplyScalar(lit.glow);
+      const attribute = node.geometry.getAttribute('color') as THREE.BufferAttribute;
+      const colorsOut = attribute.array as Float32Array;
+      for (let i = 0; i < weights.length; i++) {
+        mixed.copy(body).lerp(paint, weights[i]!);
+        colorsOut[i * 3] = mixed.r;
+        colorsOut[i * 3 + 1] = mixed.g;
+        colorsOut[i * 3 + 2] = mixed.b;
+      }
+      attribute.needsUpdate = true;
     });
   }, [scene, pains, selected, pressed, palette]);
 
@@ -258,8 +325,7 @@ export function Body3D({
   });
 
   const palette = useMemo<Palette>(
-    () =>
-      theme.isDark ? { body: '#4A4D55', zone: '#6E727B' } : { body: '#D3D7DD', zone: '#B4BAC3' },
+    () => (theme.isDark ? { body: '#4A4D55' } : { body: '#D3D7DD' }),
     [theme.isDark],
   );
 

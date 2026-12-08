@@ -16,6 +16,11 @@ dividido em zonas de dor de corredor. Este guia explica como gerar ou trocar os 
 - Compressão: `weld` + `quantize` (KHR_mesh_quantization) com gltf-transform. **Não use
   Draco nem meshopt**: precisam de WebAssembly, que o Hermes (React Native) não tem.
 - Se o 3D não puder ser exibido (sem WebGL, falha ao carregar), o app volta ao mapa 2D.
+- Zonas sem dor usam exatamente a cor e o material do corpo (não há emenda visível). Como cada
+  zona é um conjunto de faces inteiras, a borda dela tem degraus; o app esconde isso pintando
+  com cores por vértice: o peso da cor vai de 0 na borda da zona a 1 a ~2,5 cm para dentro,
+  medido pela superfície (`body3d/zone-blend.ts`, calculado uma vez por modelo). Tocar e
+  selecionar uma zona clareia e alaranja a mesma pintura, sem brilho uniforme.
 
 ## Opção A — MPFB2 no Blender (recomendado)
 

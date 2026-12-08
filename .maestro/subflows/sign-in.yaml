@@ -6,6 +6,11 @@ appId: app.thunder.run
 - tapOn:
     id: 'sign-in-password'
 - inputText: ${THUNDER_PASSWORD}
-- hideKeyboard
+# The eye button shows what was typed and hides it again.
+- tapOn:
+    id: 'sign-in-password-reveal'
+- tapOn:
+    id: 'sign-in-password-reveal'
+# The button stays above the keyboard: tap it without closing the keyboard.
 - tapOn:
     id: 'sign-in-submit'

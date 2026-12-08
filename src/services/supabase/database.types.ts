@@ -933,6 +933,7 @@ export type Database = {
         Args: { p_before?: string; p_before_id?: string; p_group_id: string; p_limit?: number };
         Returns: Json;
       };
+      get_my_run_track: { Args: { p_run_id: string }; Returns: Json };
       get_profile_stats: { Args: { p_user_id: string }; Returns: Json };
       get_run_detail: { Args: { p_history_limit?: number; p_run_id: string }; Returns: Json };
       group_leaderboard: { Args: { p_group_id: string; p_since: string }; Returns: Json };

@@ -160,3 +160,9 @@ it('deletes the account only after two confirmations', async () => {
   expect(mockDeleteAccount.mutate).toHaveBeenCalled();
   alert.mockRestore();
 });
+
+it('offers the data export under Privacidade', async () => {
+  await renderSettings();
+  expect(screen.getByText('Privacidade')).toBeTruthy();
+  expect(screen.getByTestId('data-export')).toBeTruthy();
+});

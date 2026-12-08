@@ -8,6 +8,7 @@ import { HealthDisclaimer } from '@/components/ui/HealthDisclaimer';
 import { showToast } from '@/components/ui/Toast';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useAuth, useDeleteAccount, useSignOut, useUserId } from '@/features/auth';
+import { DataExportRow } from '@/features/privacy';
 import { useHealthConsent, useProfile } from '@/features/profile';
 import { ReminderSettings, useDeleteAllWorkouts, useRecentWorkouts } from '@/features/workouts';
 import { useThemePreference } from '@/theme/AppThemeProvider';
@@ -179,6 +180,10 @@ export default function SettingsScreen() {
           onPress={deleteAccount.isPending ? undefined : confirmDeleteAccount}
           destructive
         />
+      </Section>
+
+      <Section title="Privacidade">
+        <DataExportRow userId={userId} />
       </Section>
 
       <Section title="Dados de saúde">

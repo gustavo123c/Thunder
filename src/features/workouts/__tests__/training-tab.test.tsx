@@ -51,7 +51,7 @@ function mockPlan(sessions: PlanSession[], { daysAgo = 0, completed = [] as stri
   ]);
 }
 
-async function renderTab() {
+async function renderTab(body?: React.ReactNode) {
   queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false, gcTime: Infinity },
@@ -66,6 +66,7 @@ async function renderTab() {
         goal="improve_pace"
         pains={[]}
         recentPaceSPerKm={330}
+        body={body}
       />
     </QueryClientProvider>,
   );
@@ -161,6 +162,23 @@ describe("today's highlight", () => {
 });
 
 describe('tabs', () => {
+  it('shows the Corpo tab with the body check-up the screen passes', async () => {
+    const { Text } = jest.requireActual('react-native');
+    const user = await renderTab(<Text>Mapa do corpo</Text>);
+    await screen.findByTestId('today-hero');
+
+    expect(screen.queryByText('Mapa do corpo')).not.toBeOnTheScreen();
+    await user.press(screen.getByTestId('training-tab-body'));
+    expect(screen.getByTestId('training-tab-body')).toBeSelected();
+    expect(screen.getByText('Mapa do corpo')).toBeOnTheScreen();
+  });
+
+  it('has no Corpo tab without body content', async () => {
+    await renderTab();
+    await screen.findByTestId('today-hero');
+    expect(screen.queryByTestId('training-tab-body')).not.toBeOnTheScreen();
+  });
+
   it('starts on Sugestões and switches to Montar and Meus treinos', async () => {
     const user = await renderTab();
     await screen.findByTestId('today-hero');

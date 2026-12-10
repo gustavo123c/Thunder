@@ -52,13 +52,18 @@ export type ReturningPain = {
   onRepeat: () => void;
 };
 
-type TrainingTab = 'suggestions' | 'build' | 'mine';
+type TrainingTab = 'suggestions' | 'build' | 'mine' | 'body';
 
 const TABS = [
   { value: 'suggestions', label: 'Sugestões' },
   { value: 'build', label: 'Montar' },
   { value: 'mine', label: 'Meus treinos' },
 ] as const satisfies readonly { value: TrainingTab; label: string }[];
+
+const TABS_WITH_BODY = [...TABS, { value: 'body', label: 'Corpo' }] as const satisfies readonly {
+  value: TrainingTab;
+  label: string;
+}[];
 
 /** Highlighted when the profile has no goal to suggest from. */
 const DEFAULT_SUGGESTION: GoalSuggestion = {
@@ -83,11 +88,14 @@ type WorkoutBuilderProps = {
    * Receives the recurring pain that can repeat its adapted workout, if any.
    */
   status?: (returning: ReturningPain | null) => ReactNode;
+  /** Content of the "Corpo" tab (the body check-up), composed by the screen. */
+  body?: ReactNode;
 };
 
 /**
- * The training tab: status lines, today's highlight (plan session or suggestion) and three
- * tabs (Sugestões · Montar · Meus treinos); a chosen workout opens its sheet in place.
+ * The training tab: status lines, today's highlight (plan session or suggestion) and the tabs
+ * Sugestões · Montar · Meus treinos (· Corpo, when the screen passes `body`); a chosen workout
+ * opens its sheet in place.
  */
 export function WorkoutBuilder({
   userId,
@@ -97,6 +105,7 @@ export function WorkoutBuilder({
   goal = null,
   recurring = [],
   status,
+  body,
 }: WorkoutBuilderProps) {
   const [type, setType] = useState<SessionChoice>('intervals');
   const [customGoal, setCustomGoal] = useState('');
@@ -348,7 +357,7 @@ export function WorkoutBuilder({
           role="tab"
           accessibilityLabel="Treinos"
           testIDPrefix="training-tab"
-          options={TABS}
+          options={body ? TABS_WITH_BODY : TABS}
           value={tab}
           onChange={setTab}
         />
@@ -394,6 +403,7 @@ export function WorkoutBuilder({
               onDeleteRecent={confirmDeleteGenerated}
             />
           ) : null}
+          {tab === 'body' && body ? body : null}
         </Animated.View>
       </View>
     </ScrollView>

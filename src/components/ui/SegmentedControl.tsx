@@ -37,7 +37,8 @@ export function SegmentedControl<T extends string | number>({
         <View
           accessibilityRole={role === 'radio' ? 'radiogroup' : 'tablist'}
           accessibilityLabel={accessibilityLabel}
-          className="flex-row gap-6"
+          // Four tabs still fit a 375 pt screen with a tighter gap.
+          className={`flex-row ${options.length > 3 ? 'gap-4' : 'gap-6'}`}
         >
           {options.map((option) => {
             const selected = option.value === value;

@@ -143,6 +143,8 @@ describe('editing the plan', () => {
   });
 
   it('adds a session to a week with simple defaults', async () => {
+    // "First free day" skips days already past: pin today to the plan's first week.
+    jest.useFakeTimers({ now: new Date('2026-12-07T12:00:00'), advanceTimers: true });
     serve(week(base));
     const user = await open();
 
@@ -155,6 +157,7 @@ describe('editing the plan', () => {
     // The first free day of the week (day 1), marked as edited.
     expect(added).toMatchObject({ type: 'long', durationMin: 30, dayOffset: 1, edited: true });
     expect(await screen.findByTestId('edited-u1')).toBeTruthy();
+    jest.useRealTimers();
   });
 
   it('reorders a week with the screen reader actions', async () => {

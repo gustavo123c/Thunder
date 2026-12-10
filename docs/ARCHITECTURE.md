@@ -49,13 +49,13 @@ AuthProvider (sessão Supabase persistida em AsyncStorage)
   → Stack.Protected no layout raiz libera só o grupo permitido
 ```
 
-| Gate         | Rotas acessíveis                                               |
-| ------------ | -------------------------------------------------------------- |
-| `loading`    | nenhuma — splash screen permanece                              |
-| `signed_out` | `(auth)/sign-in`, `sign-up`, `forgot-password`, `verify-email` |
-| `onboarding` | `onboarding` (4 passos: identidade, nível, corpo, meta)        |
-| `ready`      | `(tabs)/*`, `profile/edit`                                     |
-| `error`      | tela de erro com "Tentar novamente" / "Sair"                   |
+| Gate         | Rotas acessíveis                                        |
+| ------------ | ------------------------------------------------------- |
+| `loading`    | nenhuma — splash screen permanece                       |
+| `signed_out` | `(auth)/sign-in`, `(auth)/sign-up`                      |
+| `onboarding` | `onboarding` (4 passos: identidade, nível, corpo, meta) |
+| `ready`      | `(tabs)/*`, `profile/edit`                              |
+| `error`      | tela de erro com "Tentar novamente" / "Sair"            |
 
 - O perfil é criado vazio pelo trigger `handle_new_user`; `full_name` vem do cadastro.
 - Onboarding concluído = `profiles.onboarded_at` preenchido (mesma escrita que salva os dados).
@@ -64,10 +64,8 @@ AuthProvider (sessão Supabase persistida em AsyncStorage)
 - Nome de usuário: checado antes de avançar do passo 1 e protegido pelo UNIQUE (`23505` → erro de campo).
 - Logout limpa todo o cache do React Query.
 
-- Recuperação de senha e confirmação de e-mail usam **código de 6 números** (sem links/deep links):
-  ver `docs/AUTH_EMAILS.md` e a seção "Auth flow" do `CLAUDE.md`.
-- Sessão que não abre (sem rede ou lenta > 8 s) mostra "Não conseguimos abrir sua sessão" com
-  "Tentar de novo" / "Entrar de novo"; token de renovação inválido sai só no aparelho.
+**Pendente:** confirmação de e-mail por deep link (o stack local tem confirmação desligada; em produção,
+o usuário confirma pelo link e entra com a senha), recuperação de senha e foto de perfil.
 
 ## Métricas (Etapa 2)
 
@@ -210,10 +208,11 @@ O formato `WorkoutPlan` é o mesmo que uma IA deverá devolver no futuro (`gener
 
 ## Próximos passos sugeridos
 
-1. Foto de perfil (Supabase Storage).
-2. Notificações push (novo Raio/comentário/seguidor).
-3. Planos de treino por nível e meta (`features/training-plans`), usando `domain/insights`.
-4. Zonas de pace/frequência cardíaca e integração com relógios.
+1. Confirmação de e-mail por deep link e recuperação de senha.
+2. Foto de perfil (Supabase Storage).
+3. Notificações push (novo Raio/comentário/seguidor).
+4. Planos de treino por nível e meta (`features/training-plans`), usando `domain/insights`.
+5. Zonas de pace/frequência cardíaca e integração com relógios.
 
 ## Banco de dados
 

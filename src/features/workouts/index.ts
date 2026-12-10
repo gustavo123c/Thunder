@@ -22,5 +22,4 @@ export { PlansList } from './components/PlansList';
 export { ReminderSettings } from './reminders/ReminderSettings';
 export { useWorkoutReminders } from './reminders/useWorkoutReminders';
 export { cancelWorkoutReminders } from './reminders/schedule';
-export { clearWorkoutDeviceState } from './device-state';
 export { PlanSuggestionCard } from './suggestions/PlanSuggestionCard';

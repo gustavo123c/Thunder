@@ -3,13 +3,12 @@
 Os fluxos ficam em `.maestro/` e rodam o app de verdade num emulador/simulador ou celular,
 tocando na tela como uma pessoa.
 
-| Fluxo                           | O que verifica                                                                   |
-| ------------------------------- | -------------------------------------------------------------------------------- |
-| `flows/01-login.yaml`           | Instalação limpa → login → Início                                                |
-| `flows/02-workout-editor.yaml`  | Treino → criar treino a partir do modelo "Intervalado" → salvar em Meus treinos  |
-| `flows/03-edit-plan.yaml`       | Plano → editar → arrastar uma sessão → mudar o dia → "Restaurar plano original"  |
-| `flows/04-share-card.yaml`      | Histórico → corrida → card de compartilhamento → trocar o tema                   |
-| `flows/05-forgot-password.yaml` | Login → "Esqueci minha senha" → e-mail → tela do código → código errado → voltar |
+| Fluxo                          | O que verifica                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------- |
+| `flows/01-login.yaml`          | Instalação limpa → login → Início                                               |
+| `flows/02-workout-editor.yaml` | Treino → criar treino a partir do modelo "Intervalado" → salvar em Meus treinos |
+| `flows/03-edit-plan.yaml`      | Plano → editar → arrastar uma sessão → mudar o dia → "Restaurar plano original" |
+| `flows/04-share-card.yaml`     | Histórico → corrida → card de compartilhamento → trocar o tema                  |
 
 ## Por que roda no computador e não no CI
 
@@ -51,6 +50,6 @@ Nunca escreva o e-mail ou a senha nos arquivos do repositório.
 ## Quando um fluxo falhar
 
 - `maestro studio` abre um inspetor para ver a tela e os `testID`s.
-- Os fluxos tocam nos elementos pelo `testID` (ex.: `sign-in-email`, `sign-in-forgot`, `forgot-code`, `create-workout`,
+- Os fluxos tocam nos elementos pelo `testID` (ex.: `sign-in-email`, `create-workout`,
   `plan-edit-toggle`, `drag-0`, `session-move`, `plan-restore`, `run-card`, `share-run`,
   `share-card`). Ao mudar uma dessas telas, mantenha os `testID`s.

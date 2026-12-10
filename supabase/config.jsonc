@@ -186,12 +186,11 @@
     "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
     // in emails.
-    // The app has no web pages: e-mails carry 6-digit codes, not links (see docs/AUTH_EMAILS.md).
-    "site_url": "thunder://",
+    "site_url": "http://127.0.0.1:3000",
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["thunder://**"],
+    "additional_redirect_urls": ["https://127.0.0.1:3000"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -283,18 +282,13 @@
       //   "sender_name": "Admin"
       // },
 
-      // E-mails with a 6-digit code ({{ .Token }}) instead of a link: works in Expo Go and
-      // needs no deep links. Keep in sync with the production templates (docs/AUTH_EMAILS.md).
-      "template": {
-        "confirmation": {
-          "subject": "Seu código de confirmação do Thunder",
-          "content_path": "./supabase/templates/confirmation.html",
-        },
-        "recovery": {
-          "subject": "Seu código para criar uma senha nova",
-          "content_path": "./supabase/templates/recovery.html",
-        },
-      },
+      // Uncomment to customize email template
+      // "template": {
+      //   "invite": {
+      //     "subject": "You have been invited",
+      //     "content_path": "./supabase/templates/invite.html"
+      //   }
+      // },
 
       // Uncomment to customize notification email template
       // "notification": {

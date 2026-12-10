@@ -12,6 +12,7 @@ Thunder is a running app (Expo SDK 58 / React Native, Expo Router, NativeWind 4,
 
 - Only after the owner approves the change: commit with a clear message, then run `npx eas-cli@latest update --auto --platform android` and `npx eas-cli@latest update --auto --platform ios`, then report what was published (branch/channel, message, update group IDs).
 - Never run `eas update` for a change the owner has not approved.
+- `.github/workflows/eas-update.yml` does the same automatically after CI passes on `main` (secrets in `docs/RELEASE.md`), so merging to `main` publishes: only merge approved changes.
 
 ## Commands
 

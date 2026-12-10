@@ -100,3 +100,22 @@ Os builds `production` enviam os source maps nativos e do JS ao Sentry sozinhos 
   questionário de saúde, dados do corpo, localização ou trajeto: `src/services/monitoring/scrub.ts`
   remove tudo isso antes do envio (testado em `src/services/monitoring/__tests__`).
 - Sem gravação de tela, screenshots ou rastreamento de desempenho.
+
+## Publicação automática (GitHub Actions)
+
+`.github/workflows/eas-update.yml` publica a atualização (Android e iOS, branch `main` do EAS,
+mensagem = título do último commit) sempre que a `main` recebe um push e o CI passa. Também dá para
+rodar à mão em Actions → "Publish update (Expo)" → "Run workflow". Juntar na `main` = aprovar.
+
+Configuração (uma vez), em GitHub → Settings → Secrets and variables → Actions → New repository secret:
+
+| Secret                            | De onde vem                                          |
+| --------------------------------- | ---------------------------------------------------- |
+| `EXPO_TOKEN`                      | expo.dev → Account settings → Access tokens → Create |
+| `EXPO_PUBLIC_SUPABASE_URL`        | o mesmo valor do seu `.env.local`                    |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY`   | idem                                                 |
+| `EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN` | idem                                                 |
+| `EXPO_PUBLIC_SENTRY_DSN`          | idem (opcional)                                      |
+| `EXPO_PUBLIC_FACEBOOK_APP_ID`     | idem (opcional)                                      |
+
+Sem os obrigatórios a ação para antes de publicar (nada quebrado chega aos celulares).
